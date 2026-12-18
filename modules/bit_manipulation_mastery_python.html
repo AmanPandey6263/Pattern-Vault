@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bit Manipulation Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            card: '#111827',
+            cardAlt: '#18181b',
+            elevated: '#1e293b',
+            borderc: '#27272a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-dec { color: #f472b6; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #71717a; font-style: italic; }
+
+    .viz-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            x &amp; -x
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Bit Manipulation Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">3 Patterns • 16 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-zinc-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 16 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-zinc-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 16 Bit Manipulation problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-zinc-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-zinc-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-zinc-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-zinc-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (4 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="basic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Basic Bit Operations (9)</button>
+        <button data-tab="bitmask" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Subsets / Bitmask (3)</button>
+        <button data-tab="xor" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Advanced XOR (4)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-zinc-400 mt-1.5">This will uncheck all 16 completed Bit Manipulation problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-zinc-300 hover:bg-zinc-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Core Operators & XOR Identities',
+        accent: 'text-cyan-400',
+        detail: 'AND (&), OR (|), XOR (^), NOT (~), Left Shift (<<), Right Shift (>>). XOR is commutative & associative with x ^ x = 0 and x ^ 0 = x—canceling pairs automatically.'
+      },
+      {
+        title: '2. Kernighan & Low-Bit Tricks',
+        accent: 'text-emerald-400',
+        detail: 'n & (n - 1) clears the lowest set bit (great for counting 1-bits & Power of Two). n & -n isolates the lowest set bit (great for Fenwick Trees & partitioning Single Number III).'
+      },
+      {
+        title: '3. Python\'s Infinite-Precision Int Trap',
+        accent: 'text-rose-400',
+        detail: 'Python ints have arbitrary precision (no automatic 32-bit overflow!). Use MASK = 0xFFFFFFFF to clamp to 32 bits, and convert signed negatives back via ~(res ^ MASK) if res > 0x7FFFFFFF.'
+      },
+      {
+        title: '4. Bitmask State Encoding',
+        accent: 'text-amber-400',
+        detail: 'Encode subsets of up to ~20 items in a single integer: Set bit i (mask | (1 << i)), Check ((mask >> i) & 1), Toggle (mask ^ (1 << i)), Clear (mask & ~(1 << i)).'
+      },
+      {
+        title: '5. Independent Bit-Position Counting',
+        accent: 'text-cyan-400',
+        detail: 'Bitwise operations have no carries between columns. Looping bit = 0..31 independently solves Single Number II (sum % 3) and Total Hamming Distance (ones * zeros) in O(32n).'
+      },
+      {
+        title: '6. Prefix XOR & Greedy MSB Masking',
+        accent: 'text-emerald-400',
+        detail: 'Because XOR is its own inverse, range XOR [L..R] is pref[R + 1] ^ pref[L] in O(1). For Max XOR of two numbers, greedily test candidate = ans | (1 << bit) from bit 30 down to 0 with a prefix set.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Core Bit Tricks & Kernighan Bit Count',
+        dot: 'bg-cyan-400',
+        code: `def count_set_bits(n: int) -> int:
+    count = 0
+    while n:
+        n &= n - 1  # Clears the lowest set bit
+        count += 1
+    return count
+
+def is_power_of_two(n: int) -> bool:
+    return n > 0 and (n & (n - 1)) == 0
+
+def lowest_set_bit(n: int) -> int:
+    return n & -n`
+      },
+      {
+        title: '2. 32-Bit Signed Integer Handling in Python',
+        dot: 'bg-rose-400',
+        code: `def add_32bit(a: int, b: int) -> int:
+    MASK = 0xFFFFFFFF
+    MAX_INT = 0x7FFFFFFF
+    while b != 0:
+        carry = ((a & b) << 1) & MASK
+        a = (a ^ b) & MASK
+        b = carry
+    # Convert 32-bit two's complement back to Python signed int
+    return a if a <= MAX_INT else ~(a ^ MASK)`
+      },
+      {
+        title: '3. Bitmask Subset Enumeration & Bitmask DP',
+        dot: 'bg-emerald-400',
+        code: `def enumerate_subsets(nums: list[int]) -> list[list[int]]:
+    n = len(nums)
+    res = []
+    for mask in range(1 << n):
+        subset = [nums[i] for i in range(n) if (mask >> i) & 1]
+        res.append(subset)
+    return res`
+      },
+      {
+        title: '4. Prefix XOR & Greedy MSB Max XOR',
+        dot: 'bg-amber-400',
+        code: `def prefix_xor_queries(arr: list[int], queries: list[list[int]]) -> list[int]:
+    pref = [0]
+    for x in arr:
+        pref.append(pref[-1] ^ x)
+    return [pref[r + 1] ^ pref[l] for l, r in queries]
+
+def max_xor_pair(nums: list[int]) -> int:
+    ans = mask = 0
+    for bit in range(30, -1, -1):
+        mask |= (1 << bit)
+        prefixes = {x & mask for x in nums}
+        cand = ans | (1 << bit)
+        if any((cand ^ p) in prefixes for p in prefixes):
+            ans = cand
+    return ans`
+      }
+    ];
+
+    const PATTERN_META = {
+      basic:   { name: 'Basic Bit Operations', badge: 'Pattern 1 • 9 Problems', desc: 'Use XOR, AND, OR, shifts, and Kernighan\'s trick to detect single/missing numbers, count bits, or emulate 32-bit arithmetic.' },
+      bitmask: { name: 'Subsets / Bitmask', badge: 'Pattern 2 • 3 Problems', desc: 'Represent sets of items or skills as integer bitmasks for O(1) state transitions in subset enumeration and Bitmask DP.' },
+      xor:     { name: 'Advanced XOR', badge: 'Pattern 3 • 4 Problems', desc: 'Combine XOR cancellation, LSB partitioning, prefix XOR arrays, and MSB-to-LSB greedy masking for O(n) / O(32n) solutions.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 16 BIT MANIPULATION PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: BASIC BIT OPERATIONS (9) ----------------
+      {
+        id: 'bm1-single-number', tab: 'basic', num: 1, title: 'Single Number', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'XOR all elements together. Because x ^ x == 0 and x ^ 0 == x, every duplicate pair cancels out and leaves the unique number.',
+        trick: 'Order doesn\'t matter since XOR is both commutative and associative.',
+        code: `def singleNumber(nums: list[int]) -> int:
+    ans = 0
+    for x in nums:
+        ans ^= x
+    return ans`
+      },
+      {
+        id: 'bm2-single-number-ii', tab: 'basic', num: 2, title: 'Single Number II', difficulty: 'Medium',
+        time: 'O(32n) = O(n)', space: 'O(1)',
+        intuition: 'Count set bits at each of the 32 bit positions across all numbers. Taking bit_sum % 3 isolates the bits of the number appearing once. (Also solvable with the 2-variable state machine: ones = (ones ^ x) & ~twos; twos = (twos ^ x) & ~ones.)',
+        trick: 'In Python, if bit 31 is set (ans >= 1 << 31), subtract (1 << 32) to restore the negative 32-bit signed integer!',
+        code: `def singleNumber(nums: list[int]) -> int:
+    ans = 0
+    for bit in range(32):
+        bit_sum = sum((x >> bit) & 1 for x in nums)
+        if bit_sum % 3:
+            ans |= (1 << bit)
+    # Restore negative 32-bit signed integer in Python
+    if ans >= (1 << 31):
+        ans -= (1 << 32)
+    return ans`
+      },
+      {
+        id: 'bm3-missing-number', tab: 'basic', num: 3, title: 'Missing Number', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'XOR all indices 0..n with all values in nums. Every present number cancels its matching index, leaving only the missing number.',
+        trick: 'Seed ans = len(nums) so index n is included.',
+        code: `def missingNumber(nums: list[int]) -> int:
+    ans = len(nums)
+    for i, x in enumerate(nums):
+        ans ^= i ^ x
+    return ans`
+      },
+      {
+        id: 'bm4-num-1-bits', tab: 'basic', num: 4, title: 'Number of 1 Bits', difficulty: 'Easy',
+        time: 'O(k) (k = set bits)', space: 'O(1)',
+        intuition: 'Brian Kernighan\'s algorithm: n &= n - 1 clears the lowest set bit on each iteration, so the loop runs only once per 1-bit!',
+        trick: 'In Python 3.10+, n.bit_count() is a built-in C-level one-liner for this.',
+        code: `def hammingWeight(n: int) -> int:
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count
+    # Python 3.10+ built-in: return n.bit_count()`
+      },
+      {
+        id: 'bm5-counting-bits', tab: 'basic', num: 5, title: 'Counting Bits', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'DP recurrence: dp[i] = dp[i >> 1] + (i & 1). Right-shifting i drops the last bit (already computed), and (i & 1) adds 1 if that dropped bit was 1.',
+        trick: 'Runs in strict O(n) time without calling bit_count on each number.',
+        code: `def countBits(n: int) -> list[int]:
+    dp = [0] * (n + 1)
+    for i in range(1, n + 1):
+        dp[i] = dp[i >> 1] + (i & 1)
+    return dp`
+      },
+      {
+        id: 'bm6-reverse-bits', tab: 'basic', num: 6, title: 'Reverse Bits', difficulty: 'Easy',
+        time: 'O(32) = O(1)', space: 'O(1)',
+        intuition: 'Loop exactly 32 times: shift res left by 1, OR in the lowest bit of n (n & 1), and shift n right by 1.',
+        trick: 'Always loop a fixed 32 times (not while n:) so leading zeros in n become trailing zeros in res.',
+        code: `def reverseBits(n: int) -> int:
+    res = 0
+    for _ in range(32):
+        res = (res << 1) | (n & 1)
+        n >>= 1
+    return res`
+      },
+      {
+        id: 'bm7-power-of-two', tab: 'basic', num: 7, title: 'Power of Two', difficulty: 'Easy',
+        time: 'O(1)', space: 'O(1)',
+        intuition: 'A positive power of two has exactly one 1-bit in binary, so clearing its lowest set bit via n & (n - 1) produces 0.',
+        trick: 'Always guard with n > 0 so 0 and negative numbers return False.',
+        code: `def isPowerOfTwo(n: int) -> bool:
+    return n > 0 and (n & (n - 1)) == 0`
+      },
+      {
+        id: 'bm8-sum-two-ints', tab: 'basic', num: 8, title: 'Sum of Two Integers', difficulty: 'Medium',
+        time: 'O(1) (<= 32 iterations)', space: 'O(1)',
+        intuition: 'a ^ b computes the sum without carries; (a & b) << 1 computes the carries. Repeat until carry b == 0.',
+        trick: 'CRITICAL Python trap: without MASK = 0xFFFFFFFF, negative numbers loop forever! Convert back with ~(a ^ MASK) if a > 0x7FFFFFFF.',
+        code: `def getSum(a: int, b: int) -> int:
+    MASK = 0xFFFFFFFF
+    MAX_INT = 0x7FFFFFFF
+
+    while b != 0:
+        carry = ((a & b) << 1) & MASK
+        a = (a ^ b) & MASK
+        b = carry
+
+    return a if a <= MAX_INT else ~(a ^ MASK)`
+      },
+      {
+        id: 'bm9-bitwise-and-range', tab: 'basic', num: 9, title: 'Bitwise AND of Numbers Range', difficulty: 'Medium',
+        time: 'O(log n)', space: 'O(1)',
+        intuition: 'Any bit position that flips between left and right becomes 0 in the AND. Thus the answer is simply the common binary prefix of left and right—found by clearing lowest set bits of right while left < right.',
+        trick: 'Kernighan\'s right &= right - 1 is even faster than right-shifting both endpoints.',
+        code: `def rangeBitwiseAnd(left: int, right: int) -> int:
+    while left < right:
+        right &= right - 1  # Strip lowest set bit until common prefix
+    return right`
+      },
+
+      // ---------------- TAB 3: SUBSETS / BITMASK (3) ----------------
+      {
+        id: 'bm10-subsets', tab: 'bitmask', num: 10, title: 'Subsets', difficulty: 'Medium',
+        time: 'O(n · 2^n)', space: 'O(n · 2^n)',
+        intuition: 'Every integer mask from 0 to (1 << n) - 1 uniquely encodes a subset: bit i is 1 iff nums[i] is included.',
+        trick: 'List comprehension makes bitmask subset generation a clean 3-line function.',
+        code: `def subsets(nums: list[int]) -> list[list[int]]:
+    n = len(nums)
+    return [
+        [nums[i] for i in range(n) if (mask >> i) & 1]
+        for mask in range(1 << n)
+    ]`
+      },
+      {
+        id: 'bm11-partition-k-subsets', tab: 'bitmask', num: 11, title: 'Partition to K Equal Sum Subsets', difficulty: 'Medium',
+        time: 'O(n · 2^n)', space: 'O(2^n)',
+        intuition: 'Top-down Bitmask DP: mask tracks which elements are already placed. The current bucket\'s fill is determined uniquely by cur_sum = sum_used % target. Sort nums descending so oversized items prune fast.',
+        trick: 'Memoizing on mask alone (instead of (mask, cur_sum)) is valid because cur_sum is a pure function of mask!',
+        code: `from functools import lru_cache
+
+def canPartitionKSubsets(nums: list[int], k: int) -> bool:
+    total = sum(nums)
+    if total % k != 0:
+        return False
+    target = total // k
+    nums.sort(reverse=True)
+    if nums[0] > target:
+        return False
+
+    n = len(nums)
+    full_mask = (1 << n) - 1
+
+    @lru_cache(None)
+    def dp(mask: int, cur_sum: int) -> bool:
+        if mask == full_mask:
+            return True
+        for i in range(n):
+            if not (mask & (1 << i)):
+                if cur_sum + nums[i] <= target:
+                    nxt_sum = (cur_sum + nums[i]) % target
+                    if dp(mask | (1 << i), nxt_sum):
+                        return True
+        return False
+
+    return dp(0, 0)`
+      },
+      {
+        id: 'bm12-smallest-team', tab: 'bitmask', num: 12, title: 'Smallest Sufficient Team', difficulty: 'Hard',
+        time: 'O(P · 2^S)', space: 'O(2^S)',
+        intuition: 'Map each required skill to a bit 0..m-1 and convert each person\'s skills to a bitmask. Run bottom-up Bitmask DP where dp[skill_mask] stores the smallest team list achieving that skill_mask.',
+        trick: 'Skip people with p_mask == 0 (no required skills) and iterate over list(dp.items()) to safely update dp.',
+        code: `def smallestSufficientTeam(req_skills: list[str], people: list[list[str]]) -> list[int]:
+    skill_idx = {s: i for i, s in enumerate(req_skills)}
+    dp = {0: []}  # skill_mask -> smallest list of person indices
+
+    for p_idx, p_skills in enumerate(people):
+        p_mask = 0
+        for s in p_skills:
+            if s in skill_idx:
+                p_mask |= (1 << skill_idx[s])
+        if p_mask == 0:
+            continue
+
+        for mask, team in list(dp.items()):
+            nxt_mask = mask | p_mask
+            if nxt_mask == mask:
+                continue
+            if nxt_mask not in dp or len(team) + 1 < len(dp[nxt_mask]):
+                dp[nxt_mask] = team + [p_idx]
+
+    return dp[(1 << len(req_skills)) - 1]`
+      },
+
+      // ---------------- TAB 4: ADVANCED XOR (4) ----------------
+      {
+        id: 'bm13-single-num-iii', tab: 'xor', num: 13, title: 'Single Number III', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'XOR all numbers to get xor_all = a ^ b. Isolate the lowest differing bit diff = xor_all & -xor_all. Partition nums into two buckets based on (x & diff) != 0 and XOR each bucket to recover a and b.',
+        trick: 'Because a != b, xor_all != 0, so diff = xor_all & -xor_all is guaranteed to separate a and b into opposite buckets.',
+        code: `def singleNumber(nums: list[int]) -> list[int]:
+    xor_all = 0
+    for x in nums:
+        xor_all ^= x
+
+    # Lowest set bit where the two unique numbers differ
+    diff = xor_all & -xor_all
+    a = b = 0
+    for x in nums:
+        if x & diff:
+            a ^= x
+        else:
+            b ^= x
+    return [a, b]`
+      },
+      {
+        id: 'bm14-max-xor-two', tab: 'xor', num: 14, title: 'Maximum XOR of Two Numbers in an Array', difficulty: 'Medium',
+        time: 'O(32n) = O(n)', space: 'O(n)',
+        intuition: 'Greedy MSB-to-LSB Prefix HashSet: build ans bit by bit from bit 30 down to 0. Collect all prefixes (x & mask) in a set, test cand = ans | (1 << bit), and check if any (cand ^ p) is in prefixes!',
+        trick: 'If p1 ^ p2 == cand, then cand ^ p1 == p2. In Python, this HashSet approach is much faster and shorter than a Bitwise Trie!',
+        code: `def findMaximumXOR(nums: list[int]) -> int:
+    ans = 0
+    mask = 0
+    max_bit = max(nums).bit_length() - 1
+
+    for bit in range(max_bit, -1, -1):
+        mask |= (1 << bit)
+        prefixes = {x & mask for x in nums}
+        cand = ans | (1 << bit)
+        if any((cand ^ p) in prefixes for p in prefixes):
+            ans = cand
+    return ans`
+      },
+      {
+        id: 'bm15-total-hamming', tab: 'xor', num: 15, title: 'Total Hamming Distance', difficulty: 'Medium',
+        time: 'O(32n) = O(n)', space: 'O(1)',
+        intuition: 'Each of the 30 bit positions contributes independently: if `ones` numbers have bit b set and `n - ones` have it 0, then exactly `ones * (n - ones)` pairs differ at bit b.',
+        trick: 'Avoids O(n²) pairwise comparisons!',
+        code: `def totalHammingDistance(nums: list[int]) -> int:
+    n = len(nums)
+    total = 0
+    for bit in range(30):
+        ones = sum((x >> bit) & 1 for x in nums)
+        total += ones * (n - ones)
+    return total`
+      },
+      {
+        id: 'bm16-xor-queries', tab: 'xor', num: 16, title: 'XOR Queries of a Subarray', difficulty: 'Medium',
+        time: 'O(n + Q)', space: 'O(n)',
+        intuition: 'Precompute prefix XOR array pref where pref[i + 1] = pref[i] ^ arr[i]. Any range XOR [L, R] is pref[R + 1] ^ pref[L] in O(1) time because pref[L] cancels itself.',
+        trick: 'Leading 0 in pref = [0] eliminates all L == 0 boundary checks.',
+        code: `def xorQueries(arr: list[int], queries: list[list[int]]) -> list[int]:
+    pref = [0]
+    for x in arr:
+        pref.append(pref[-1] ^ x)
+    return [pref[r + 1] ^ pref[l] for l, r in queries]`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (3 PATTERNS)
+    // =========================================================================
+    function toBin(val, bits) {
+      return (val >>> 0).toString(2).padStart(bits, '0').slice(-bits);
+    }
+
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: BASIC BIT OPERATIONS (DUAL-MODE) ----------------
+      if (tab === 'basic') {
+        if (mode === 'A') {
+          // Brian Kernighan on n = 29 (00011101)
+          const steps = [];
+          let n = 29, count = 0;
+          steps.push({
+            type: 'kernighan', n, nMinus: null, res: null, count: 0, clearedBit: -1,
+            vars: { n: '29 (00011101)', count: 0 },
+            msg: 'Start with n = 29 (00011101₂). Each step clears the lowest set bit via n = n & (n - 1).'
+          });
+          while (n > 0) {
+            const nm1 = n - 1;
+            const nextN = n & nm1;
+            const lsbVal = n & -n;
+            const clearedBit = Math.round(Math.log2(lsbVal));
+            count++;
+            steps.push({
+              type: 'kernighan', n, nMinus: nm1, res: nextN, count, clearedBit,
+              vars: { n: `${n} (${toBin(n, 8)})`, 'n-1': `${nm1} (${toBin(nm1, 8)})`, 'n&(n-1)': `${nextN} (${toBin(nextN, 8)})`, count },
+              msg: `Step ${count}: Bit ${clearedBit} (lowest 1) is cleared! ${n} & ${nm1} = ${nextN}. count = ${count}.`
+            });
+            n = nextN;
+          }
+          steps.push({
+            type: 'kernighan', n: 0, nMinus: null, res: 0, count, clearedBit: -1, done: true,
+            vars: { n: '0 (00000000)', final_count: `${count} set bits` },
+            msg: `n == 0! Loop ends in only ${count} iterations (one per 1-bit). Total set bits = ${count}.`
+          });
+          return { title: 'Brian Kernighan: n & (n - 1)', subtitle: 'n = 29 (8-bit binary 00011101) → clears 4 set bits in 4 steps', steps };
+        } else {
+          // Sum of Two Integers: a = 5 (0101), b = 3 (0011)
+          const steps = [];
+          let a = 5, b = 3, iter = 0;
+          steps.push({
+            type: 'sum', a, b, xor: a ^ b, carry: (a & b) << 1, iter: 0,
+            vars: { a: '5 (0101)', b: '3 (0011)', status: 'Init' },
+            msg: 'Compute 5 + 3 without "+". a ^ b adds without carry; (a & b) << 1 computes the carry.'
+          });
+          while (b !== 0) {
+            iter++;
+            const xor = a ^ b;
+            const carry = (a & b) << 1;
+            steps.push({
+              type: 'sum', a, b, xor, carry, iter,
+              vars: { iter, 'a ^ b': `${xor} (${toBin(xor, 4)})`, '(a&b)<<1': `${carry} (${toBin(carry, 4)})` },
+              msg: `Iter ${iter}: a ^ b = ${xor} (${toBin(xor, 4)}), carry = (${a} & ${b}) << 1 = ${carry} (${toBin(carry, 4)}). Set a=${xor}, b=${carry}.`
+            });
+            a = xor;
+            b = carry;
+          }
+          steps.push({
+            type: 'sum', a, b: 0, xor: a, carry: 0, iter, done: true,
+            vars: { carry: '0 (Done!)', result: `${a} (${toBin(a, 4)})` },
+            msg: `Carry is 0! Final sum = ${a} (${toBin(a, 4)}₂).`
+          });
+          return { title: 'Sum of Two Integers (Bitwise Carry Adder)', subtitle: 'a = 5 (0101), b = 3 (0011)  =>  8 (1000)', steps };
+        }
+      }
+
+      // ---------------- TAB 3: SUBSETS / BITMASK ----------------
+      if (tab === 'bitmask') {
+        const nums = [1, 2, 3];
+        const steps = [];
+        const collected = [];
+        for (let mask = 0; mask < 8; mask++) {
+          const sub = [];
+          for (let i = 0; i < 3; i++) {
+            if ((mask >> i) & 1) sub.push(nums[i]);
+          }
+          collected.push(`[${sub.join(', ')}]`);
+          steps.push({
+            type: 'mask', nums, mask, bin: toBin(mask, 3), sub, collected: [...collected],
+            vars: { mask: `${mask} (${toBin(mask, 3)})`, selected: `[${sub.join(', ')}]`, count: `${collected.length} / 8` },
+            msg: `mask = ${mask} (${toBin(mask, 3)}₂): set bits select [${sub.join(', ')}].`
+          });
+        }
+        return { title: 'Bitmask Subset Enumeration', subtitle: 'nums = [1, 2, 3] • mask = 0 (000) to 7 (111)', steps };
+      }
+
+      // ---------------- TAB 4: ADVANCED XOR (SINGLE NUMBER III) ----------------
+      const nums = [1, 2, 1, 3, 2, 5];
+      const steps = [
+        {
+          type: 'sn3', nums, phase: 'Step 1: XOR All Elements',
+          xorAll: 6, diffBit: null, bucketA: [], bucketB: [], activeIdx: -1,
+          vars: { xor_all: '1^2^1^3^2^5 = 6 (0110)', pairs_canceled: '1^1=0, 2^2=0', remaining: '3 ^ 5 = 6' },
+          msg: 'Step 1: XOR all 6 elements. Duplicates 1 & 2 cancel out → xor_all = 3 ^ 5 = 6 (0110₂).'
+        },
+        {
+          type: 'sn3', nums, phase: 'Step 2: Isolate Lowest Differing Bit',
+          xorAll: 6, diffBit: 2, bucketA: [], bucketB: [], activeIdx: -1,
+          vars: { xor_all: '6 (0110)', 'diff = 6 & -6': '2 (0010)', meaning: 'Bit 1 differs between 3 & 5!' },
+          msg: 'Step 2: diff = xor_all & -xor_all = 6 & -6 = 2 (0010₂). Bit 1 is 1 in one answer and 0 in the other!'
+        },
+        {
+          type: 'sn3', nums, phase: 'Step 3: Partition by Bit 1 (0010)',
+          xorAll: 6, diffBit: 2, bucketA: [2, 3, 2], bucketB: [1, 1, 5], activeIdx: 5,
+          vars: { 'Bucket A (bit1=1)': '[2, 3, 2]', 'Bucket B (bit1=0)': '[1, 1, 5]' },
+          msg: 'Step 3: Route every number with (x & 2) != 0 to Bucket A [2, 3, 2], and (x & 2) == 0 to Bucket B [1, 1, 5].'
+        },
+        {
+          type: 'sn3', nums, phase: 'Step 4: XOR Each Bucket',
+          xorAll: 6, diffBit: 2, bucketA: [2, 3, 2], bucketB: [1, 1, 5], done: true,
+          vars: { 'XOR(Bucket A)': '2 ^ 3 ^ 2 = 3', 'XOR(Bucket B)': '1 ^ 1 ^ 5 = 5', result: '[3, 5]' },
+          msg: 'Step 4: Duplicate pairs cancel inside each bucket (2^2=0, 1^1=0) → Unique answers are [3, 5]!'
+        }
+      ];
+      return { title: 'Single Number III (LSB Partition)', subtitle: 'nums = [1, 2, 1, 3, 2, 5]  =>  [3, 5]', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'int', 'str', 'list', 'dict',
+        'set', 'tuple', 'bool', 'enumerate', 'any', 'all', 'lru_cache'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|(@[A-Za-z_][A-Za-z0-9_]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b0x[0-9A-Fa-f]+\b|\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, dec, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (dec) return `<span class="py-dec">${dec}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'bit_manipulation_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['bm4-num-1-bits', 'bm10-subsets', 'bm13-single-num-iii']),
+      viz: {
+        basic:   { mode: 'A', step: 0, speed: 1300, timer: null, data: null },
+        bitmask: { step: 0, speed: 1100, timer: null, data: null },
+        xor:     { step: 0, speed: 1400, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-zinc-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-zinc-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-zinc-600 hover:border-zinc-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-zinc-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-zinc-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-zinc-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-zinc-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-zinc-700 text-zinc-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-zinc-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function renderBitRow(label, binStr, hlBitPos = -1, hlColor = 'rose') {
+      const len = binStr.length;
+      return `
+        <div class="flex items-center justify-center gap-3">
+          <span class="w-24 text-right font-mono text-xs text-zinc-400 shrink-0">${label}</span>
+          <div class="flex items-center gap-1">
+            ${binStr.split('').map((b, idx) => {
+              const bitPos = len - 1 - idx;
+              const isHL = bitPos === hlBitPos;
+              let cls = b === '1'
+                ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+                : 'bg-obsidian border-borderc text-zinc-500';
+              if (isHL && hlColor === 'rose') cls = 'bg-rose-500/25 border-rose-400 text-rose-200 scale-105 font-bold';
+              else if (isHL && hlColor === 'emerald') cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200 scale-105 font-bold';
+              return `<div class="viz-el w-8 h-8 sm:w-9 sm:h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-semibold ${cls}">${b}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-zinc-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'kernighan') {
+        stage.innerHTML = `
+          <div class="space-y-2 py-1">
+            ${renderBitRow(`n = ${step.n}`, toBin(step.n, 8), step.clearedBit, 'rose')}
+            ${step.nMinus !== null ? renderBitRow(`n - 1 = ${step.nMinus}`, toBin(step.nMinus, 8), step.clearedBit, 'rose') : ''}
+            ${step.res !== null ? `
+              <div class="border-t border-borderc max-w-sm mx-auto my-1"></div>
+              ${renderBitRow(`n & (n-1) = ${step.res}`, toBin(step.res, 8), step.clearedBit, 'emerald')}
+            ` : ''}
+          </div>
+        `;
+      } else if (step.type === 'sum') {
+        stage.innerHTML = `
+          <div class="space-y-2 py-1">
+            ${renderBitRow(`a = ${step.a}`, toBin(step.a, 4))}
+            ${renderBitRow(`b = ${step.b}`, toBin(step.b, 4))}
+            <div class="border-t border-borderc max-w-xs mx-auto my-1"></div>
+            ${renderBitRow(`a ^ b = ${step.xor}`, toBin(step.xor, 4))}
+            ${renderBitRow(`carry = ${step.carry}`, toBin(step.carry, 4))}
+          </div>
+        `;
+      } else if (step.type === 'mask') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              ${[2, 1, 0].map(bit => {
+                const isSet = ((step.mask >> bit) & 1) === 1;
+                return `
+                  <div class="flex flex-col items-center gap-1.5">
+                    <span class="text-[10px] font-mono text-zinc-500">bit ${bit}</span>
+                    <div class="viz-el w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-lg font-bold ${
+                      isSet ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105' : 'bg-obsidian border-borderc text-zinc-500'
+                    }">${isSet ? 1 : 0}</div>
+                    <span class="px-2 py-0.5 rounded-md font-mono text-xs ${
+                      isSet ? 'bg-emerald-500/15 text-emerald-300 font-bold' : 'text-zinc-600 line-through'
+                    }">nums[${bit}]=${step.nums[bit]}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">Collected Subsets (${step.collected.length} / 8)</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${step.collected.map((s, idx) => `
+                  <span class="px-2.5 py-0.5 rounded-lg border font-mono text-xs font-bold ${
+                    idx === step.collected.length - 1 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'bg-card border-borderc text-zinc-300'
+                  }">${s}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'sn3') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${step.phase}</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${step.nums.map(x => `
+                <div class="px-3 py-1.5 rounded-xl bg-obsidian border border-borderc font-mono text-xs text-center">
+                  <div class="text-sm font-bold text-white">${x}</div>
+                  <div class="text-[10px] text-cyan-400">${toBin(x, 4)}</div>
+                </div>
+              `).join('')}
+            </div>
+            ${step.bucketA.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                <div class="rounded-xl bg-obsidian border border-emerald-500/40 p-3.5 text-center space-y-2">
+                  <div class="text-[11px] font-mono text-emerald-400">Bucket A (bit 1 == 1)</div>
+                  <div class="flex justify-center gap-1.5">
+                    ${step.bucketA.map(v => `<span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${step.done && v === 2 ? 'bg-zinc-900 text-zinc-600 line-through' : 'bg-emerald-500/20 border border-emerald-400 text-emerald-200'}">${v}</span>`).join('')}
+                  </div>
+                  ${step.done ? '<div class="text-xs font-mono text-emerald-300 font-bold">XOR = 3</div>' : ''}
+                </div>
+                <div class="rounded-xl bg-obsidian border border-amber-500/40 p-3.5 text-center space-y-2">
+                  <div class="text-[11px] font-mono text-amber-400">Bucket B (bit 1 == 0)</div>
+                  <div class="flex justify-center gap-1.5">
+                    ${step.bucketB.map(v => `<span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${step.done && v === 1 ? 'bg-zinc-900 text-zinc-600 line-through' : 'bg-amber-500/20 border border-amber-400 text-amber-200'}">${v}</span>`).join('')}
+                  </div>
+                  ${step.done ? '<div class="text-xs font-mono text-amber-300 font-bold">XOR = 5</div>' : ''}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-zinc-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 3 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-zinc-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Bit Manipulation Essentials
+              </h2>
+              <span class="text-xs font-mono text-zinc-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-zinc-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-zinc-700 text-zinc-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-zinc-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-zinc-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-zinc-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-zinc-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-zinc-400"></p>
+              </div>
+
+              ${tab === 'basic' ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                  <button data-viz-mode="basic:A" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'A' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-zinc-400 hover:text-white border border-transparent'}">Mode A: Kernighan n &amp; (n-1)</button>
+                  <button data-viz-mode="basic:B" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'B' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-zinc-400 hover:text-white border border-transparent'}">Mode B: Sum (5 + 3)</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-zinc-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:bg-zinc-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:bg-zinc-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:bg-zinc-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-zinc-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1300" class="px-2 py-1 rounded ${v.speed === 1300 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:800" class="px-2 py-1 rounded ${v.speed === 800 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:480" class="px-2 py-1 rounded ${v.speed === 480 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-zinc-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-zinc-700', active);
+        b.classList.toggle('text-zinc-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

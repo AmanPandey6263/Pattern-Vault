@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>String Patterns Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            base: '#0b0f14',
+            card: '#111827',
+            elevated: '#161f30',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f14;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #6b7280; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-base/95 backdrop-blur-md border-b border-borderc">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" class="p-2 -ml-2 rounded-lg text-slate-400 hover:text-white hover:bg-card transition" aria-label="Open menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+        <span class="font-semibold tracking-tight text-sm text-white">String Patterns (Python)</span>
+      </div>
+    </div>
+    <span id="mobileProgressBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-card border border-borderc text-emerald-400">0/11</span>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sticky Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 max-w-[88vw] bg-card border-r border-borderc flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <!-- Brand + Progress -->
+      <div class="p-4 border-b border-borderc">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 via-cyan-500/20 to-violet-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-bold text-sm">
+              str
+            </div>
+            <div>
+              <h1 class="font-bold text-sm text-white tracking-tight leading-none">String Patterns Mastery</h1>
+              <p class="text-[11px] text-slate-400 mt-0.5 font-mono">Python 3 • 2 Patterns • 11 Problems</p>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-elevated" aria-label="Close menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="bg-base rounded-xl p-3 border border-borderc">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Completed</span>
+            <span id="overallProgressText" class="font-mono text-emerald-400 font-semibold">0 / 11 Completed</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Search & Difficulty Filter -->
+        <div class="mt-3 space-y-2">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="searchInput" type="text" placeholder="Search 11 string problems..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-base border border-borderc rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          </div>
+          <div class="grid grid-cols-4 gap-1" id="difficultyFilters">
+            <button data-diff="All" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Med</button>
+            <button data-diff="Hard" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-4"></nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-borderc bg-base/60 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Saved in localStorage</span>
+        <button id="resetProgressBtn" class="text-slate-400 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Pattern Tabs Bar -->
+      <div class="sticky top-0 z-20 bg-base/90 backdrop-blur-md border-b border-borderc px-4 sm:px-6 lg:px-8 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div id="topTabs" class="flex flex-wrap items-center gap-1.5">
+            <button data-tab="overview" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Overview &amp; Visualizers</button>
+            <button data-tab="two-pointer" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Two-Pointer (Palindrome)</button>
+            <button data-tab="sliding-window" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Sliding Window (String)</button>
+          </div>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card border border-borderc text-xs font-mono text-cyan-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            Python 3 Only
+          </span>
+        </div>
+      </div>
+
+      <!-- Dynamic Content Container -->
+      <div id="mainContent" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"></div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">Copied Python code!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 11 completed string problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ACCENT STYLES & METADATA
+    // =========================================================================
+    const ACCENTS = {
+      cyan: {
+        text: 'text-cyan-400',
+        bgSoft: 'bg-cyan-500/10',
+        border: 'border-cyan-500/30',
+        dot: 'bg-cyan-400',
+        ring: 'ring-cyan-500/40',
+        btn: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/25',
+      },
+      emerald: {
+        text: 'text-emerald-400',
+        bgSoft: 'bg-emerald-500/10',
+        border: 'border-emerald-500/30',
+        dot: 'bg-emerald-400',
+        ring: 'ring-emerald-500/40',
+        btn: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25',
+      },
+      violet: {
+        text: 'text-violet-400',
+        bgSoft: 'bg-violet-500/10',
+        border: 'border-violet-500/30',
+        dot: 'bg-violet-400',
+        ring: 'ring-violet-500/40',
+        btn: 'bg-violet-500/15 text-violet-300 border-violet-500/40 hover:bg-violet-500/25',
+      }
+    };
+
+    const PYTHON_STRING_ESSENTIALS = [
+      {
+        title: 'Immutability & "".join()',
+        detail: 'Strings in Python are immutable. Concatenating in a loop (res += ch) is O(n²). Collect characters in a list and finish with "".join(chars) for O(n).'
+      },
+      {
+        title: '.isalnum() & .lower()',
+        detail: 'Built-in character checks avoid regex overhead: s[l].isalnum() skips punctuation/spaces cleanly in O(1), and s[l].lower() normalizes case.'
+      },
+      {
+        title: "ord(c) - ord('a')",
+        detail: 'Maps lowercase ASCII letters a–z to indices 0–25. A 26-element list [0] * 26 gives O(1) space frequency counting and O(26) = O(1) equality checks.'
+      },
+      {
+        title: 'Counter & defaultdict(list)',
+        detail: 'from collections import Counter, defaultdict. Counter(p) builds frequency maps in O(m); defaultdict(list) groups anagrams without key-existence checks.'
+      },
+      {
+        title: 'Slicing Cost s[l:r+1]',
+        detail: 'String slicing creates a new copy in O(k) time and space. Inside loops, track indices (best_l, best_r) and only slice once at the very end.'
+      }
+    ];
+
+    const PATTERNS = [
+      {
+        id: 'two-pointer',
+        name: 'Two-Pointer (Palindrome)',
+        accent: 'cyan',
+        tagline: 'Compare from both ends and move inward until the condition fails.',
+        mentalModel: 'Palindromes are symmetric around a center. You can either verify symmetry from the outside-in (Converging Pointers: L=0, R=n-1) or discover palindromes from the inside-out (Expand Around Center: odd (i, i) and even (i, i+1)).',
+        cues: [
+          'Checking if a string is a palindrome (with or without skipping characters or allowing 1 deletion).',
+          'Finding the longest palindromic substring or counting all palindromic substrings.',
+          'Reversing strings or words in-place using a character list.'
+        ],
+        templates: [
+          {
+            filename: 'converging_two_pointer.py',
+            label: 'Converging Pointers',
+            code: `def is_palindrome(s: str) -> bool:
+    left, right = 0, len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True`
+          },
+          {
+            filename: 'expand_around_center.py',
+            label: 'Expand Around Center',
+            code: `def expand(s: str, left: int, right: int) -> tuple[int, int]:
+    # Expand outward while characters match
+    while left >= 0 and right < len(s) and s[left] == s[right]:
+        left -= 1
+        right += 1
+    # Return inclusive bounds of the valid palindrome
+    return left + 1, right - 1`
+          }
+        ]
+      },
+      {
+        id: 'sliding-window',
+        name: 'Sliding Window (String)',
+        accent: 'emerald',
+        tagline: 'Maintain a moving window and adjust its size to satisfy character constraints.',
+        mentalModel: 'Keep a contiguous substring [left..right] paired with a frequency map (dict, Counter, or 26-int array). Expand right to include new characters; shrink left when a constraint is violated (longest problems) or satisfied (shortest problems).',
+        cues: [
+          'Longest/shortest substring satisfying uniqueness, distinct-character, or target-coverage rules.',
+          'Finding all anagrams or fixed-length k-mer repeats (fixed window size k).',
+          'Grouping strings by character frequency signature (anagram families).'
+        ],
+        templates: [
+          {
+            filename: 'sliding_window_freq.py',
+            label: 'Variable / Fixed Window + Freq Map',
+            code: `def sliding_window_string(s: str, k: int) -> int:
+    counts = {}
+    left = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        counts[ch] = counts.get(ch, 0) + 1  # 1. Expand right
+
+        while len(counts) > k:              # 2. Shrink left while invalid
+            left_ch = s[left]
+            counts[left_ch] -= 1
+            if counts[left_ch] == 0:
+                del counts[left_ch]
+            left += 1
+
+        best = max(best, right - left + 1)  # 3. Update answer
+    return best`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ALL 11 STRING PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- PATTERN 1: TWO-POINTER (PALINDROME) (5) ----------------
+      {
+        id: 'valid-palindrome',
+        patternId: 'two-pointer',
+        title: 'Valid Palindrome',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        statement: 'Given a string s, return True if it is a palindrome after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters.',
+        example: 's = "A man, a plan, a canal: Panama" -> True ("amanaplanacanalpanama")',
+        intuition: 'Use two pointers left = 0 and right = len(s) - 1. Skip any non-alphanumeric characters on either side using .isalnum(), then compare s[left].lower() == s[right].lower().',
+        tricks: 'Using .isalnum() and .lower() in-place avoids allocating a filtered copy of the string, keeping space O(1). Always keep left < right inside the inner skipping while-loops.',
+        code: `def isPalindrome(s: str) -> bool:
+    left, right = 0, len(s) - 1
+
+    while left < right:
+        # Skip non-alphanumeric characters from both ends
+        while left < right and not s[left].isalnum():
+            left += 1
+        while left < right and not s[right].isalnum():
+            right -= 1
+
+        if s[left].lower() != s[right].lower():
+            return False
+
+        left += 1
+        right -= 1
+
+    return True`
+      },
+      {
+        id: 'valid-palindrome-ii',
+        patternId: 'two-pointer',
+        title: 'Valid Palindrome II',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        statement: 'Given a string s, return True if s can be a palindrome after deleting at most one character from it.',
+        example: 's = "abca" -> True (delete "c" -> "aba", or delete "b" -> "aca")',
+        intuition: 'Move left and right inward while characters match. On the very first mismatch, you only have one deletion budget: either skip s[left] and check is_pal(left + 1, right), or skip s[right] and check is_pal(left, right - 1).',
+        tricks: 'Avoid slicing s[left+1:right+1] == s[left+1:right+1][::-1] if you want strict O(1) space; a tiny helper function is_pal(l, r) stays O(1) space and is just as clean.',
+        code: `def validPalindrome(s: str) -> bool:
+    def is_pal(l: int, r: int) -> bool:
+        while l < r:
+            if s[l] != s[r]:
+                return False
+            l += 1
+            r -= 1
+        return True
+
+    left, right = 0, len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            # Try skipping either the left char or the right char
+            return is_pal(left + 1, right) or is_pal(left, right - 1)
+        left += 1
+        right -= 1
+
+    return True`
+      },
+      {
+        id: 'longest-palindromic-substring',
+        patternId: 'two-pointer',
+        title: 'Longest Palindromic Substring',
+        difficulty: 'Medium',
+        time: 'O(n²)',
+        space: 'O(1)',
+        statement: 'Given a string s, return the longest palindromic substring in s.',
+        example: 's = "babad" -> "bab" (or "aba")',
+        intuition: 'Every palindrome expands symmetrically from its center. There are 2n - 1 possible centers: n odd-length centers (i, i) and n - 1 even-length centers (i, i + 1). Expand from each center and track the longest (start, end) bounds.',
+        tricks: 'Track only integer indices (best_l, best_r) during expansion and slice s[best_l:best_r + 1] once at the end to avoid O(n) slicing inside the loop.',
+        code: `def longestPalindrome(s: str) -> str:
+    if len(s) < 2:
+        return s
+
+    best_l, best_r = 0, 0
+
+    def expand(l: int, r: int) -> tuple[int, int]:
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            l -= 1
+            r += 1
+        return l + 1, r - 1
+
+    for i in range(len(s)):
+        # Odd-length palindrome centered at i
+        l1, r1 = expand(i, i)
+        if r1 - l1 > best_r - best_l:
+            best_l, best_r = l1, r1
+
+        # Even-length palindrome centered between i and i + 1
+        l2, r2 = expand(i, i + 1)
+        if r2 - l2 > best_r - best_l:
+            best_l, best_r = l2, r2
+
+    return s[best_l:best_r + 1]`
+      },
+      {
+        id: 'palindromic-substrings',
+        patternId: 'two-pointer',
+        title: 'Palindromic Substrings',
+        difficulty: 'Medium',
+        time: 'O(n²)',
+        space: 'O(1)',
+        statement: 'Given a string s, return the total number of palindromic substrings in it. Substrings with different start or end indices are counted as different.',
+        example: 's = "aaa" -> 6 ("a", "a", "a", "aa", "aa", "aaa")',
+        intuition: 'Use the exact same Expand-Around-Center pattern as Longest Palindromic Substring. Every time s[l] == s[r] succeeds during expansion, increment count by 1.',
+        tricks: 'Check both odd centers (i, i) and even centers (i, i + 1) for every index i. Single characters are automatically counted on the first iteration of expand(i, i).',
+        code: `def countSubstrings(s: str) -> int:
+    total = 0
+
+    def count_from_center(l: int, r: int) -> int:
+        found = 0
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            found += 1
+            l -= 1
+            r += 1
+        return found
+
+    for i in range(len(s)):
+        total += count_from_center(i, i)      # Odd-length palindromes
+        total += count_from_center(i, i + 1)  # Even-length palindromes
+
+    return total`
+      },
+      {
+        id: 'reverse-words-in-a-string',
+        patternId: 'two-pointer',
+        title: 'Reverse Words in a String',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        statement: 'Given an input string s, reverse the order of the words. Return a string of the words in reverse order concatenated by a single space (no leading/trailing/multiple spaces).',
+        example: 's = "  hello   world  " -> "world hello"',
+        intuition: 'Two-pointer in-place style (on a mutable char list): (1) trim extra spaces, (2) reverse the entire char list, (3) reverse each individual word. In Python interviews, also know the concise Pythonic one-liner " ".join(s.split()[::-1]).',
+        tricks: 'Because Python strings are immutable, both approaches use O(n) space. s.split() with no arguments automatically strips leading/trailing whitespace and collapses multiple spaces.',
+        code: `# Approach 1: Two-Pointer style (on a mutable char list)
+# Time: O(n) | Space: O(n) (Python strings are immutable)
+def reverseWords_two_pointer(s: str) -> str:
+    # 1. Trim leading/trailing spaces & collapse internal spaces
+    chars = []
+    left, right = 0, len(s) - 1
+    while left <= right and s[left] == ' ':
+        left += 1
+    while left <= right and s[right] == ' ':
+        right -= 1
+    while left <= right:
+        if s[left] != ' ' or (chars and chars[-1] != ' '):
+            chars.append(s[left])
+        left += 1
+
+    def reverse_range(l: int, r: int) -> None:
+        while l < r:
+            chars[l], chars[r] = chars[r], chars[l]
+            l += 1
+            r -= 1
+
+    # 2. Reverse the entire char list
+    n = len(chars)
+    reverse_range(0, n - 1)
+
+    # 3. Reverse each individual word
+    start = 0
+    for end in range(n + 1):
+        if end == n or chars[end] == ' ':
+            reverse_range(start, end - 1)
+            start = end + 1
+
+    return "".join(chars)
+
+
+# Approach 2: Idiomatic Pythonic solution
+# Time: O(n) | Space: O(n)
+def reverseWords(s: str) -> str:
+    return " ".join(s.split()[::-1])`
+      },
+
+      // ---------------- PATTERN 2: SLIDING WINDOW (STRING) (6) ----------------
+      {
+        id: 'longest-substring-no-repeat',
+        patternId: 'sliding-window',
+        title: 'Longest Substring Without Repeating Characters',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(min(n, m))',
+        statement: 'Given a string s, find the length of the longest substring without repeating characters.',
+        example: 's = "abcabcbb" -> 3 ("abc")',
+        intuition: 'Maintain a dict last_seen mapping each character to its most recent index. When s[right] is already in last_seen inside the current window, jump left = max(left, last_seen[ch] + 1).',
+        tricks: 'Using max(left, last_seen[ch] + 1) prevents left from ever moving backward when encountering stale characters from before the current window.',
+        code: `def lengthOfLongestSubstring(s: str) -> int:
+    last_seen = {}
+    left = 0
+    max_len = 0
+
+    for right, ch in enumerate(s):
+        if ch in last_seen:
+            # Jump left past the previous occurrence (never move backward)
+            left = max(left, last_seen[ch] + 1)
+        last_seen[ch] = right
+        max_len = max(max_len, right - left + 1)
+
+    return max_len`
+      },
+      {
+        id: 'find-all-anagrams',
+        patternId: 'sliding-window',
+        title: 'Find All Anagrams in a String',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        statement: 'Given two strings s and p, return an array of all the start indices of p\'s anagrams in s.',
+        example: 's = "cbaebabacd", p = "abc" -> [0, 6]',
+        intuition: 'Maintain a fixed-size sliding window of length len(p) over s. Track character frequencies with two 26-element lists (target and window). Whenever window == target, record the start index.',
+        tricks: 'Comparing two 26-element lists in Python is O(26) = O(1), making the code much simpler and less bug-prone than manually maintaining a matches counter.',
+        code: `def findAnagrams(s: str, p: str) -> list[int]:
+    if len(p) > len(s):
+        return []
+
+    target = [0] * 26
+    window = [0] * 26
+    k = len(p)
+    res = []
+
+    for i in range(k):
+        target[ord(p[i]) - ord('a')] += 1
+        window[ord(s[i]) - ord('a')] += 1
+
+    if window == target:
+        res.append(0)
+
+    # Slide fixed window of size k across s
+    for right in range(k, len(s)):
+        window[ord(s[right]) - ord('a')] += 1
+        window[ord(s[right - k]) - ord('a')] -= 1
+        if window == target:
+            res.append(right - k + 1)
+
+    return res`
+      },
+      {
+        id: 'minimum-window-substring',
+        patternId: 'sliding-window',
+        title: 'Minimum Window Substring',
+        difficulty: 'Hard',
+        time: 'O(n + m)',
+        space: 'O(m)',
+        statement: 'Given two strings s and t, return the minimum window substring of s such that every character in t (including duplicates) is included in the window. Return "" if no such window exists.',
+        example: 's = "ADOBECODEBANC", t = "ABC" -> "BANC"',
+        intuition: 'Build need = Counter(t). Expand right and increment have whenever a character reaches its exact required count in window. While have == len(need), record the shortest window and shrink from left.',
+        tricks: 'Track have == need_count (number of unique required characters satisfied) so validity checks are O(1) instead of comparing two dicts on every step.',
+        code: `from collections import Counter
+
+def minWindow(s: str, t: str) -> str:
+    if not s or not t:
+        return ""
+
+    need = Counter(t)
+    window = {}
+    need_count = len(need)
+    have = 0
+
+    left = 0
+    best_len = float('inf')
+    best_bounds = (0, 0)
+
+    for right, ch in enumerate(s):
+        window[ch] = window.get(ch, 0) + 1
+        if ch in need and window[ch] == need[ch]:
+            have += 1
+
+        # Shrink from the left while the window is valid
+        while have == need_count:
+            if (right - left + 1) < best_len:
+                best_len = right - left + 1
+                best_bounds = (left, right)
+
+            left_ch = s[left]
+            window[left_ch] -= 1
+            if left_ch in need and window[left_ch] < need[left_ch]:
+                have -= 1
+            left += 1
+
+    l, r = best_bounds
+    return "" if best_len == float('inf') else s[l:r + 1]`
+      },
+      {
+        id: 'longest-substring-k-distinct',
+        patternId: 'sliding-window',
+        title: 'Longest Substring with At Most K Distinct Characters',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(k)',
+        statement: 'Given a string s and an integer k, return the length of the longest substring of s that contains at most k distinct characters.',
+        example: 's = "eceba", k = 2 -> 3 ("ece")',
+        intuition: 'Use a variable sliding window with a frequency dict counts. Expand right; whenever len(counts) > k, decrement counts[s[left]], delete the key if it reaches 0, and advance left.',
+        tricks: 'Handle k == 0 early (return 0), and always del counts[left_ch] when its count drops to 0 so len(counts) accurately equals the distinct character count.',
+        code: `def lengthOfLongestSubstringKDistinct(s: str, k: int) -> int:
+    if k == 0 or not s:
+        return 0
+
+    counts = {}
+    left = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        counts[ch] = counts.get(ch, 0) + 1
+
+        while len(counts) > k:
+            left_ch = s[left]
+            counts[left_ch] -= 1
+            if counts[left_ch] == 0:
+                del counts[left_ch]
+            left += 1
+
+        best = max(best, right - left + 1)
+
+    return best`
+      },
+      {
+        id: 'repeated-dna-sequences',
+        patternId: 'sliding-window',
+        title: 'Repeated DNA Sequences',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        statement: 'Given a DNA string s (consisting of A, C, G, T), return all the 10-letter-long sequences (substrings) that occur more than once.',
+        example: 's = "AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT" -> ["AAAAACCCCC", "CCCCCAAAAA"]',
+        intuition: 'Slide a fixed 10-character window across s. Store every 10-char substring in a seen set; if it is already in seen, add it to a repeated set so duplicates are returned only once.',
+        tricks: 'Since the window length is a constant 10, slicing s[i:i+10] is O(10) = O(1). For an O(1) rolling-hash follow-up, encode A/C/G/T as 2-bit integers (00, 01, 10, 11) in a 20-bit bitmask!',
+        code: `def findRepeatedDnaSequences(s: str) -> list[str]:
+    if len(s) < 10:
+        return []
+
+    seen = set()
+    repeated = set()
+
+    for i in range(len(s) - 9):
+        seq = s[i:i + 10]
+        if seq in seen:
+            repeated.add(seq)
+        else:
+            seen.add(seq)
+
+    return list(repeated)`
+      },
+      {
+        id: 'group-anagrams',
+        patternId: 'sliding-window',
+        title: 'Group Anagrams',
+        difficulty: 'Medium',
+        time: 'O(n · k)',
+        space: 'O(n · k)',
+        statement: 'Given an array of strings strs, group the anagrams together. You can return the answer in any order.',
+        example: 'strs = ["eat","tea","tan","ate","nat","bat"] -> [["eat","tea","tan"? no: ["eat","tea","ate"], ["tan","nat"], ["bat"]]',
+        intuition: 'Two strings are anagrams iff they have the exact same 26-letter frequency count. Build a 26-element count array for each word, convert it to an immutable tuple(count) key, and group in defaultdict(list).',
+        tricks: 'Using tuple(count) as the hash key is O(n · k) time, beating the sorting key tuple(sorted(word)) which takes O(n · k log k). Lists cannot be dict keys in Python, so tuple() is required.',
+        code: `from collections import defaultdict
+
+def groupAnagrams(strs: list[str]) -> list[list[str]]:
+    groups = defaultdict(list)
+
+    for word in strs:
+        count = [0] * 26
+        for ch in word:
+            count[ord(ch) - ord('a')] += 1
+        # Tuples are hashable and serve as O(k) anagram signatures
+        groups[tuple(count)].append(word)
+
+    return list(groups.values())`
+      }
+    ];
+    // Fix minor example typo cleanly
+    PROBLEMS[10].example = 'strs = ["eat","tea","tan","ate","nat","bat"] -> [["eat","tea","ate"], ["tan","nat"], ["bat"]]';
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (2 VISUALIZERS, 4 MODES)
+    // =========================================================================
+    function buildTwoPointerSteps(mode) {
+      if (mode === 'converging') {
+        const s = 'abca';
+        const chars = s.split('');
+        const steps = [
+          {
+            chars,
+            pointers: { L: 0, R: 3 },
+            highlight: [0, 3],
+            vars: { s: '"abca"', L: 0, R: 3, deletions_left: 1, status: 'Comparing' },
+            msg: 'Start with L=0 ("a") and R=3 ("a"). They match!'
+          },
+          {
+            chars,
+            pointers: { L: 1, R: 2 },
+            conflict: [1, 2],
+            vars: { s: '"abca"', L: 1, R: 2, deletions_left: 1, status: 'Mismatch!' },
+            msg: 'Move inward: L=1 ("b") != R=2 ("c"). First mismatch! We can delete at most 1 char.'
+          },
+          {
+            chars,
+            pointers: { L: 2, R: 2 },
+            skipped: [1],
+            found: [2],
+            vars: { branch: 'Skip Left (index 1 "b")', check: 'is_pal(2, 2) -> "c"', result: 'True!' },
+            msg: 'Branch 1 (Skip L=1 "b"): Check remaining substring [2..2] ("c"). L == R -> Valid palindrome!'
+          },
+          {
+            chars,
+            pointers: { L: 1, R: 1 },
+            skipped: [2],
+            found: [1],
+            vars: { branch: 'Skip Right (index 2 "c")', check: 'is_pal(1, 1) -> "b"', final_return: 'True' },
+            msg: 'Branch 2 (Skip R=2 "c") also gives "aba" (valid). Since at least one branch succeeds, return True!'
+          }
+        ];
+        return { title: 'Valid Palindrome II (Converging Pointers)', subtitle: 's = "abca" — at most 1 deletion allowed', steps };
+      }
+
+      // Mode B: Expand Around Center on "babad"
+      const s = 'babad';
+      const chars = s.split('');
+      const steps = [];
+      let bestL = 0, bestR = 0;
+
+      steps.push({
+        chars,
+        pointers: {},
+        vars: { s: '"babad"', best: '"b" (len 1)', center: '-' },
+        msg: 'Check every odd center (i, i) and even center (i, i+1) by expanding outward while s[l] == s[r].'
+      });
+
+      const centers = [
+        [0, 0, 'odd'],
+        [1, 1, 'odd'],
+        [2, 2, 'odd'],
+        [2, 3, 'even'],
+        [3, 3, 'odd']
+      ];
+
+      for (const [ci, cj, kind] of centers) {
+        let l = ci, r = cj;
+        if (chars[l] !== chars[r]) {
+          steps.push({
+            chars,
+            pointers: { L: l, R: r },
+            conflict: [l, r],
+            bestWindow: [bestL, bestR],
+            vars: { center: `(${ci},${cj}) ${kind}`, match: 'No', best: `"${s.slice(bestL, bestR + 1)}"` },
+            msg: `Center (${ci}, ${cj}) [${kind}]: '${chars[l]}' != '${chars[r]}' -> cannot expand.`
+          });
+          continue;
+        }
+        while (l >= 0 && r < chars.length && chars[l] === chars[r]) {
+          if (r - l > bestR - bestL) {
+            bestL = l;
+            bestR = r;
+          }
+          steps.push({
+            chars,
+            pointers: { L: l, R: r },
+            window: [l, r],
+            bestWindow: [bestL, bestR],
+            vars: { center: `(${ci},${cj}) ${kind}`, curr: `"${s.slice(l, r + 1)}"`, best: `"${s.slice(bestL, bestR + 1)}" (len ${bestR - bestL + 1})` },
+            msg: `Center (${ci}, ${cj}) [${kind}]: s[${l}]=='${chars[l]}' == s[${r}]=='${chars[r]}' -> Palindrome "${s.slice(l, r + 1)}".`
+          });
+          l--;
+          r++;
+        }
+      }
+      steps.push({
+        chars,
+        pointers: {},
+        found: Array.from({ length: bestR - bestL + 1 }, (_, k) => bestL + k),
+        vars: { result: `"${s.slice(bestL, bestR + 1)}"`, length: bestR - bestL + 1 },
+        msg: `Finished all centers! Longest palindromic substring is "${s.slice(bestL, bestR + 1)}".`
+      });
+
+      return { title: 'Longest Palindromic Substring (Expand Around Center)', subtitle: 's = "babad" — odd (i,i) & even (i,i+1) centers', steps };
+    }
+
+    function buildSlidingWindowSteps(mode) {
+      if (mode === 'variable') {
+        const s = 'abcabcbb';
+        const chars = s.split('');
+        const steps = [];
+        const lastSeen = {};
+        let left = 0, maxLen = 0;
+
+        steps.push({
+          chars,
+          pointers: { L: 0 },
+          vars: { left: 0, right: '-', last_seen: '{}', max_len: 0 },
+          msg: 'Initialize left = 0, last_seen = {}, max_len = 0. Expand right through "abcabcbb".'
+        });
+
+        for (let right = 0; right < chars.length; right++) {
+          const ch = chars[right];
+          let note = `Add '${ch}' to window.`;
+          if (ch in lastSeen && lastSeen[ch] >= left) {
+            const oldLeft = left;
+            left = lastSeen[ch] + 1;
+            note = `Duplicate '${ch}' seen at ${lastSeen[ch]}! Jump left from ${oldLeft} -> ${left}.`;
+          }
+          lastSeen[ch] = right;
+          maxLen = Math.max(maxLen, right - left + 1);
+          const mapStr = '{' + Object.entries(lastSeen).map(([k, v]) => `${k}:${v}`).join(', ') + '}';
+          steps.push({
+            chars,
+            pointers: { L: left, R: right },
+            window: [left, right],
+            vars: { left, right, ch: `'${ch}'`, last_seen: mapStr, max_len: maxLen },
+            msg: `${note} Window "${s.slice(left, right + 1)}" (len ${right - left + 1}). max_len = ${maxLen}.`
+          });
+        }
+        return { title: 'Longest Substring Without Repeating Characters', subtitle: 's = "abcabcbb" — Variable window with last_seen dict', steps };
+      }
+
+      // Mode B: Find All Anagrams in a String
+      const s = 'cbaebabacd';
+      const p = 'abc';
+      const chars = s.split('');
+      const k = p.length;
+      const steps = [];
+      const target = { a: 1, b: 1, c: 1 };
+      const win = {};
+      const matched = [];
+
+      const fmtCounts = (obj) => {
+        const entries = Object.entries(obj).filter(([, v]) => v > 0).sort();
+        return '{' + entries.map(([key, v]) => `${key}:${v}`).join(', ') + '}';
+      };
+      const isMatch = () => Object.keys(target).every(ch => (win[ch] || 0) === target[ch]) &&
+                            Object.values(win).reduce((a, b) => a + b, 0) === k;
+
+      for (let i = 0; i < k; i++) {
+        win[chars[i]] = (win[chars[i]] || 0) + 1;
+      }
+      if (isMatch()) matched.push(0);
+      steps.push({
+        chars,
+        pointers: { L: 0, R: k - 1 },
+        window: [0, k - 1],
+        found: isMatch() ? [0, 1, 2] : [],
+        vars: { target: '{a:1, b:1, c:1}', window: fmtCounts(win), matched: `[${matched.join(', ')}]` },
+        msg: `Initial window [0..2] ("${s.slice(0, 3)}"): window Counter matches target! Record index 0.`
+      });
+
+      for (let right = k; right < chars.length; right++) {
+        const left = right - k + 1;
+        const addCh = chars[right];
+        const remCh = chars[right - k];
+        win[addCh] = (win[addCh] || 0) + 1;
+        win[remCh] -= 1;
+        const ok = isMatch();
+        if (ok) matched.push(left);
+        steps.push({
+          chars,
+          pointers: { L: left, R: right },
+          window: [left, right],
+          found: ok ? [left, left + 1, right] : [],
+          vars: { target: '{a:1, b:1, c:1}', window: fmtCounts(win), matched: `[${matched.join(', ')}]` },
+          msg: ok
+            ? `Slide to [${left}..${right}] ("${s.slice(left, right + 1)}"): + '${addCh}', - '${remCh}'. Exact match! Record index ${left}.`
+            : `Slide to [${left}..${right}] ("${s.slice(left, right + 1)}"): + '${addCh}', - '${remCh}'. Counts differ.`
+        });
+      }
+
+      return { title: 'Find All Anagrams in a String (Fixed Window)', subtitle: 's = "cbaebabacd", p = "abc" (window size = 3)', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'del', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'ord', 'sorted',
+        'Counter', 'defaultdict'
+      ]);
+
+      const escaped = escapeHtml(code);
+      // Single-pass tokenizer: comments | strings | def func_name | numbers | identifiers
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bdef\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'string_patterns_python_solved_v1';
+
+    const state = {
+      activeTab: 'overview',          // 'overview' | 'two-pointer' | 'sliding-window'
+      expandedProblems: new Set(['valid-palindrome', 'longest-substring-no-repeat']),
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      viz: {
+        tp: { mode: 'converging', step: 0, speed: 1200, timer: null, data: null },
+        sw: { mode: 'variable',   step: 0, speed: 1200, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllVizTimers() {
+      ['tp', 'sw'].forEach(k => {
+        if (state.viz[k].timer) {
+          clearInterval(state.viz[k].timer);
+          state.viz[k].timer = null;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES (TOAST, CLIPBOARD, BADGES)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text, label = 'Copied Python code!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadgeClass(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    // =========================================================================
+    // 7. RENDER SIDEBAR, TABS & PROGRESS
+    // =========================================================================
+    function updateProgressUI() {
+      const solvedCount = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((solvedCount / total) * 100);
+      document.getElementById('overallProgressText').textContent = `${solvedCount} / ${total} Completed`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('mobileProgressBadge').textContent = `${solvedCount}/${total}`;
+    }
+
+    function updateTopTabsUI() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    function getFilteredProblems(patternId = null) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const diff = state.difficultyFilter;
+      return PROBLEMS.filter(p => {
+        if (patternId && p.patternId !== patternId) return false;
+        const matchesQ = !q || p.title.toLowerCase().includes(q) || p.statement.toLowerCase().includes(q);
+        const matchesD = diff === 'All' || p.difficulty === diff;
+        return matchesQ && matchesD;
+      });
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      let html = `
+        <button data-select-tab="overview" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition ${
+          state.activeTab === 'overview'
+            ? 'bg-violet-500/15 border border-violet-500/40 text-white'
+            : 'hover:bg-elevated/70 text-slate-300 border border-transparent'
+        }">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+            <span class="text-xs font-semibold">Overview &amp; Visualizers</span>
+          </div>
+          <span class="text-[10px] font-mono text-violet-400">2 Demos</span>
+        </button>
+      `;
+
+      for (const pattern of PATTERNS) {
+        const acc = ACCENTS[pattern.accent];
+        const allInPat = PROBLEMS.filter(p => p.patternId === pattern.id);
+        const filtered = getFilteredProblems(pattern.id);
+        const solvedCount = allInPat.filter(p => state.solved.has(p.id)).length;
+        const isPatActive = state.activeTab === pattern.id;
+
+        html += `
+          <div class="space-y-1">
+            <button data-select-tab="${pattern.id}" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition ${
+              isPatActive
+                ? `${acc.bgSoft} ${acc.border} border text-white`
+                : 'hover:bg-elevated/70 text-slate-300 border border-transparent'
+            }">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full ${acc.dot} shrink-0"></span>
+                <span class="text-xs font-semibold truncate">${pattern.name}</span>
+              </div>
+              <span class="text-[10px] font-mono ${acc.text} shrink-0">${solvedCount}/${allInPat.length}</span>
+            </button>
+
+            <div class="pl-2 space-y-0.5 border-l border-borderc ml-3">
+              ${filtered.map(prob => {
+                const isSolved = state.solved.has(prob.id);
+                return `
+                  <div class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-elevated/60 transition">
+                    <button data-toggle-solved="${prob.id}" class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
+                      isSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'border-slate-600 hover:border-slate-400'
+                    }" aria-label="Mark solved">
+                      ${isSolved ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </button>
+                    <button data-jump-problem="${prob.id}" class="flex-1 text-left text-xs truncate ${isSolved ? 'line-through text-slate-500' : 'text-slate-300 hover:text-white'}">
+                      ${prob.title}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+              ${filtered.length === 0 ? '<div class="px-2 py-1 text-[11px] text-slate-500">No matches</div>' : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      nav.innerHTML = html;
+      updateProgressUI();
+      updateTopTabsUI();
+    }
+
+    // =========================================================================
+    // 8. RENDER INTERACTIVE VISUALIZER WIDGET
+    // =========================================================================
+    function renderVisualizerCardHTML(vizKey, accentKey, modeOptions) {
+      const acc = ACCENTS[accentKey];
+      const vState = state.viz[vizKey];
+      return `
+        <section class="rounded-2xl bg-card border border-borderc overflow-hidden" id="vizCard_${vizKey}">
+          <div class="px-5 py-4 border-b border-borderc bg-base/60 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono uppercase tracking-wider ${acc.text}">Interactive Visualizer</span>
+                <span id="vizCounter_${vizKey}" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+              </div>
+              <h3 id="vizTitle_${vizKey}" class="text-sm font-semibold text-white mt-1"></h3>
+              <p id="vizSubtitle_${vizKey}" class="text-xs font-mono text-slate-400"></p>
+            </div>
+
+            <!-- Mode Switcher -->
+            <div class="flex items-center gap-1 bg-base p-1 rounded-xl border border-borderc">
+              ${modeOptions.map(opt => `
+                <button data-viz-mode="${vizKey}:${opt.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
+                  vState.mode === opt.id ? `${acc.bgSoft} ${acc.text} border ${acc.border}` : 'text-slate-400 hover:text-white border border-transparent'
+                }">${opt.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Character Boxes -->
+            <div id="vizChars_${vizKey}" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2"></div>
+
+            <!-- Live State Variables -->
+            <div id="vizVars_${vizKey}" class="flex flex-wrap items-center justify-center gap-2"></div>
+
+            <!-- Narration -->
+            <div id="vizMsg_${vizKey}" class="rounded-xl bg-base border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button data-viz-action="${vizKey}:reset" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-action="${vizKey}:prev" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn_${vizKey}" data-viz-action="${vizKey}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition ${acc.btn}">▶ Play</button>
+                <button data-viz-action="${vizKey}:next" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${vizKey}:1200" class="px-2 py-1 rounded ${vState.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${vizKey}:750" class="px-2 py-1 rounded ${vState.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${vizKey}:450" class="px-2 py-1 rounded ${vState.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateVisualizerFrame(vizKey, accentKey) {
+      const acc = ACCENTS[accentKey];
+      const vState = state.viz[vizKey];
+      const data = vState.data;
+      if (!data) return;
+
+      const step = data.steps[vState.step];
+      const titleEl = document.getElementById(`vizTitle_${vizKey}`);
+      if (!titleEl) return;
+
+      titleEl.textContent = data.title;
+      document.getElementById(`vizSubtitle_${vizKey}`).textContent = data.subtitle;
+      document.getElementById(`vizCounter_${vizKey}`).textContent = `Step ${vState.step + 1} / ${data.steps.length}`;
+      document.getElementById(`vizMsg_${vizKey}`).textContent = step.msg;
+
+      // Render character array boxes
+      const charsEl = document.getElementById(`vizChars_${vizKey}`);
+      charsEl.innerHTML = step.chars.map((ch, idx) => {
+        const inWin = step.window && idx >= step.window[0] && idx <= step.window[1];
+        const inBest = step.bestWindow && idx >= step.bestWindow[0] && idx <= step.bestWindow[1];
+        const isFound = step.found && step.found.includes(idx);
+        const isConflict = step.conflict && step.conflict.includes(idx);
+        const isSkipped = step.skipped && step.skipped.includes(idx);
+        const isHighlight = step.highlight && step.highlight.includes(idx);
+
+        let boxCls = 'bg-base border-borderc text-slate-200';
+        if (isSkipped) boxCls = 'bg-base/40 border-dashed border-slate-700 text-slate-600 line-through';
+        else if (isFound) boxCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 scale-105 shadow-lg';
+        else if (isConflict) boxCls = 'bg-rose-500/20 border-rose-400 text-rose-200 scale-105';
+        else if (inWin || isHighlight) boxCls = `${acc.bgSoft} ${acc.border} text-white ring-1 ${acc.ring}`;
+
+        const ptrs = [];
+        if (step.pointers) {
+          for (const [k, v] of Object.entries(step.pointers)) {
+            if (v === idx) ptrs.push(k);
+          }
+        }
+
+        return `
+          <div class="flex flex-col items-center gap-1">
+            <div class="h-4 flex items-center gap-1">
+              ${ptrs.map(p => `<span class="text-[10px] font-mono font-bold px-1.5 rounded ${acc.bgSoft} ${acc.text}">${p}</span>`).join('')}
+            </div>
+            <div class="viz-cell w-10 h-10 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center font-mono text-sm sm:text-base font-semibold ${boxCls}">
+              ${escapeHtml(ch)}
+            </div>
+            <div class="text-[10px] font-mono ${inBest ? 'text-amber-400 font-bold' : 'text-slate-500'}">
+              ${inBest ? `★${idx}` : idx}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Live state variables
+      const varsEl = document.getElementById(`vizVars_${vizKey}`);
+      varsEl.innerHTML = Object.entries(step.vars).map(([k, v]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-base border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="${acc.text} font-semibold">${escapeHtml(String(v))}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. RENDER PROBLEM ACCORDION CARD
+    // =========================================================================
+    function renderProblemCardHTML(prob) {
+      const pat = PATTERNS.find(p => p.id === prob.patternId);
+      const acc = ACCENTS[pat.accent];
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expandedProblems.has(prob.id);
+
+      return `
+        <article id="prob_${prob.id}" class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <!-- Header Row -->
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Toggle completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${prob.title}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadgeClass(prob.difficulty)}">${prob.difficulty}</span>
+                  <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full ${acc.bgSoft} ${acc.text} border ${acc.border}">${pat.name}</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand problem">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <!-- Expanded Body -->
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <!-- Statement & Example -->
+              <div class="rounded-xl bg-base border border-borderc p-4 space-y-2 mt-3">
+                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(prob.statement)}</p>
+                <p class="text-xs font-mono text-cyan-300/90 bg-card/80 px-3 py-1.5 rounded-lg border border-borderc">
+                  Example: ${escapeHtml(prob.example)}
+                </p>
+              </div>
+
+              <!-- Intuition & Python Tricks -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-base/70 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider ${acc.text} mb-1.5">Intuition &amp; Algorithm</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-base/70 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Key Python Tricks / Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.tricks)}</p>
+                </div>
+              </div>
+
+              <!-- Python 3 Solution -->
+              <div class="rounded-xl bg-base border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">${prob.id.replace(/-/g, '_')}.py — Python 3</span>
+                  </div>
+                  <button data-copy-problem="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 10. RENDER MAIN VIEWS
+    // =========================================================================
+    function renderOverviewTab() {
+      state.viz.tp.data = buildTwoPointerSteps(state.viz.tp.mode);
+      state.viz.sw.data = buildSlidingWindowSteps(state.viz.sw.mode);
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-8">
+          <!-- Hero -->
+          <section class="rounded-2xl bg-gradient-to-br from-card via-card to-elevated border border-borderc p-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Python 3 DSA Roadmap</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-violet-500/10 text-violet-400 border border-violet-500/30">2 Core Patterns • 11 Problems</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">String Patterns Mastery</h2>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed max-w-3xl">
+              Master the two highest-leverage String interview patterns—<strong>Two-Pointer (Palindrome)</strong> and <strong>Sliding Window (String)</strong>—with interactive step-by-step visualizers, Python-specific string gotchas, and idiomatic Python 3 solutions.
+            </p>
+          </section>
+
+          <!-- Python String Essentials -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+              Python String Essentials &amp; Gotchas
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${PYTHON_STRING_ESSENTIALS.map(item => `
+                <div class="rounded-xl bg-card border border-borderc p-4">
+                  <h4 class="text-xs font-mono font-semibold text-violet-300 mb-1.5">${escapeHtml(item.title)}</h4>
+                  <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Visualizer 1: Two-Pointer (Palindrome) -->
+          ${renderVisualizerCardHTML('tp', 'cyan', [
+            { id: 'converging', label: 'A: Converging ("abca")' },
+            { id: 'expand', label: 'B: Expand Center ("babad")' }
+          ])}
+
+          <!-- Visualizer 2: Sliding Window (String) -->
+          ${renderVisualizerCardHTML('sw', 'emerald', [
+            { id: 'variable', label: 'A: Variable ("abcabcbb")' },
+            { id: 'anagrams', label: 'B: Freq Map ("cbaebabacd")' }
+          ])}
+
+          <!-- Reusable Templates -->
+          <section class="space-y-4">
+            <h3 class="text-sm font-semibold text-white">Reusable Python 3 Pattern Templates</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${PATTERNS.flatMap(p => p.templates.map(t => ({ ...t, accent: p.accent, patName: p.name }))).map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-base/60">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${ACCENTS[tpl.accent].dot} shrink-0"></span>
+                      <span class="text-xs font-mono text-slate-300 truncate">${tpl.filename}</span>
+                    </div>
+                    <button data-copy-template="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame('tp', 'cyan');
+      updateVisualizerFrame('sw', 'emerald');
+    }
+
+    function renderPatternTab(patternId) {
+      const pattern = PATTERNS.find(p => p.id === patternId);
+      const acc = ACCENTS[pattern.accent];
+      const filtered = getFilteredProblems(patternId);
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Pattern Concept Header -->
+          <section class="rounded-2xl bg-card border border-borderc p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono ${acc.bgSoft} ${acc.text} border ${acc.border}">
+                <span class="w-1.5 h-1.5 rounded-full ${acc.dot}"></span>
+                String Pattern
+              </span>
+              <span class="text-xs font-mono text-slate-400">${filtered.length} shown</span>
+            </div>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${pattern.name}</h2>
+            <p class="text-sm ${acc.text} mt-1 font-medium">${pattern.tagline}</p>
+            <p class="text-sm text-slate-300 leading-relaxed mt-3">${pattern.mentalModel}</p>
+
+            <div class="mt-4 pt-4 border-t border-borderc">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">When to Recognize This Pattern</h3>
+              <ul class="space-y-1.5">
+                ${pattern.cues.map(c => `
+                  <li class="flex items-start gap-2.5 text-sm text-slate-300">
+                    <span class="w-1.5 h-1.5 rounded-full ${acc.dot} mt-2 shrink-0"></span>
+                    <span>${escapeHtml(c)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </section>
+
+          <!-- Problems List -->
+          <section class="space-y-3">
+            ${filtered.length > 0
+              ? filtered.map(renderProblemCardHTML).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match your current search or difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      stopAllVizTimers();
+      renderSidebar();
+      if (state.activeTab === 'overview') {
+        renderOverviewTab();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      // Top Tabs or Sidebar Tabs
+      const tabBtn = e.target.closest('[data-tab], [data-select-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab || tabBtn.dataset.selectTab;
+        renderAll();
+        closeMobileSidebar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Jump to problem from sidebar
+      const jumpBtn = e.target.closest('[data-jump-problem]');
+      if (jumpBtn) {
+        const probId = jumpBtn.dataset.jumpProblem;
+        const prob = PROBLEMS.find(p => p.id === probId);
+        if (prob) {
+          state.activeTab = prob.patternId;
+          state.expandedProblems.add(probId);
+          renderAll();
+          closeMobileSidebar();
+          setTimeout(() => {
+            const el = document.getElementById(`prob_${probId}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
+        return;
+      }
+
+      // Toggle Problem Expand/Collapse
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expandedProblems.has(id)) state.expandedProblems.delete(id);
+        else state.expandedProblems.add(id);
+        renderPatternTab(state.activeTab);
+        return;
+      }
+
+      // Toggle Solved Checkbox
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderSidebar();
+        if (state.activeTab !== 'overview') {
+          renderPatternTab(state.activeTab);
+        }
+        return;
+      }
+
+      // Copy Problem Code
+      const copyProbBtn = e.target.closest('[data-copy-problem]');
+      if (copyProbBtn) {
+        const prob = PROBLEMS.find(p => p.id === copyProbBtn.dataset.copyProblem);
+        if (prob) copyText(prob.code, 'Copied Python solution!');
+        return;
+      }
+
+      // Copy Template Code
+      const copyTplBtn = e.target.closest('[data-copy-template]');
+      if (copyTplBtn) {
+        const allTpls = PATTERNS.flatMap(p => p.templates);
+        const tpl = allTpls[Number(copyTplBtn.dataset.copyTemplate)];
+        if (tpl) copyText(tpl.code, 'Copied Python template!');
+        return;
+      }
+
+      // Visualizer Mode Switch
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [vizKey, mode] = modeBtn.dataset.vizMode.split(':');
+        const vState = state.viz[vizKey];
+        if (vState.timer) { clearInterval(vState.timer); vState.timer = null; }
+        vState.mode = mode;
+        vState.step = 0;
+        renderOverviewTab();
+        return;
+      }
+
+      // Visualizer Speed Switch
+      const speedBtn = e.target.closest('[data-viz-speed]');
+      if (speedBtn) {
+        const [vizKey, ms] = speedBtn.dataset.vizSpeed.split(':');
+        const vState = state.viz[vizKey];
+        vState.speed = Number(ms);
+        if (vState.timer) { clearInterval(vState.timer); vState.timer = null; }
+        renderOverviewTab();
+        return;
+      }
+
+      // Visualizer Actions (reset, prev, next, play)
+      const actBtn = e.target.closest('[data-viz-action]');
+      if (actBtn) {
+        const [vizKey, action] = actBtn.dataset.vizAction.split(':');
+        const accentKey = vizKey === 'tp' ? 'cyan' : 'emerald';
+        const vState = state.viz[vizKey];
+        const total = vState.data.steps.length;
+
+        const stopThis = () => {
+          if (vState.timer) { clearInterval(vState.timer); vState.timer = null; }
+          const pb = document.getElementById(`vizPlayBtn_${vizKey}`);
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis();
+          vState.step = 0;
+          updateVisualizerFrame(vizKey, accentKey);
+        } else if (action === 'prev') {
+          stopThis();
+          if (vState.step > 0) {
+            vState.step--;
+            updateVisualizerFrame(vizKey, accentKey);
+          }
+        } else if (action === 'next') {
+          stopThis();
+          if (vState.step < total - 1) {
+            vState.step++;
+            updateVisualizerFrame(vizKey, accentKey);
+          }
+        } else if (action === 'play') {
+          if (vState.timer) {
+            stopThis();
+          } else {
+            if (vState.step >= total - 1) {
+              vState.step = 0;
+              updateVisualizerFrame(vizKey, accentKey);
+            }
+            const pb = document.getElementById(`vizPlayBtn_${vizKey}`);
+            if (pb) pb.textContent = '⏸ Pause';
+            vState.timer = setInterval(() => {
+              if (vState.step < total - 1) {
+                vState.step++;
+                updateVisualizerFrame(vizKey, accentKey);
+              } else {
+                stopThis();
+              }
+            }, vState.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    // Search & Difficulty Filter
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSidebar();
+      if (state.activeTab !== 'overview') renderPatternTab(state.activeTab);
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderSidebar();
+      if (state.activeTab !== 'overview') renderPatternTab(state.activeTab);
+    });
+
+    // Mobile Sidebar
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    // Reset Progress Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderAll();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>

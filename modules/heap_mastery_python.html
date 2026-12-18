@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heap Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            surface: '#0e131e',
+            card: '#111827',
+            elevated: '#182234',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell, .svg-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            heapq
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Heap Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">5 Patterns • 18 Unique Problems (20 Roadmap Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 18 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 18 unique Heap problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs (6 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="topk" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Top-K Elements (6)</button>
+        <button data-tab="mergek" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Merge K Sorted (3)</button>
+        <button data-tab="window" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Heap with Sliding Window (3)</button>
+        <button data-tab="impl" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Implementation of Heap (3)</button>
+        <button data-tab="huffman" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Huffman Pattern (5)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 18 completed Heap problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 5 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. heapq is a Min-Heap Only',
+        accent: 'text-cyan-400',
+        detail: 'Python\'s heapq only provides a min-heap (smallest element at heap[0]). To simulate a Max-Heap, negate numeric priorities on push (-val) and negate again on pop (-heappop(h)).'
+      },
+      {
+        title: '2. heapify(arr) is O(n) vs O(n log n)',
+        accent: 'text-emerald-400',
+        detail: 'Calling heapq.heapify(arr) builds a heap in-place in linear O(n) time (Floyd\'s bottom-up algorithm), faster than pushing n elements one by one in O(n log n).'
+      },
+      {
+        title: '3. Tuple Tie-Breaker Trap',
+        accent: 'text-amber-400',
+        detail: 'When pushing (val, node), if two values tie, Python tries to compare node1 < node2 and raises TypeError for ListNode! Always insert a unique tie-breaker: (node.val, idx, node).'
+      },
+      {
+        title: '4. Lazy Deletion Pattern',
+        accent: 'text-rose-400',
+        detail: 'Heaps do not support O(log n) arbitrary removal. Instead, mark outdated elements in a dict (or check index <= i - k) and lazily pop them only when they surface at heap[0].'
+      },
+      {
+        title: '5. Two-Heap Pattern (lo + hi)',
+        accent: 'text-cyan-400',
+        detail: 'Pair a Max-Heap lo (lower half) with a Min-Heap hi (upper half) to query the running median in O(1), or pair a min-capital heap with a max-profit heap for IPO.'
+      },
+      {
+        title: '6. Greedy Cooldown Queue + Max-Heap',
+        accent: 'text-emerald-400',
+        detail: 'Always schedule the most frequent available item from a Max-Heap, then park it in a FIFO cooldown queue (deque) until its ready time or k-distance gap expires.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Top-K Largest (Fixed Size-k Min-Heap)',
+        dot: 'bg-cyan-400',
+        code: `import heapq
+
+def top_k_largest(nums: list[int], k: int) -> list[int]:
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)  # Evict smallest -> k largest remain
+    return heap  # heap[0] is the Kth largest element`
+      },
+      {
+        title: '2. Merge K Sorted Streams (Min-Heap with Tie-Breaker)',
+        dot: 'bg-emerald-400',
+        code: `import heapq
+
+def merge_k_streams(lists: list[list[int]]) -> list[int]:
+    heap = []
+    for list_idx, arr in enumerate(lists):
+        if arr:
+            heapq.heappush(heap, (arr[0], list_idx, 0))
+
+    res = []
+    while heap:
+        val, li, ei = heapq.heappop(heap)
+        res.append(val)
+        if ei + 1 < len(lists[li]):
+            heapq.heappush(heap, (lists[li][ei + 1], li, ei + 1))
+    return res`
+      },
+      {
+        title: '3. Sliding Window Max-Heap with Lazy Deletion',
+        dot: 'bg-amber-400',
+        code: `import heapq
+
+def sliding_window_max_heap(nums: list[int], k: int) -> list[int]:
+    heap = []  # (-val, idx)
+    res = []
+    for i, x in enumerate(nums):
+        heapq.heappush(heap, (-x, i))
+        if i >= k - 1:
+            # Lazily discard elements outside [i - k + 1 .. i]
+            while heap[0][1] <= i - k:
+                heapq.heappop(heap)
+            res.append(-heap[0][0])
+    return res`
+      },
+      {
+        title: '4. Custom Binary Min-Heap from Scratch',
+        dot: 'bg-rose-400',
+        code: `class MinHeap:
+    def __init__(self):
+        self.data = []
+
+    def push(self, val: int) -> None:
+        self.data.append(val)
+        self._sift_up(len(self.data) - 1)
+
+    def pop(self) -> int:
+        top = self.data[0]
+        last = self.data.pop()
+        if self.data:
+            self.data[0] = last
+            self._sift_down(0)
+        return top
+
+    def _sift_up(self, i: int) -> None:
+        while i > 0:
+            p = (i - 1) // 2
+            if self.data[i] < self.data[p]:
+                self.data[i], self.data[p] = self.data[p], self.data[i]
+                i = p
+            else:
+                break
+
+    def _sift_down(self, i: int) -> None:
+        n = len(self.data)
+        while True:
+            smallest, l, r = i, 2 * i + 1, 2 * i + 2
+            if l < n and self.data[l] < self.data[smallest]: smallest = l
+            if r < n and self.data[r] < self.data[smallest]: smallest = r
+            if smallest == i:
+                break
+            self.data[i], self.data[smallest] = self.data[smallest], self.data[i]
+            i = smallest`
+      },
+      {
+        title: '5. Huffman / Greedy Combine & Cooldown Heap',
+        dot: 'bg-cyan-400',
+        code: `import heapq
+
+def huffman_combine(sticks: list[int]) -> int:
+    heapq.heapify(sticks)  # O(n) in-place min-heap
+    total_cost = 0
+    while len(sticks) > 1:
+        a = heapq.heappop(sticks)
+        b = heapq.heappop(sticks)
+        cost = a + b
+        total_cost += cost
+        heapq.heappush(sticks, cost)
+    return total_cost`
+      }
+    ];
+
+    const PATTERN_META = {
+      topk:    { name: 'Top-K Elements', badge: 'Pattern 1 • 6 Problems', desc: 'Use a size-k min-heap for top-k largest, or a size-k max-heap for top-k smallest in O(n log k).' },
+      mergek:  { name: 'Merge K Sorted', badge: 'Pattern 2 • 3 Problems', desc: 'Maintain a min-heap of size k holding the frontier of each sorted stream to merge or bound ranges in O(N log k).' },
+      window:  { name: 'Heap with Sliding Window', badge: 'Pattern 3 • 3 Problems', desc: 'Combine heaps with lazy deletion (and two-heap balancing) to track dynamic window extrema and medians.' },
+      impl:    { name: 'Implementation of Heap', badge: 'Pattern 4 • 3 Problems', desc: 'Design binary heaps from scratch (_sift_up/_sift_down) or architect multi-heap systems like Twitter and IPO.' },
+      huffman: { name: 'Huffman Pattern', badge: 'Pattern 5 • 5 Problems', desc: 'Repeatedly pop the two smallest (or most frequent) elements to minimize combine cost or satisfy cooldown spacing.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 20 ROADMAP ENTRIES (18 UNIQUE PROBLEMS — PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 1: TOP-K ELEMENTS (6) ----------------
+      {
+        id: 'h1-kth-largest', uid: 'kth-largest-array', tab: 'topk', num: 1,
+        title: 'Kth Largest Element in an Array', difficulty: 'Medium',
+        time: 'O(n log k)', space: 'O(k)',
+        intuition: 'Maintain a min-heap of size at most k. Whenever len(heap) > k, pop the smallest element. After scanning nums, the k largest elements remain and heap[0] is the Kth largest.',
+        trick: 'heapq.heappushpop(heap, x) is slightly faster than separate push + pop when len(heap) == k.',
+        code: `import heapq
+
+def findKthLargest(nums: list[int], k: int) -> int:
+    heap = []
+    for x in nums:
+        heapq.heappush(heap, x)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]`
+      },
+      {
+        id: 'h2-top-k-freq', uid: 'top-k-frequent', tab: 'topk', num: 2,
+        title: 'Top K Frequent Elements', difficulty: 'Medium',
+        time: 'O(n log k)', space: 'O(n)',
+        intuition: 'Count frequencies with Counter(nums), then maintain a size-k min-heap of (freq, num) pairs. Evict the lowest frequency whenever size exceeds k.',
+        trick: 'Put freq FIRST in the tuple (freq, num) so heapq orders by frequency.',
+        code: `import heapq
+from collections import Counter
+
+def topKFrequent(nums: list[int], k: int) -> list[int]:
+    counts = Counter(nums)
+    heap = []
+    for num, freq in counts.items():
+        heapq.heappush(heap, (freq, num))
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return [num for _, num in heap]`
+      },
+      {
+        id: 'h3-k-closest', uid: 'k-closest-points', tab: 'topk', num: 3,
+        title: 'K Closest Points to Origin', difficulty: 'Medium',
+        time: 'O(n log k)', space: 'O(k)',
+        intuition: 'Maintain a size-k Max-Heap (by negating squared distance -(x² + y²)). Evict the farthest point whenever size exceeds k.',
+        trick: 'Skip math.sqrt()—comparing squared distances x*x + y*y is exact and avoids floats.',
+        code: `import heapq
+
+def kClosest(points: list[list[int]], k: int) -> list[list[int]]:
+    heap = []  # Max-heap storing (-dist_sq, x, y)
+    for x, y in points:
+        dist_sq = x * x + y * y
+        heapq.heappush(heap, (-dist_sq, x, y))
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return [[x, y] for _, x, y in heap]`
+      },
+      {
+        id: 'h4-kth-stream', uid: 'kth-largest-stream', tab: 'topk', num: 4,
+        title: 'Kth Largest Element in a Stream', difficulty: 'Easy',
+        time: 'O(log k) per add()', space: 'O(k)',
+        intuition: 'Heapify initial nums in O(n) and trim down to size k. On each add(val), push val, pop if size > k, and return self.heap[0].',
+        trick: 'Handles the case where initial nums has fewer than k elements gracefully.',
+        code: `import heapq
+
+class KthLargest:
+    def __init__(self, k: int, nums: list[int]):
+        self.k = k
+        self.heap = nums[:]
+        heapq.heapify(self.heap)
+        while len(self.heap) > k:
+            heapq.heappop(self.heap)
+
+    def add(self, val: int) -> int:
+        heapq.heappush(self.heap, val)
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)
+        return self.heap[0]`
+      },
+      {
+        id: 'h5-k-pairs-topk', uid: 'k-pairs-smallest-sums', crossRef: 'Also in Merge K Sorted',
+        tab: 'topk', num: 5,
+        title: 'Find K Pairs with Smallest Sums', difficulty: 'Medium',
+        time: 'O(k log(min(k, m)))', space: 'O(min(k, m))',
+        intuition: 'Treat each nums1[i] paired with nums2[0..n-1] as a sorted stream. Seed a min-heap with (nums1[i] + nums2[0], i, 0) for i < min(k, len(nums1)), then pop k times advancing j -> j + 1.',
+        trick: 'Only seed up to min(k, len(nums1)) rows—later rows can never beat the first k pairs!',
+        code: `import heapq
+
+def kSmallestPairs(nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:
+    if not nums1 or not nums2:
+        return []
+    heap = [(nums1[i] + nums2[0], i, 0) for i in range(min(k, len(nums1)))]
+    heapq.heapify(heap)
+
+    res = []
+    while heap and len(res) < k:
+        _, i, j = heapq.heappop(heap)
+        res.append([nums1[i], nums2[j]])
+        if j + 1 < len(nums2):
+            heapq.heappush(heap, (nums1[i] + nums2[j + 1], i, j + 1))
+    return res`
+      },
+      {
+        id: 'h6-sort-chars-freq', uid: 'sort-chars-frequency', tab: 'topk', num: 6,
+        title: 'Sort Characters By Frequency', difficulty: 'Medium',
+        time: 'O(n + U log U)', space: 'O(n)',
+        intuition: 'Count frequencies with Counter(s), build a Max-Heap of (-freq, ch) via heapify, and pop each character appending ch * freq to a list.',
+        trick: 'Always use "".join(parts) instead of string concatenation in a loop.',
+        code: `import heapq
+from collections import Counter
+
+def frequencySort(s: str) -> str:
+    heap = [(-freq, ch) for ch, freq in Counter(s).items()]
+    heapq.heapify(heap)
+
+    parts = []
+    while heap:
+        neg_f, ch = heapq.heappop(heap)
+        parts.append(ch * (-neg_f))
+    return "".join(parts)`
+      },
+
+      // ---------------- TAB 2: MERGE K SORTED (3) ----------------
+      {
+        id: 'h7-merge-k-lists', uid: 'merge-k-sorted-lists', tab: 'mergek', num: 7,
+        title: 'Merge k Sorted Lists', difficulty: 'Hard',
+        time: 'O(N log k)', space: 'O(k)',
+        intuition: 'Push the head of each non-empty linked list into a min-heap as (node.val, list_idx, node). Pop the smallest, attach to tail, and push node.next if it exists.',
+        trick: 'The list_idx tie-breaker is mandatory in Python 3 because ListNode does not implement __lt__.',
+        code: `import heapq
+
+def mergeKLists(lists):
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+
+    dummy = tail = ListNode(0)
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = tail.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next`
+      },
+      {
+        id: 'h8-smallest-range', uid: 'smallest-range-k-lists', tab: 'mergek', num: 8,
+        title: 'Smallest Range Covering Elements from K Lists', difficulty: 'Hard',
+        time: 'O(N log k)', space: 'O(k)',
+        intuition: 'Keep one element from each of the k lists in a min-heap while tracking curr_max. The current window is [heap[0][0], curr_max]. Pop the minimum and advance that list until any list is exhausted.',
+        trick: 'Updating curr_max = max(curr_max, next_val) on each push gives O(1) access to the window\'s upper bound.',
+        code: `import heapq
+
+def smallestRange(nums: list[list[int]]) -> list[int]:
+    heap = []
+    curr_max = float('-inf')
+    for i, arr in enumerate(nums):
+        heapq.heappush(heap, (arr[0], i, 0))
+        curr_max = max(curr_max, arr[0])
+
+    best_l, best_r = float('-inf'), float('inf')
+
+    while True:
+        curr_min, li, ei = heapq.heappop(heap)
+        if curr_max - curr_min < best_r - best_l:
+            best_l, best_r = curr_min, curr_max
+        if ei + 1 == len(nums[li]):
+            break
+        nxt = nums[li][ei + 1]
+        curr_max = max(curr_max, nxt)
+        heapq.heappush(heap, (nxt, li, ei + 1))
+
+    return [best_l, best_r]`
+      },
+      {
+        id: 'h9-k-pairs-mergek', uid: 'k-pairs-smallest-sums', crossRef: 'Also in Top-K Elements',
+        tab: 'mergek', num: 9,
+        title: 'Find K Pairs with Smallest Sums', difficulty: 'Medium',
+        time: 'O(k log(min(k, m)))', space: 'O(min(k, m))',
+        intuition: 'Viewed as K-way merge (synced with #5): each row i is a sorted stream of sums nums1[i] + nums2[j]. Pop the smallest frontier pair and push (i, j + 1).',
+        trick: 'Synced with #5 in Top-K Elements.',
+        code: `import heapq
+
+def kSmallestPairs(nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:
+    if not nums1 or not nums2:
+        return []
+    heap = [(nums1[i] + nums2[0], i, 0) for i in range(min(k, len(nums1)))]
+    heapq.heapify(heap)
+
+    res = []
+    while heap and len(res) < k:
+        _, i, j = heapq.heappop(heap)
+        res.append([nums1[i], nums2[j]])
+        if j + 1 < len(nums2):
+            heapq.heappush(heap, (nums1[i] + nums2[j + 1], i, j + 1))
+    return res`
+      },
+
+      // ---------------- TAB 3: HEAP WITH SLIDING WINDOW (3) ----------------
+      {
+        id: 'h10-sw-max', uid: 'sliding-window-max', tab: 'window', num: 10,
+        title: 'Sliding Window Maximum', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Push (-nums[i], i) into a Max-Heap. Once i >= k - 1, lazily pop stale entries whose index <= i - k from the top, then read -heap[0][0].',
+        trick: 'Note: A monotonic deque solves this in O(n), while Heap + Lazy Deletion is O(n log n) and generalizes to Sliding Window Median.',
+        code: `import heapq
+
+def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
+    heap = []  # (-val, idx)
+    res = []
+    for i, x in enumerate(nums):
+        heapq.heappush(heap, (-x, i))
+        if i >= k - 1:
+            while heap[0][1] <= i - k:
+                heapq.heappop(heap)
+            res.append(-heap[0][0])
+    return res`
+      },
+      {
+        id: 'h11-sw-median', uid: 'sliding-window-median', tab: 'window', num: 11,
+        title: 'Sliding Window Median', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Maintain Max-Heap lo (lower half) and Min-Heap hi (upper half), a delayed dict for lazy deletions, and a balance counter tracking valid size difference. Prune stale tops before reading median.',
+        trick: 'Only prune heap tops when they appear in delayed; balance tracks logical (non-deleted) counts so rebalancing is O(log n).',
+        code: `import heapq
+from collections import defaultdict
+
+def medianSlidingWindow(nums: list[int], k: int) -> list[float]:
+    lo, hi = [], []  # lo: max-heap (-x), hi: min-heap (x)
+    delayed = defaultdict(int)
+
+    def prune(heap, is_max: bool) -> None:
+        while heap:
+            val = -heap[0] if is_max else heap[0]
+            if delayed[val] > 0:
+                delayed[val] -= 1
+                heapq.heappop(heap)
+            else:
+                break
+
+    for x in nums[:k]:
+        heapq.heappush(lo, -x)
+    for _ in range(k // 2):
+        heapq.heappush(hi, -heapq.heappop(lo))
+
+    def get_median() -> float:
+        return float(-lo[0]) if k % 2 == 1 else (-lo[0] + hi[0]) / 2.0
+
+    res = [get_median()]
+    for i in range(k, len(nums)):
+        in_num, out_num = nums[i], nums[i - k]
+        balance = 0
+
+        # Mark outgoing element for lazy deletion
+        delayed[out_num] += 1
+        balance += -1 if out_num <= -lo[0] else 1
+
+        # Push incoming element
+        if lo and in_num <= -lo[0]:
+            heapq.heappush(lo, -in_num)
+            balance += 1
+        else:
+            heapq.heappush(hi, in_num)
+            balance -= 1
+
+        # Rebalance logical sizes
+        if balance < 0:
+            heapq.heappush(lo, -heapq.heappop(hi))
+        elif balance > 0:
+            heapq.heappush(hi, -heapq.heappop(lo))
+
+        prune(lo, True)
+        prune(hi, False)
+        res.append(get_median())
+    return res`
+      },
+      {
+        id: 'h12-constrained-subseq', uid: 'constrained-subseq-sum', tab: 'window', num: 12,
+        title: 'Constrained Subsequence Sum', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'dp[i] = nums[i] + max(0, max(dp[i-k..i-1])). Use a Max-Heap of (-dp[j], j) with lazy deletion (while heap[0][1] < i - k) to fetch the best previous dp value.',
+        trick: 'Resetting with max(0, -heap[0][0]) lets you start a fresh subsequence whenever all prior window sums are negative.',
+        code: `import heapq
+
+def constrainedSubsetSum(nums: list[int], k: int) -> int:
+    heap = [(-nums[0], 0)]  # (-dp_val, idx)
+    best = nums[0]
+
+    for i in range(1, len(nums)):
+        while heap[0][1] < i - k:
+            heapq.heappop(heap)
+        curr = nums[i] + max(0, -heap[0][0])
+        best = max(best, curr)
+        heapq.heappush(heap, (-curr, i))
+
+    return best`
+      },
+
+      // ---------------- TAB 4: IMPLEMENTATION OF HEAP (3) ----------------
+      {
+        id: 'h13-design-twitter', uid: 'design-twitter', tab: 'impl', num: 13,
+        title: 'Design Twitter', difficulty: 'Medium',
+        time: 'O(1) post/follow, O(F log F) feed', space: 'O(U + T)',
+        intuition: 'Store each user\'s tweets as a list of (neg_timestamp, tweetId) and followees in a defaultdict(set). For getNewsFeed, run a K-way merge with heapq over the user\'s and followees\' latest tweets.',
+        trick: 'Decreasing self.time by 1 on each tweet lets heapq act as a max-heap by recency.',
+        code: `import heapq
+from collections import defaultdict
+
+class Twitter:
+    def __init__(self):
+        self.time = 0
+        self.tweets = defaultdict(list)   # user -> [(neg_time, tweetId)]
+        self.follows = defaultdict(set)   # user -> set of followees
+
+    def postTweet(self, userId: int, tweetId: int) -> None:
+        self.time -= 1
+        self.tweets[userId].append((self.time, tweetId))
+
+    def getNewsFeed(self, userId: int) -> list[int]:
+        users = self.follows[userId] | {userId}
+        heap = []
+        for u in users:
+            if self.tweets[u]:
+                idx = len(self.tweets[u]) - 1
+                t, tid = self.tweets[u][idx]
+                heapq.heappush(heap, (t, tid, u, idx))
+
+        feed = []
+        while heap and len(feed) < 10:
+            _, tid, u, idx = heapq.heappop(heap)
+            feed.append(tid)
+            if idx > 0:
+                t, prev_tid = self.tweets[u][idx - 1]
+                heapq.heappush(heap, (t, prev_tid, u, idx - 1))
+        return feed
+
+    def follow(self, followerId: int, followeeId: int) -> None:
+        if followerId != followeeId:
+            self.follows[followerId].add(followeeId)
+
+    def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.follows[followerId].discard(followeeId)`
+      },
+      {
+        id: 'h14-ipo', uid: 'ipo', tab: 'impl', num: 14,
+        title: 'IPO', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Two-Heap Greedy: keep a min-heap of projects sorted by required capital and a max-heap of profits for all currently affordable projects. Repeat k times: unlock affordable projects, pick max profit.',
+        trick: 'If max_profit heap is empty (no affordable projects left), break early.',
+        code: `import heapq
+
+def findMaximizedCapital(k: int, w: int, profits: list[int], capital: list[int]) -> int:
+    min_cap = [(c, p) for c, p in zip(capital, profits)]
+    heapq.heapify(min_cap)
+    max_prof = []  # Max-heap of -profit
+
+    for _ in range(k):
+        while min_cap and min_cap[0][0] <= w:
+            _, p = heapq.heappop(min_cap)
+            heapq.heappush(max_prof, -p)
+        if not max_prof:
+            break
+        w += -heapq.heappop(max_prof)
+    return w`
+      },
+      {
+        id: 'h15-last-stone-impl', uid: 'last-stone-weight', crossRef: 'Also in Huffman Pattern',
+        tab: 'impl', num: 15,
+        title: 'Last Stone Weight (Custom MaxHeap from Scratch)', difficulty: 'Easy',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Implements a complete binary MaxHeap class from scratch (_sift_up and _sift_down) to practice heap internals, then repeatedly smashes the two heaviest stones.',
+        trick: 'Synced with #17 in Huffman Pattern (which uses concise heapq negation).',
+        code: `class MaxHeap:
+    def __init__(self, items=()):
+        self.data = []
+        for x in items:
+            self.push(x)
+
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def push(self, val: int) -> None:
+        self.data.append(val)
+        i = len(self.data) - 1
+        while i > 0:
+            p = (i - 1) // 2
+            if self.data[i] > self.data[p]:
+                self.data[i], self.data[p] = self.data[p], self.data[i]
+                i = p
+            else:
+                break
+
+    def pop(self) -> int:
+        top = self.data[0]
+        last = self.data.pop()
+        if self.data:
+            self.data[0] = last
+            i, n = 0, len(self.data)
+            while True:
+                largest, l, r = i, 2 * i + 1, 2 * i + 2
+                if l < n and self.data[l] > self.data[largest]: largest = l
+                if r < n and self.data[r] > self.data[largest]: largest = r
+                if largest == i:
+                    break
+                self.data[i], self.data[largest] = self.data[largest], self.data[i]
+                i = largest
+        return top
+
+def lastStoneWeight(stones: list[int]) -> int:
+    heap = MaxHeap(stones)
+    while len(heap) > 1:
+        y, x = heap.pop(), heap.pop()
+        if y != x:
+            heap.push(y - x)
+    return heap.pop() if len(heap) else 0`
+      },
+
+      // ---------------- TAB 5: HUFFMAN PATTERN (5) ----------------
+      {
+        id: 'h16-connect-sticks', uid: 'min-cost-connect-sticks', tab: 'huffman', num: 16,
+        title: 'Minimum Cost to Connect Sticks', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Classic Huffman Coding greedy: always combine the two shortest sticks first so larger sticks are summed fewer times. Heapify in O(n), then pop two, add a + b to total, and push a + b back.',
+        trick: 'When len(sticks) <= 1, the while loop does not run and cost is 0.',
+        code: `import heapq
+
+def connectSticks(sticks: list[int]) -> int:
+    heapq.heapify(sticks)
+    total_cost = 0
+    while len(sticks) > 1:
+        a = heapq.heappop(sticks)
+        b = heapq.heappop(sticks)
+        cost = a + b
+        total_cost += cost
+        heapq.heappush(sticks, cost)
+    return total_cost`
+      },
+      {
+        id: 'h17-last-stone-huff', uid: 'last-stone-weight', crossRef: 'Also in Implementation of Heap',
+        tab: 'huffman', num: 17,
+        title: 'Last Stone Weight (heapq Max-Heap)', difficulty: 'Easy',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Negate all stone weights and heapify in O(n). Repeatedly pop the two heaviest stones; if their difference > 0, push -(y - x) back.',
+        trick: 'Synced with #15 (Custom MaxHeap from scratch).',
+        code: `import heapq
+
+def lastStoneWeight(stones: list[int]) -> int:
+    heap = [-s for s in stones]
+    heapq.heapify(heap)
+    while len(heap) > 1:
+        y = -heapq.heappop(heap)
+        x = -heapq.heappop(heap)
+        if y != x:
+            heapq.heappush(heap, -(y - x))
+    return -heap[0] if heap else 0`
+      },
+      {
+        id: 'h18-reorganize-str', uid: 'reorganize-string', tab: 'huffman', num: 18,
+        title: 'Reorganize String', difficulty: 'Medium',
+        time: 'O(n log 26) = O(n)', space: 'O(1)',
+        intuition: 'Pop the most frequent character from a Max-Heap, append it to res, and hold it in prev = (rem_cnt, ch) for 1 turn so it cannot be placed adjacent to itself.',
+        trick: 'If len(res) != len(s) at the end, no valid arrangement exists -> return "".',
+        code: `import heapq
+from collections import Counter
+
+def reorganizeString(s: str) -> str:
+    heap = [(-cnt, ch) for ch, cnt in Counter(s).items()]
+    heapq.heapify(heap)
+
+    res = []
+    prev = None  # (neg_cnt, ch) held for 1 cooldown step
+
+    while heap:
+        neg_cnt, ch = heapq.heappop(heap)
+        res.append(ch)
+        if prev:
+            heapq.heappush(heap, prev)
+            prev = None
+        if neg_cnt + 1 < 0:
+            prev = (neg_cnt + 1, ch)
+
+    return "".join(res) if len(res) == len(s) else ""`
+      },
+      {
+        id: 'h19-task-scheduler', uid: 'task-scheduler', tab: 'huffman', num: 19,
+        title: 'Task Scheduler', difficulty: 'Medium',
+        time: 'O(T log 26) = O(T)', space: 'O(1)',
+        intuition: 'Use a Max-Heap of remaining task counts and a cooldown deque storing (rem_cnt, ready_time). Each tick: execute the highest-count task, park it in cooldown until time + n, and re-enqueue ready tasks.',
+        trick: 'Increment time += 1 on every cycle (even idle ticks) while heap or cooldown is non-empty.',
+        code: `import heapq
+from collections import Counter, deque
+
+def leastInterval(tasks: list[str], n: int) -> int:
+    heap = [-cnt for cnt in Counter(tasks).values()]
+    heapq.heapify(heap)
+    cooldown = deque()  # (neg_cnt, ready_time)
+    time = 0
+
+    while heap or cooldown:
+        time += 1
+        if heap:
+            rem = heapq.heappop(heap) + 1  # Decrement magnitude
+            if rem < 0:
+                cooldown.append((rem, time + n))
+        if cooldown and cooldown[0][1] == time:
+            heapq.heappush(heap, cooldown.popleft()[0])
+
+    return time`
+      },
+      {
+        id: 'h20-rearrange-k-apart', uid: 'rearrange-string-k-apart', tab: 'huffman', num: 20,
+        title: 'Rearrange String k Distance Apart', difficulty: 'Hard',
+        time: 'O(n log 26) = O(n)', space: 'O(1)',
+        intuition: 'Generalizes Reorganize String from distance 2 to distance k: pop the most frequent char, append to res, and enqueue (rem_cnt, ch) into a FIFO cooldown queue. When len(wait) == k, release wait.popleft() back to the heap if rem_cnt < 0.',
+        trick: 'Handle if k <= 1: return s immediately!',
+        code: `import heapq
+from collections import Counter, deque
+
+def rearrangeString(s: str, k: int) -> str:
+    if k <= 1:
+        return s
+    heap = [(-cnt, ch) for ch, cnt in Counter(s).items()]
+    heapq.heapify(heap)
+    wait = deque()
+    res = []
+
+    while heap:
+        neg_cnt, ch = heapq.heappop(heap)
+        res.append(ch)
+        wait.append((neg_cnt + 1, ch))
+        if len(wait) == k:
+            cnt, ready_ch = wait.popleft()
+            if cnt < 0:
+                heapq.heappush(heap, (cnt, ready_ch))
+
+    return "".join(res) if len(res) == len(s) else ""`
+      }
+    ];
+
+    // =========================================================================
+    // 3. SVG BINARY HEAP TREE RENDERER & 5 VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function renderBinaryHeapSvg(arr, opts = {}) {
+      if (!arr || arr.length === 0) {
+        return `<div class="h-[130px] flex items-center justify-center text-xs font-mono text-slate-500">[ empty heap ]</div>`;
+      }
+      const pos = [
+        { x: 180, y: 28 },
+        { x: 100, y: 82 }, { x: 260, y: 82 },
+        { x: 60,  y: 136 }, { x: 140, y: 136 }, { x: 220, y: 136 }, { x: 300, y: 136 }
+      ];
+      let edges = '';
+      for (let i = 1; i < arr.length && i < pos.length; i++) {
+        const p = Math.floor((i - 1) / 2);
+        const isSwap = opts.swap && opts.swap.includes(i) && opts.swap.includes(p);
+        edges += `<line class="svg-el" x1="${pos[p].x}" y1="${pos[p].y}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="${isSwap ? '#fbbf24' : '#334155'}" stroke-width="${isSwap ? 3 : 2}" />`;
+      }
+      let nodes = '';
+      for (let i = 0; i < arr.length && i < pos.length; i++) {
+        const isPush = opts.pushIdx === i;
+        const isSwap = opts.swap && opts.swap.includes(i);
+        const isRoot = i === 0 && opts.highlightRoot;
+        let fill = '#111827', stroke = '#475569', txt = '#e2e8f0';
+        if (isSwap)      { fill = '#451a03'; stroke = '#fbbf24'; txt = '#fef3c7'; }
+        else if (isPush) { fill = '#083344'; stroke = '#22d3ee'; txt = '#ecfeff'; }
+        else if (isRoot) { fill = '#064e3b'; stroke = '#34d399'; txt = '#d1fae5'; }
+        nodes += `
+          <g class="svg-el">
+            <circle cx="${pos[i].x}" cy="${pos[i].y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${isSwap || isPush || isRoot ? 2.5 : 1.8}" />
+            <text x="${pos[i].x}" y="${pos[i].y + 4.5}" text-anchor="middle" fill="${txt}" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700">${arr[i]}</text>
+            <text x="${pos[i].x}" y="${pos[i].y + 29}" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="JetBrains Mono, monospace">i=${i}</text>
+          </g>
+        `;
+      }
+      return `<svg viewBox="0 0 360 172" class="w-full max-w-[360px] mx-auto h-auto select-none">${edges}${nodes}</svg>`;
+    }
+
+    function buildVisualizerData(tab) {
+      // 1. TOP-K ELEMENTS: Kth Largest on [3, 2, 1, 5, 6, 4], k = 2
+      if (tab === 'topk') {
+        const nums = [3, 2, 1, 5, 6, 4];
+        const steps = [
+          { type: 'topk', nums, i: -1, heap: [], evicted: null, vars: { k: 2, heap: '[]' }, msg: 'Start with empty min-heap (max size k = 2). Top heap[0] will hold the 2nd largest element.' },
+          { type: 'topk', nums, i: 0, heap: [3], pushIdx: 0, evicted: null, vars: { i: 0, push: 3, size: '1/2' }, msg: 'Push 3 into min-heap → [3].' },
+          { type: 'topk', nums, i: 1, heap: [2, 3], pushIdx: 0, evicted: null, vars: { i: 1, push: 2, size: '2/2', 'heap[0]': 2 }, msg: 'Push 2 → sifts up to root: [2, 3].' },
+          { type: 'topk', nums, i: 2, heap: [2, 3], evicted: 1, vars: { i: 2, push: 1, evicted: '1 (len > 2)', 'heap[0]': 2 }, msg: 'Push 1 → [1, 3, 2] exceeds k=2! Evict smallest (1) → [2, 3].' },
+          { type: 'topk', nums, i: 3, heap: [3, 5], pushIdx: 1, evicted: 2, vars: { i: 3, push: 5, evicted: '2 (len > 2)', 'heap[0]': 3 }, msg: 'Push 5 → [2, 3, 5] exceeds k=2! Evict smallest (2) → [3, 5].' },
+          { type: 'topk', nums, i: 4, heap: [5, 6], pushIdx: 1, evicted: 3, vars: { i: 4, push: 6, evicted: '3 (len > 2)', 'heap[0]': 5 }, msg: 'Push 6 → [3, 5, 6] exceeds k=2! Evict smallest (3) → [5, 6].' },
+          { type: 'topk', nums, i: 5, heap: [5, 6], evicted: 4, highlightRoot: true, vars: { i: 5, push: 4, evicted: '4 (len > 2)', answer: 'heap[0] = 5' }, msg: 'Push 4 → [4, 6, 5] exceeds k=2! Evict 4 → [5, 6]. Done! 2nd largest = heap[0] = 5.' }
+        ];
+        return { title: 'Kth Largest Element in an Array (Size-k Min-Heap)', subtitle: 'nums = [3, 2, 1, 5, 6, 4], k = 2', steps };
+      }
+
+      // 2. MERGE K SORTED: L0=[1,4,5], L1=[1,3,4], L2=[2,6]
+      if (tab === 'mergek') {
+        const lists = [[1, 4, 5], [1, 3, 4], [2, 6]];
+        const ptrs = [0, 0, 0];
+        let heap = [[1, 0], [1, 1], [2, 2]];
+        const merged = [];
+        const steps = [
+          { type: 'mergek', lists, ptrs: [...ptrs], heap: heap.map(x => [...x]), merged: [], vars: { heap_size: 3, merged_len: 0 }, msg: 'Seed min-heap with the head of all 3 lists: (1, L0), (1, L1), (2, L2).' }
+        ];
+        while (heap.length) {
+          heap.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          const [val, li] = heap.shift();
+          merged.push(val);
+          ptrs[li]++;
+          let pushed = null;
+          if (ptrs[li] < lists[li].length) {
+            pushed = [lists[li][ptrs[li]], li];
+            heap.push(pushed);
+            heap.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          }
+          steps.push({
+            type: 'mergek', lists, ptrs: [...ptrs], heap: heap.map(x => [...x]), merged: [...merged],
+            poppedFrom: li,
+            vars: { popped: `(${val}, L${li})`, pushed: pushed ? `(${pushed[0]}, L${li})` : 'None (list done)', merged_len: merged.length },
+            msg: pushed
+              ? `Pop min (${val}, L${li}) → append ${val} to merged. Advance L${li} and push (${pushed[0]}, L${li}).`
+              : `Pop min (${val}, L${li}) → append ${val} to merged. L${li} is now exhausted!`
+          });
+        }
+        return { title: 'Merge k Sorted Lists (Min-Heap Frontier)', subtitle: 'L0 = [1, 4, 5] • L1 = [1, 3, 4] • L2 = [2, 6]', steps };
+      }
+
+      // 3. HEAP WITH SLIDING WINDOW: Sliding Window Maximum on [1,3,-1,-3,5,3,6,7], k=3
+      if (tab === 'window') {
+        const nums = [1, 3, -1, -3, 5, 3, 6, 7];
+        const k = 3;
+        let heap = []; // [val, idx] sorted descending by val
+        const out = [];
+        const steps = [
+          { type: 'window', nums, k, i: -1, heap: [], out: [], stale: [], vars: { k: 3, output: '[]' }, msg: 'Start with empty Max-Heap (-val, idx). Out-of-window entries are lazily popped when at heap[0].' }
+        ];
+        for (let i = 0; i < nums.length; i++) {
+          heap.push([nums[i], i]);
+          heap.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+          const stalePopped = [];
+          if (i >= k - 1) {
+            while (heap.length && heap[0][1] <= i - k) {
+              stalePopped.push(heap.shift());
+            }
+            out.push(heap[0][0]);
+          }
+          const staleInHeap = heap.filter(e => e[1] <= i - k).map(e => e[1]);
+          steps.push({
+            type: 'window', nums, k, i, heap: heap.map(x => [...x]), out: [...out],
+            stale: staleInHeap, stalePopped,
+            vars: {
+              i, push: `(${nums[i]}, idx ${i})`,
+              lazily_popped: stalePopped.length ? stalePopped.map(s => `(${s[0]}, i=${s[1]})`).join(', ') : 'None',
+              window_max: i >= k - 1 ? heap[0][0] : '-'
+            },
+            msg: i < k - 1
+              ? `Push (${nums[i]}, idx ${i}). Window still filling (${i + 1}/${k}).`
+              : `Push (${nums[i]}, idx ${i}).${stalePopped.length ? ` Lazily popped stale ${stalePopped.map(s => `(${s[0]}, i=${s[1]})`).join(', ')}!` : ''} Window max = ${heap[0][0]}.`
+          });
+        }
+        return { title: 'Sliding Window Maximum (Max-Heap + Lazy Deletion)', subtitle: 'nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3', steps };
+      }
+
+      // 4. IMPLEMENTATION OF HEAP: Custom Min-Heap sift_up & sift_down
+      if (tab === 'impl') {
+        const steps = [
+          { type: 'impl', arr: [15], pushIdx: 0, op: 'push(15)', vars: { op: 'push(15)', array: '[15]' }, msg: 'push(15): Append at index 0 (root). Heap invariant holds.' },
+          { type: 'impl', arr: [15, 10], pushIdx: 1, swap: [0, 1], op: 'push(10) → sift_up', vars: { op: 'push(10)', compare: '10 < parent 15 → SWAP!' }, msg: 'push(10): Append at index 1. 10 < parent 15 (idx 0) → sift_up swaps indices 1 and 0!' },
+          { type: 'impl', arr: [10, 15], highlightRoot: true, op: 'After sift_up(1)', vars: { array: '[10, 15]', root: 10 }, msg: 'Min-Heap restored: [10, 15].' },
+          { type: 'impl', arr: [10, 15, 20], pushIdx: 2, op: 'push(20)', vars: { op: 'push(20)', compare: '20 >= parent 10 → stop' }, msg: 'push(20): Append at index 2. 20 >= parent 10 → no swap needed.' },
+          { type: 'impl', arr: [10, 15, 20, 5], pushIdx: 3, swap: [1, 3], op: 'push(5) → sift_up(3)', vars: { op: 'push(5)', compare: '5 < parent 15 (idx 1) → SWAP!' }, msg: 'push(5): Append at index 3. 5 < parent 15 (idx 1) → swap 3 and 1!' },
+          { type: 'impl', arr: [10, 5, 20, 15], swap: [0, 1], op: 'sift_up(1) continues', vars: { compare: '5 < parent 10 (idx 0) → SWAP!' }, msg: 'Continue sift_up: 5 < parent 10 (idx 0) → swap 1 and 0!' },
+          { type: 'impl', arr: [5, 10, 20, 15], highlightRoot: true, op: 'Heap after push(5)', vars: { array: '[5, 10, 20, 15]', min: 5 }, msg: '5 reached the root! Min-Heap is [5, 10, 20, 15].' },
+          { type: 'impl', arr: [15, 10, 20], swap: [0, 1], op: 'pop() → returns 5, sift_down(0)', vars: { popped: 5, moved_last: '15 → root', compare: '15 > left child 10 → SWAP!' }, msg: 'pop(): Remove root 5, move last element (15) to root. 15 > smaller child 10 → sift_down swaps 0 and 1!' },
+          { type: 'impl', arr: [10, 15, 20], highlightRoot: true, op: 'After sift_down(0)', vars: { array: '[10, 15, 20]', new_min: 10 }, msg: 'Min-Heap invariant restored: [10, 15, 20] with new root 10!' }
+        ];
+        return { title: 'Custom Min-Heap: _sift_up & _sift_down', subtitle: 'push(15) → push(10) → push(20) → push(5) → pop()', steps };
+      }
+
+      // 5. HUFFMAN PATTERN: Minimum Cost to Connect Sticks on [2, 4, 3, 8]
+      const steps = [
+        { type: 'huff', heap: [2, 3, 4, 8], popped: null, pushed: null, total: 0, vars: { heap: '[2, 3, 4, 8]', total_cost: 0 }, msg: 'heapify([2, 4, 3, 8]) in O(n) → min-heap [2, 3, 4, 8]. Always combine the 2 smallest sticks.' },
+        { type: 'huff', heap: [4, 5, 8], popped: [2, 3], pushed: 5, total: 5, vars: { popped: '2 + 3 = 5', pushed: 5, total_cost: 5 }, msg: 'Pop 2 & 3 → cost = 5, total_cost = 5. Push 5 back → [4, 5, 8].' },
+        { type: 'huff', heap: [8, 9], popped: [4, 5], pushed: 9, total: 14, vars: { popped: '4 + 5 = 9', pushed: 9, total_cost: '5 + 9 = 14' }, msg: 'Pop 4 & 5 → cost = 9, total_cost = 14. Push 9 back → [8, 9].' },
+        { type: 'huff', heap: [17], popped: [8, 9], pushed: 17, total: 31, done: true, vars: { popped: '8 + 9 = 17', pushed: 17, total_cost: '14 + 17 = 31' }, msg: 'Pop 8 & 9 → cost = 17, total_cost = 31. Only 1 stick [17] remains → return 31!' }
+      ];
+      return { title: 'Minimum Cost to Connect Sticks (Huffman Greedy)', subtitle: 'sticks = [2, 4, 3, 8]  =>  5 + 9 + 17 = 31', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'zip', 'heapq',
+        'Counter', 'defaultdict', 'deque', 'ListNode', 'MaxHeap', 'MinHeap'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'heap_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.uid)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['h1-kth-largest', 'h7-merge-k-lists', 'h10-sw-max', 'h15-last-stone-impl', 'h16-connect-sticks']),
+      viz: {
+        topk:    { step: 0, speed: 1200, timer: null, data: null },
+        mergek:  { step: 0, speed: 1200, timer: null, data: null },
+        window:  { step: 0, speed: 1200, timer: null, data: null },
+        impl:    { step: 0, speed: 1200, timer: null, data: null },
+        huffman: { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.uid);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.uid}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'topk') {
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nums.map((x, idx) => `
+                <div class="viz-cell w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                  idx === step.i ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                  : idx < step.i ? 'bg-obsidian/40 border-borderc/40 text-slate-500'
+                  : 'bg-obsidian border-borderc text-slate-200'
+                }">${x}</div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3">
+                <div class="text-[11px] font-mono text-cyan-400 text-center mb-1">Binary Min-Heap Tree (size <= 2)</div>
+                ${renderBinaryHeapSvg(step.heap, { pushIdx: step.pushIdx, highlightRoot: step.highlightRoot })}
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center space-y-3">
+                <div class="text-[11px] font-mono text-emerald-400">Backing Heap Array</div>
+                <div class="flex justify-center gap-2">
+                  ${step.heap.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ ]</span>' : step.heap.map((x, i) => `
+                    <span class="px-3 py-1.5 rounded-lg border font-mono text-sm font-bold ${i === 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-card border-borderc text-white'}">${x}</span>
+                  `).join('')}
+                </div>
+                ${step.evicted !== null ? `<div class="inline-block px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-xs">Evicted (pop): ${step.evicted}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'mergek') {
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${step.lists.map((arr, li) => `
+                <div class="rounded-xl bg-obsidian border ${step.poppedFrom === li ? 'border-cyan-500/50' : 'border-borderc'} p-3">
+                  <div class="text-[11px] font-mono text-cyan-400 mb-2">L${li}</div>
+                  <div class="flex items-center gap-1.5">
+                    ${arr.map((val, ei) => `
+                      <div class="viz-cell w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${
+                        ei === step.ptrs[li] ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                        : ei < step.ptrs[li] ? 'bg-card/40 border-borderc/40 text-slate-600 line-through opacity-40'
+                        : 'bg-card border-borderc text-slate-200'
+                      }">${val}</div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-amber-400 mb-2">Min-Heap Frontier (val, list_idx)</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.heap.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>' : step.heap.map(([val, li], idx) => `
+                    <span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold ${idx === 0 ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-card border-borderc text-slate-200'}">(${val}, L${li})</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-emerald-400 mb-2">Merged Result</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.merged.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ ]</span>' : step.merged.map(v => `
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-mono text-xs font-bold">${v}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'window') {
+        const winL = Math.max(0, step.i - step.k + 1);
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nums.map((val, idx) => {
+                const inWin = step.i >= 0 && idx >= winL && idx <= step.i;
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="viz-cell w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                      inWin ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-obsidian border-borderc text-slate-500 opacity-55'
+                    }">${val}</div>
+                    <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-amber-400 mb-2">Max-Heap (val, idx) • Rose = Stale</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.heap.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>' : step.heap.map(([val, idx], pos) => {
+                    const isStale = step.stale.includes(idx);
+                    return `<span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold ${
+                      isStale ? 'bg-rose-500/15 border-rose-500/50 text-rose-300 line-through'
+                      : pos === 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      : 'bg-card border-borderc text-slate-200'
+                    }">(${val}, i=${idx})</span>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-cyan-400 mb-2">Output Array</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.out.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ ]</span>' : step.out.map(v => `
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 font-mono text-xs font-bold">${v}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'impl') {
+        stage.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">${step.op}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3">
+                <div class="text-[11px] font-mono text-cyan-400 text-center mb-1">Binary Heap Tree</div>
+                ${renderBinaryHeapSvg(step.arr, { pushIdx: step.pushIdx, swap: step.swap, highlightRoot: step.highlightRoot })}
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center space-y-2.5">
+                <div class="text-[11px] font-mono text-emerald-400">0-Indexed Backing Array (p=(i-1)//2)</div>
+                <div class="flex flex-wrap justify-center gap-2">
+                  ${step.arr.map((val, idx) => `
+                    <div class="flex flex-col items-center gap-1">
+                      <div class="viz-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                        step.swap && step.swap.includes(idx) ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105'
+                        : step.pushIdx === idx ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105'
+                        : idx === 0 && step.highlightRoot ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                        : 'bg-card border-borderc text-white'
+                      }">${val}</div>
+                      <span class="text-[10px] font-mono text-slate-500">[${idx}]</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'huff') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="rounded-xl bg-obsidian border border-borderc p-3">
+              <div class="text-[11px] font-mono text-cyan-400 text-center mb-1">Live Min-Heap</div>
+              ${renderBinaryHeapSvg(step.heap, { highlightRoot: step.done })}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center space-y-3">
+              <div class="text-[11px] font-mono text-amber-400">Greedy Combine Step</div>
+              ${step.popped ? `
+                <div class="flex items-center justify-center gap-2 font-mono text-sm font-bold">
+                  <span class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300">${step.popped[0]}</span>
+                  <span class="text-slate-400">+</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300">${step.popped[1]}</span>
+                  <span class="text-slate-400">=</span>
+                  <span class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-200">${step.pushed}</span>
+                </div>
+              ` : `<div class="text-xs font-mono text-slate-400">Ready to pop 2 smallest sticks</div>`}
+              <div class="inline-block px-4 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-sm font-bold">
+                total_cost = ${step.total}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 5 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Heap Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              5 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const uid = solBtn.dataset.toggleSolved;
+        if (state.solved.has(uid)) state.solved.delete(uid);
+        else state.solved.add(uid);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

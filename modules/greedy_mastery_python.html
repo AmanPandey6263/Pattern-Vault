@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greedy Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#020617',
+            card: '#0f172a',
+            cardAlt: '#131d33',
+            elevated: '#1e293b',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #020617;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-el {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            Local → Global
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Greedy Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">2 Patterns • 18 Unique Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 18 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 18 Greedy problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (3 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="intervals" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Intervals &amp; Reach (10)</button>
+        <button data-tab="sorting" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Sorting / Local Choice (8)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 18 completed Greedy problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Sort by Start vs. Sort by End',
+        accent: 'text-cyan-400',
+        detail: 'Sort by START (key=lambda x: x[0]) when merging overlapping intervals or covering a timeline. Sort by END (key=lambda x: x[1]) when maximizing non-overlapping intervals or minimizing arrows.'
+      },
+      {
+        title: '2. Greedy Reach (Implicit BFS)',
+        accent: 'text-emerald-400',
+        detail: 'Track farthest reachable index and curr_end (boundary of the current jump/clip). When i == curr_end, increment steps and set curr_end = farthest—solving Jump Game II & Video Stitching in O(n).'
+      },
+      {
+        title: '3. Sweep-Line & Min-Heap',
+        accent: 'text-amber-400',
+        detail: 'To find peak concurrency (Meeting Rooms II / Minimum Platforms), either sort starts and ends separately with two pointers, or push end times into a min-heap heapq and pop ended intervals.'
+      },
+      {
+        title: '4. Exchange Argument & Custom Keys',
+        accent: 'text-rose-400',
+        detail: 'Prove a greedy sort by checking if swapping any two out-of-order items improves the cost—e.g., costs.sort(key=lambda c: c[0] - c[1]) sends people with the largest City A savings to City A.'
+      },
+      {
+        title: '5. Two-Pass Neighbor Greedy',
+        accent: 'text-cyan-400',
+        detail: 'When each element depends on BOTH left and right neighbors (like Candy), satisfy the left constraint in a L→R pass, then enforce the right constraint with max() in a R→L pass.'
+      },
+      {
+        title: '6. Max-Heap & Bottleneck Math',
+        accent: 'text-emerald-400',
+        detail: 'Use heapq with negative counts for Reorganize String, or direct bottleneck math for Task Scheduler: max(len(tasks), (max_f - 1) * (n + 1) + count_max) in O(n) time!'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Interval Merge & Non-Overlapping Template',
+        dot: 'bg-cyan-400',
+        code: `def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
+    intervals.sort(key=lambda x: x[0])  # Sort by start
+    merged = [intervals[0]]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+
+def erase_overlaps(intervals: list[list[int]]) -> int:
+    intervals.sort(key=lambda x: x[1])  # Sort by end
+    removals, prev_end = 0, float('-inf')
+    for start, end in intervals:
+        if start < prev_end:
+            removals += 1
+        else:
+            prev_end = end
+    return removals`
+      },
+      {
+        title: '2. Greedy Reach / Implicit BFS Template',
+        dot: 'bg-emerald-400',
+        code: `def min_jumps(nums: list[int]) -> int:
+    jumps = curr_end = farthest = 0
+    # Stop at len(nums) - 1: no jump needed once at last index
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == curr_end:
+            jumps += 1
+            curr_end = farthest
+    return jumps`
+      },
+      {
+        title: '3. Sweep-Line Two-Pointer Template',
+        dot: 'bg-amber-400',
+        code: `def min_rooms_or_platforms(starts: list[int], ends: list[int]) -> int:
+    starts.sort()
+    ends.sort()
+    active = best = e = 0
+    for s in starts:
+        while e < len(ends) and ends[e] <= s:
+            active -= 1
+            e += 1
+        active += 1
+        best = max(best, active)
+    return best`
+      },
+      {
+        title: '4. Max-Heap Frequency Greedy Template',
+        dot: 'bg-rose-400',
+        code: `import heapq
+from collections import Counter
+
+def reorganize_greedy(s: str) -> str:
+    heap = [(-cnt, ch) for ch, cnt in Counter(s).items()]
+    heapq.heapify(heap)
+    res, prev = [], None
+    while heap:
+        neg_cnt, ch = heapq.heappop(heap)
+        res.append(ch)
+        if prev:
+            heapq.heappush(heap, prev)
+            prev = None
+        if neg_cnt + 1 < 0:
+            prev = (neg_cnt + 1, ch)
+    return "".join(res) if len(res) == len(s) else ""`
+      }
+    ];
+
+    const PATTERN_META = {
+      intervals: {
+        name: 'Intervals & Reach',
+        badge: 'Pattern 1 • 10 Problems',
+        desc: 'Sort intervals by start/end or extend reachable boundaries as far as possible to maximize completed tasks or minimize steps.'
+      },
+      sorting: {
+        name: 'Sorting / Local Choice',
+        badge: 'Pattern 2 • 8 Problems',
+        desc: 'Sort or select elements with custom keys, two-pass neighbor sweeps, or max-heaps to turn locally optimal choices into global optima.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 18 GREEDY PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: INTERVALS & REACH (10) ----------------
+      {
+        id: 'g1-merge-intervals', tab: 'intervals', num: 1,
+        title: 'Merge Intervals', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Sort intervals by start time. If the current interval starts on or before merged[-1][1], extend merged[-1][1] = max(merged[-1][1], end); otherwise append it as a new disjoint interval.',
+        trick: 'Always use max(merged[-1][1], end) because a later interval can be completely nested inside the previous one (e.g. [1, 10] followed by [2, 5]).',
+        code: `def merge(intervals: list[list[int]]) -> list[list[int]]:
+    intervals.sort(key=lambda x: x[0])
+    merged = [intervals[0]]
+
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+
+    return merged`
+      },
+      {
+        id: 'g2-non-overlapping', tab: 'intervals', num: 2,
+        title: 'Non-overlapping Intervals', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(1)',
+        intuition: 'Sort by END time. Keeping the interval that finishes earliest leaves the maximum room for future intervals. Whenever start < prev_end, remove the current interval.',
+        trick: 'Touching endpoints (start == prev_end) do NOT overlap here, so check strict start < prev_end.',
+        code: `def eraseOverlapIntervals(intervals: list[list[int]]) -> int:
+    intervals.sort(key=lambda x: x[1])
+    removals = 0
+    prev_end = float('-inf')
+
+    for start, end in intervals:
+        if start < prev_end:
+            removals += 1
+        else:
+            prev_end = end
+
+    return removals`
+      },
+      {
+        id: 'g3-insert-interval', tab: 'intervals', num: 3,
+        title: 'Insert Interval', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Intervals are already sorted and disjoint. Do 3 clean phases: (1) append intervals strictly before newInterval, (2) merge all overlapping intervals into newInterval, (3) append remaining intervals.',
+        trick: 'No sorting needed—pure O(n) single-pass.',
+        code: `def insert(intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:
+    res = []
+    i, n = 0, len(intervals)
+
+    # 1. Strictly before newInterval
+    while i < n and intervals[i][1] < newInterval[0]:
+        res.append(intervals[i])
+        i += 1
+
+    # 2. Merge all overlapping intervals
+    while i < n and intervals[i][0] <= newInterval[1]:
+        newInterval[0] = min(newInterval[0], intervals[i][0])
+        newInterval[1] = max(newInterval[1], intervals[i][1])
+        i += 1
+    res.append(newInterval)
+
+    # 3. Strictly after newInterval
+    res.extend(intervals[i:])
+    return res`
+      },
+      {
+        id: 'g4-jump-game', tab: 'intervals', num: 4,
+        title: 'Jump Game', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Track the farthest index reachable so far. If you ever reach an index i > farthest, you are stranded and return False.',
+        trick: 'Early exit if farthest >= len(nums) - 1.',
+        code: `def canJump(nums: list[int]) -> bool:
+    farthest = 0
+    for i, step in enumerate(nums):
+        if i > farthest:
+            return False
+        farthest = max(farthest, i + step)
+    return True`
+      },
+      {
+        id: 'g5-jump-game-ii', tab: 'intervals', num: 5,
+        title: 'Jump Game II', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Implicit BFS: curr_end is the rightmost index reachable with the current number of jumps, while farthest is the best reach for the next jump. When i == curr_end, commit a jump.',
+        trick: 'Loop range(len(nums) - 1) so you never take an extra jump when already standing on the last index!',
+        code: `def jump(nums: list[int]) -> int:
+    jumps = 0
+    curr_end = 0
+    farthest = 0
+
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == curr_end:
+            jumps += 1
+            curr_end = farthest
+
+    return jumps`
+      },
+      {
+        id: 'g6-meeting-rooms-ii', tab: 'intervals', num: 6,
+        title: 'Meeting Rooms II', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Sweep-line: sort all start times and end times independently. Every start needs a room; every end <= current start frees a room. Track peak concurrent rooms.',
+        trick: 'Checking ends[e] <= s frees rooms that end at the exact same timestamp a new meeting starts.',
+        code: `def minMeetingRooms(intervals: list[list[int]]) -> int:
+    starts = sorted(iv[0] for iv in intervals)
+    ends = sorted(iv[1] for iv in intervals)
+
+    rooms = best = e = 0
+    for s in starts:
+        while e < len(ends) and ends[e] <= s:
+            rooms -= 1
+            e += 1
+        rooms += 1
+        best = max(best, rooms)
+
+    return best`
+      },
+      {
+        id: 'g7-min-arrows', tab: 'intervals', num: 7,
+        title: 'Minimum Number of Arrows to Burst Balloons', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(1)',
+        intuition: 'Sort balloons by END x-coordinate. Shoot an arrow at the first balloon\'s right edge; any subsequent balloon with start <= arrow_pos is burst by the same arrow.',
+        trick: 'Unlike Non-overlapping Intervals, touching endpoints (start == arrow_pos) ARE burst by the same arrow, so only shoot a new arrow when start > arrow_pos.',
+        code: `def findMinArrowShots(points: list[list[int]]) -> int:
+    points.sort(key=lambda x: x[1])
+    arrows = 1
+    arrow_pos = points[0][1]
+
+    for start, end in points[1:]:
+        if start > arrow_pos:
+            arrows += 1
+            arrow_pos = end
+
+    return arrows`
+      },
+      {
+        id: 'g8-video-stitching', tab: 'intervals', num: 8,
+        title: 'Video Stitching', difficulty: 'Medium',
+        time: 'O(n + T)', space: 'O(T)',
+        intuition: 'Reduce directly to Jump Game II! Build max_reach[t] = farthest end of any clip starting at t, then greedily extend curr_end to farthest.',
+        trick: 'If at any time t == farthest (cannot advance further), immediately return -1.',
+        code: `def videoStitching(clips: list[list[int]], time: int) -> int:
+    max_reach = [0] * (time + 1)
+    for start, end in clips:
+        if start <= time:
+            max_reach[start] = max(max_reach[start], end)
+
+    clips_used = curr_end = farthest = 0
+    for t in range(time):
+        farthest = max(farthest, max_reach[t])
+        if t == farthest:
+            return -1  # Gap: cannot cover [t, t + 1]
+        if t == curr_end:
+            clips_used += 1
+            curr_end = farthest
+
+    return clips_used`
+      },
+      {
+        id: 'g9-partition-labels', tab: 'intervals', num: 9,
+        title: 'Partition Labels', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1) (<= 26 chars)',
+        intuition: 'Precompute last[ch] = rightmost index of each character. Scan left-to-right extending end = max(end, last[ch]); whenever i == end, close the partition!',
+        trick: 'One dict comprehension last = {ch: i for i, ch in enumerate(s)} makes this a super clean O(n) pass.',
+        code: `def partitionLabels(s: str) -> list[int]:
+    last = {ch: i for i, ch in enumerate(s)}
+    res = []
+    start = end = 0
+
+    for i, ch in enumerate(s):
+        end = max(end, last[ch])
+        if i == end:
+            res.append(end - start + 1)
+            start = i + 1
+
+    return res`
+      },
+      {
+        id: 'g10-interval-intersections', tab: 'intervals', num: 10,
+        title: 'Interval List Intersections', difficulty: 'Medium',
+        time: 'O(m + n)', space: 'O(1) aux',
+        intuition: 'Two pointers i, j over both sorted lists. The overlap is [max(a_start, b_start), min(a_end, b_end)] if lo <= hi. Always advance whichever interval ends first.',
+        trick: 'Advancing the earlier-ending interval can never miss a future overlap because it cannot intersect any later interval in the other list.',
+        code: `def intervalIntersection(firstList: list[list[int]], secondList: list[list[int]]) -> list[list[int]]:
+    res = []
+    i = j = 0
+
+    while i < len(firstList) and j < len(secondList):
+        lo = max(firstList[i][0], secondList[j][0])
+        hi = min(firstList[i][1], secondList[j][1])
+        if lo <= hi:
+            res.append([lo, hi])
+        if firstList[i][1] < secondList[j][1]:
+            i += 1
+        else:
+            j += 1
+
+    return res`
+      },
+
+      // ---------------- TAB 3: SORTING / LOCAL CHOICE (8) ----------------
+      {
+        id: 'g11-assign-cookies', tab: 'sorting', num: 11,
+        title: 'Assign Cookies', difficulty: 'Easy',
+        time: 'O(n log n + m log m)', space: 'O(1)',
+        intuition: 'Sort both greed factors g and cookie sizes s ascending. Greedily satisfy the least greedy child with the smallest cookie that fits (s[j] >= g[i]).',
+        trick: 'Two pointers i (child) and j (cookie) finish in one linear scan after sorting.',
+        code: `def findContentChildren(g: list[int], s: list[int]) -> int:
+    g.sort()
+    s.sort()
+    child = cookie = 0
+
+    while child < len(g) and cookie < len(s):
+        if s[cookie] >= g[child]:
+            child += 1
+        cookie += 1
+
+    return child`
+      },
+      {
+        id: 'g12-gas-station', tab: 'sorting', num: 12,
+        title: 'Gas Station', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'If sum(gas) < sum(cost), no circuit exists. Otherwise, a unique start exists: whenever running tank drops below 0 at station i, no station in [start..i] can succeed, so reset start = i + 1 and tank = 0.',
+        trick: 'Track total_surplus and tank in a single O(n) pass.',
+        code: `def canCompleteCircuit(gas: list[int], cost: list[int]) -> int:
+    total_surplus = 0
+    tank = 0
+    start = 0
+
+    for i in range(len(gas)):
+        net = gas[i] - cost[i]
+        total_surplus += net
+        tank += net
+        if tank < 0:
+            start = i + 1
+            tank = 0
+
+    return start if total_surplus >= 0 else -1`
+      },
+      {
+        id: 'g13-candy', tab: 'sorting', num: 13,
+        title: 'Candy', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Start with 1 candy per child. Pass 1 (L → R): if ratings[i] > ratings[i - 1], set candies[i] = candies[i - 1] + 1. Pass 2 (R → L): if ratings[i] > ratings[i + 1], set candies[i] = max(candies[i], candies[i + 1] + 1).',
+        trick: 'Using max() in Pass 2 preserves the Pass 1 left-neighbor constraint while satisfying the right-neighbor constraint!',
+        code: `def candy(ratings: list[int]) -> int:
+    n = len(ratings)
+    candies = [1] * n
+
+    # Pass 1: Left to Right
+    for i in range(1, n):
+        if ratings[i] > ratings[i - 1]:
+            candies[i] = candies[i - 1] + 1
+
+    # Pass 2: Right to Left
+    for i in range(n - 2, -1, -1):
+        if ratings[i] > ratings[i + 1]:
+            candies[i] = max(candies[i], candies[i + 1] + 1)
+
+    return sum(candies)`
+      },
+      {
+        id: 'g14-task-scheduler', tab: 'sorting', num: 14,
+        title: 'Task Scheduler', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1) (<= 26 tasks)',
+        intuition: 'The most frequent task(s) (freq = max_f, occurring count_max times) create (max_f - 1) full frames of length (n + 1), plus count_max trailing slots. Return max(len(tasks), frame_len).',
+        trick: 'O(n) math beats O(T log 26) heap simulation—and handles n == 0 effortlessly.',
+        code: `from collections import Counter
+
+def leastInterval(tasks: list[str], n: int) -> int:
+    freqs = list(Counter(tasks).values())
+    max_f = max(freqs)
+    count_max = freqs.count(max_f)
+    frame_slots = (max_f - 1) * (n + 1) + count_max
+    return max(len(tasks), frame_slots)`
+      },
+      {
+        id: 'g15-boats-save-people', tab: 'sorting', num: 15,
+        title: 'Boats to Save People', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(1)',
+        intuition: 'Sort people ascending. Always pair the heaviest remaining person (right) with the lightest remaining person (left) if people[left] + people[right] <= limit; otherwise right rides alone.',
+        trick: 'Loop while left <= right: so a single middle person still gets their own boat.',
+        code: `def numRescueBoats(people: list[int], limit: int) -> int:
+    people.sort()
+    left, right = 0, len(people) - 1
+    boats = 0
+
+    while left <= right:
+        if people[left] + people[right] <= limit:
+            left += 1
+        right -= 1
+        boats += 1
+
+    return boats`
+      },
+      {
+        id: 'g16-two-city-sched', tab: 'sorting', num: 16,
+        title: 'Two City Scheduling', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(1)',
+        intuition: 'Sort people by relative cost difference (costA - costB). The first n people save the most by flying to City A; the remaining n fly to City B.',
+        trick: 'Exchange argument: swapping any person from the second half with one from the first half can only increase or maintain total cost.',
+        code: `def twoCitySchedCost(costs: list[list[int]]) -> int:
+    costs.sort(key=lambda c: c[0] - c[1])
+    n = len(costs) // 2
+    return sum(c[0] for c in costs[:n]) + sum(c[1] for c in costs[n:])`
+      },
+      {
+        id: 'g17-min-platforms', tab: 'sorting', num: 17,
+        title: 'Minimum Number of Platforms', difficulty: 'Medium',
+        time: 'O(n log n)', space: 'O(1)',
+        intuition: 'Sort arrival and departure times independently. Sweep with two pointers: if a train arrives on or before the earliest departure (arr[i] <= dep[j]), we need an extra platform.',
+        trick: 'Notice the difference from Meeting Rooms II: if a train arrives at the EXACT same minute another departs (arr == dep), they STILL need 2 separate platforms!',
+        code: `def minPlatforms(arr: list[int], dep: list[int]) -> int:
+    arr.sort()
+    dep.sort()
+    n = len(arr)
+    platforms = best = i = j = 0
+
+    while i < n:
+        if arr[i] <= dep[j]:  # Same-minute arrival & departure need 2 platforms
+            platforms += 1
+            best = max(best, platforms)
+            i += 1
+        else:
+            platforms -= 1
+            j += 1
+
+    return best`
+      },
+      {
+        id: 'g18-reorganize-string', tab: 'sorting', num: 18,
+        title: 'Reorganize String', difficulty: 'Medium',
+        time: 'O(n log 26) = O(n)', space: 'O(1)',
+        intuition: 'Use a Max-Heap of (-count, ch). Pop the most frequent character, append it to res, and hold it in prev for 1 cooldown turn before pushing it back.',
+        trick: 'If len(res) != len(s) at the end, no valid non-adjacent arrangement exists -> return "".',
+        code: `import heapq
+from collections import Counter
+
+def reorganizeString(s: str) -> str:
+    heap = [(-cnt, ch) for ch, cnt in Counter(s).items()]
+    heapq.heapify(heap)
+
+    res = []
+    prev = None  # (neg_cnt, ch) held for 1 turn
+
+    while heap:
+        neg_cnt, ch = heapq.heappop(heap)
+        res.append(ch)
+        if prev:
+            heapq.heappush(heap, prev)
+            prev = None
+        if neg_cnt + 1 < 0:
+            prev = (neg_cnt + 1, ch)
+
+    return "".join(res) if len(res) == len(s) else ""`
+      }
+    ];
+
+    // =========================================================================
+    // 3. DUAL-MODE INTERACTIVE VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: INTERVALS & REACH ----------------
+      if (tab === 'intervals') {
+        if (mode === 'A') {
+          // Mode A: Merge Intervals on [[1,3], [2,6], [8,10], [15,18]]
+          const input = [[1, 3], [2, 6], [8, 10], [15, 18]];
+          const steps = [
+            {
+              type: 'merge', input, curr: 0, merged: [[1, 3]], status: 'init',
+              vars: { sorted: '[[1,3], [2,6], [8,10], [15,18]]', curr: '[1, 3]', merged: '[[1, 3]]' },
+              msg: 'Intervals sorted by start. Seed merged = [[1, 3]].'
+            },
+            {
+              type: 'merge', input, curr: 1, merged: [[1, 6]], status: 'overlap',
+              vars: { curr: '[2, 6]', check: '2 <= 3 (OVERLAP!)', new_end: 'max(3, 6) = 6', merged: '[[1, 6]]' },
+              msg: 'Inspect [2, 6]: start 2 <= last_end 3 → OVERLAP! Extend merged[-1] to [1, 6].'
+            },
+            {
+              type: 'merge', input, curr: 2, merged: [[1, 6], [8, 10]], status: 'disjoint',
+              vars: { curr: '[8, 10]', check: '8 > 6 (DISJOINT)', action: 'Append [8, 10]', merged: '[[1,6], [8,10]]' },
+              msg: 'Inspect [8, 10]: start 8 > last_end 6 → Disjoint! Append [8, 10] to merged.'
+            },
+            {
+              type: 'merge', input, curr: 3, merged: [[1, 6], [8, 10], [15, 18]], status: 'done',
+              vars: { curr: '[15, 18]', check: '15 > 10 (DISJOINT)', final: '[[1,6], [8,10], [15,18]]' },
+              msg: 'Inspect [15, 18]: start 15 > last_end 10 → Append [15, 18]. Done! 3 merged intervals.'
+            }
+          ];
+          return { title: 'Merge Intervals (Timeline Scale 0..18)', subtitle: 'intervals = [[1,3], [2,6], [8,10], [15,18]]', steps };
+        } else {
+          // Mode B: Jump Game II on [2, 3, 1, 1, 4]
+          const nums = [2, 3, 1, 1, 4];
+          const steps = [
+            { type: 'jump', nums, i: -1, currEnd: 0, farthest: 0, jumps: 0, win: [0, 0], vars: { jumps: 0, curr_end: 0, farthest: 0 }, msg: 'Start at index 0. curr_end = 0, farthest = 0, jumps = 0. Loop i from 0 to 3.' },
+            { type: 'jump', nums, i: 0, currEnd: 2, farthest: 2, jumps: 1, win: [0, 2], jumped: true, vars: { i: 0, 'i+nums[0]': '0+2=2', jumps: '1 (i==curr_end!)', curr_end: 2, farthest: 2 }, msg: 'i=0 (val 2): farthest = max(0, 2) = 2. Hit i == curr_end (0) → Jump #1! New curr_end = 2.' },
+            { type: 'jump', nums, i: 1, currEnd: 2, farthest: 4, jumps: 1, win: [0, 2], vars: { i: 1, 'i+nums[1]': '1+3=4', jumps: 1, curr_end: 2, farthest: 4 }, msg: 'i=1 (val 3): farthest = max(2, 1+3) = 4 (reaches the end!). Still inside Jump #1 window [0..2].' },
+            { type: 'jump', nums, i: 2, currEnd: 4, farthest: 4, jumps: 2, win: [2, 4], jumped: true, vars: { i: 2, 'i+nums[2]': '2+1=3', jumps: '2 (i==curr_end!)', curr_end: 4, farthest: 4 }, msg: 'i=2 (val 1): farthest stays 4. Hit i == curr_end (2) → Jump #2! New curr_end = 4.' },
+            { type: 'jump', nums, i: 3, currEnd: 4, farthest: 4, jumps: 2, win: [2, 4], done: true, vars: { i: 3, jumps: 2, curr_end: 4, answer: '2 jumps' }, msg: 'i=3 (val 1): farthest = max(4, 4) = 4. Loop ends at n-2 → Minimum jumps = 2!' }
+          ];
+          return { title: 'Jump Game II (Implicit BFS Reach)', subtitle: 'nums = [2, 3, 1, 1, 4]  =>  2 jumps', steps };
+        }
+      }
+
+      // ---------------- TAB 3: SORTING / LOCAL CHOICE ----------------
+      if (mode === 'A') {
+        // Mode A: Gas Station on gas=[1,2,3,4,5], cost=[3,4,5,1,2]
+        const gas = [1, 2, 3, 4, 5];
+        const cost = [3, 4, 5, 1, 2];
+        const steps = [];
+        let tank = 0, total = 0, start = 0;
+        steps.push({
+          type: 'gas', gas, cost, i: -1, start: 0, tank: 0, total: 0, reset: false,
+          vars: { start: 0, tank: 0, total_surplus: 0 },
+          msg: 'Start at station 0 with tank = 0. Whenever tank < 0, reset start = i + 1 and tank = 0.'
+        });
+        for (let i = 0; i < gas.length; i++) {
+          const net = gas[i] - cost[i];
+          total += net;
+          tank += net;
+          let wasReset = false;
+          if (tank < 0) {
+            wasReset = true;
+            start = i + 1;
+            const prevTank = tank;
+            tank = 0;
+            steps.push({
+              type: 'gas', gas, cost, i, start, tank: 0, total, reset: true,
+              vars: { i, net, tank_before_reset: prevTank, new_start: start, total_surplus: total },
+              msg: `Station ${i}: net = ${gas[i]}-${cost[i]} = ${net}. tank drops to ${prevTank} < 0 → RESET start = ${start}, tank = 0!`
+            });
+          } else {
+            steps.push({
+              type: 'gas', gas, cost, i, start, tank, total, reset: false, done: i === gas.length - 1,
+              vars: { i, net: `+${net}`, start, tank, total_surplus: total },
+              msg: i === gas.length - 1
+                ? `Station ${i}: net = +${net}, tank = ${tank}, total_surplus = ${total} >= 0 → Valid circuit starts at index ${start}!`
+                : `Station ${i}: net = +${net}, tank = ${tank} >= 0. Keep candidate start = ${start}.`
+            });
+          }
+        }
+        return { title: 'Gas Station (Greedy Surplus Reset)', subtitle: 'gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]  =>  start = 3', steps };
+      } else {
+        // Mode B: Candy on ratings = [1, 0, 2, 3, 1] -> [2, 1, 2, 3, 1] sum = 9
+        const ratings = [1, 0, 2, 3, 1];
+        const steps = [
+          { type: 'candy', ratings, candies: [1,1,1,1,1], pass: 'Init', i: -1, cmp: -1, updated: -1, vars: { pass: 'Init', total: 5 }, msg: 'Give every child 1 candy initially: [1, 1, 1, 1, 1].' },
+          { type: 'candy', ratings, candies: [1,1,1,1,1], pass: 'Pass 1: L → R', i: 1, cmp: 0, updated: -1, vars: { i: 1, compare: '0 <= 1 (no change)', total: 5 }, msg: 'Pass 1 (L → R): i=1, rating 0 <= left rating 1 → keep candies[1] = 1.' },
+          { type: 'candy', ratings, candies: [1,1,2,1,1], pass: 'Pass 1: L → R', i: 2, cmp: 1, updated: 2, vars: { i: 2, compare: '2 > 0', update: 'candies[2] = 1+1 = 2', total: 6 }, msg: 'Pass 1 (L → R): i=2, rating 2 > left rating 0 → candies[2] becomes 2!' },
+          { type: 'candy', ratings, candies: [1,1,2,3,1], pass: 'Pass 1: L → R', i: 3, cmp: 2, updated: 3, vars: { i: 3, compare: '3 > 2', update: 'candies[3] = 2+1 = 3', total: 8 }, msg: 'Pass 1 (L → R): i=3, rating 3 > left rating 2 → candies[3] becomes 3!' },
+          { type: 'candy', ratings, candies: [1,1,2,3,1], pass: 'Pass 1: L → R', i: 4, cmp: 3, updated: -1, vars: { i: 4, compare: '1 <= 3 (no change)', total: 8 }, msg: 'Pass 1 (L → R): i=4, rating 1 <= left rating 3 → keep 1. Now start Pass 2 (R → L)!' },
+          { type: 'candy', ratings, candies: [1,1,2,3,1], pass: 'Pass 2: R → L', i: 3, cmp: 4, updated: -1, vars: { i: 3, compare: '3 > 1', check: 'max(3, 1+1) = 3', total: 8 }, msg: 'Pass 2 (R → L): i=3, rating 3 > right rating 1, max(3, 1+1) = 3 (preserved!).' },
+          { type: 'candy', ratings, candies: [2,1,2,3,1], pass: 'Pass 2: R → L', i: 0, cmp: 1, updated: 0, done: true, vars: { i: 0, compare: '1 > 0', update: 'max(1, 1+1) = 2', total_candies: 9 }, msg: 'Pass 2 (R → L): i=0, rating 1 > right rating 0 → candies[0] becomes 2! Total = 2+1+2+3+1 = 9.' }
+        ];
+        return { title: 'Candy (Two-Pass Neighbor Greedy)', subtitle: 'ratings = [1, 0, 2, 3, 1]  =>  candies = [2, 1, 2, 3, 1] (Total = 9)', steps };
+      }
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'lambda'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'float', 'int', 'str', 'list',
+        'dict', 'set', 'tuple', 'bool', 'enumerate', 'sorted', 'heapq', 'Counter'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'greedy_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['g1-merge-intervals', 'g12-gas-station']),
+      viz: {
+        intervals: { mode: 'A', step: 0, speed: 1300, timer: null, data: null },
+        sorting:   { mode: 'A', step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    const VIZ_MODES = {
+      intervals: [{ id: 'A', label: 'Mode A: Merge Intervals' }, { id: 'B', label: 'Mode B: Jump Game II' }],
+      sorting:   [{ id: 'A', label: 'Mode A: Gas Station' }, { id: 'B', label: 'Mode B: Candy (Two-Pass)' }]
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'merge') {
+        const pct = (x) => ((x / 18) * 100).toFixed(2);
+        stage.innerHTML = `
+          <div class="space-y-4 py-1 max-w-2xl mx-auto">
+            <!-- Input Intervals -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-mono text-slate-400">Sorted Input Intervals (0..18)</div>
+              <div class="relative h-9 rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                ${step.input.map(([s, e], idx) => `
+                  <div class="viz-el absolute top-1.5 h-6 rounded-lg border flex items-center justify-center font-mono text-[10px] font-bold ${
+                    idx === step.curr ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 z-10' : 'bg-card border-slate-700 text-slate-400'
+                  }" style="left:${pct(s)}%; width:${pct(e - s)}%;">[${s},${e}]</div>
+                `).join('')}
+              </div>
+            </div>
+            <!-- Merged Intervals -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-mono text-emerald-400">Merged Output Timeline</div>
+              <div class="relative h-10 rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                ${step.merged.map(([s, e]) => `
+                  <div class="viz-el absolute top-1.5 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-200 flex items-center justify-center font-mono text-xs font-bold" style="left:${pct(s)}%; width:${pct(e - s)}%;">[${s}, ${e}]</div>
+                `).join('')}
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 px-0.5">
+                <span>0</span><span>3</span><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'jump') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              ${step.nums.map((val, idx) => {
+                const inWin = idx >= step.win[0] && idx <= step.win[1];
+                const tags = [];
+                if (idx === step.i) tags.push('<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">i</span>');
+                if (idx === step.currEnd) tags.push('<span class="px-1.5 rounded bg-amber-500/20 text-amber-300">end</span>');
+                if (idx === step.farthest) tags.push('<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">far</span>');
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="h-4 flex items-center gap-0.5 text-[10px] font-mono font-bold">${tags.join('')}</div>
+                    <div class="viz-el w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-base font-bold ${
+                      step.done && idx === 4 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                      : idx === step.i ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                      : inWin ? 'bg-amber-500/10 border-amber-500/40 text-amber-200'
+                      : 'bg-obsidian border-borderc text-slate-400'
+                    }">${val}</div>
+                    <span class="text-[10px] font-mono text-slate-500">idx ${idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'gas') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 py-1">
+            ${step.gas.map((g, idx) => {
+              const c = step.cost[idx];
+              const net = g - c;
+              const isAct = idx === step.i;
+              const isStart = idx === step.start;
+              let cls = 'bg-obsidian border-borderc';
+              if (step.done && isStart) cls = 'bg-emerald-500/20 border-emerald-400 scale-[1.03]';
+              else if (isAct && step.reset) cls = 'bg-rose-500/20 border-rose-400 scale-[1.03]';
+              else if (isAct) cls = 'bg-cyan-500/20 border-cyan-400 scale-[1.03]';
+              else if (isStart) cls = 'bg-amber-500/10 border-amber-500/40';
+              return `
+                <div class="viz-el rounded-xl border p-3 text-center space-y-1 font-mono ${cls}">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="text-slate-400">St ${idx}</span>
+                    ${isStart ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">START</span>' : ''}
+                  </div>
+                  <div class="text-xs text-slate-300">g:${g} / c:${c}</div>
+                  <div class="text-sm font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">net ${net >= 0 ? '+' + net : net}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step.type === 'candy') {
+        stage.innerHTML = `
+          <div class="space-y-3 py-1">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${step.pass}</span>
+            </div>
+            <div class="flex flex-wrap items-end justify-center gap-3 pt-2">
+              ${step.ratings.map((r, idx) => {
+                const h = 28 + r * 18;
+                const isAct = idx === step.i;
+                const isUpd = idx === step.updated;
+                const isCmp = idx === step.cmp;
+                return `
+                  <div class="flex flex-col items-center gap-1.5">
+                    <span class="viz-el px-2.5 py-0.5 rounded-full font-mono text-xs font-bold border ${
+                      isUpd || step.done ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-110'
+                      : 'bg-card border-borderc text-amber-300'
+                    }">🍬 ${step.candies[idx]}</span>
+                    <div class="viz-el w-12 rounded-t-xl border flex items-end justify-center pb-1.5 font-mono text-sm font-bold ${
+                      isAct ? 'bg-cyan-500/25 border-cyan-400 text-white'
+                      : isCmp ? 'bg-amber-500/15 border-amber-400 text-amber-200'
+                      : 'bg-obsidian border-borderc text-slate-300'
+                    }" style="height:${h}px;">${r}</div>
+                    <span class="text-[10px] font-mono text-slate-500">i=${idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across both patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Greedy Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+      const modes = VIZ_MODES[tab];
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Dual-Mode Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                ${modes.map(m => `
+                  <button data-viz-mode="${tab}:${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                    v.mode === m.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                  }">${m.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1300" class="px-2 py-1 rounded ${v.speed === 1300 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:800" class="px-2 py-1 rounded ${v.speed === 800 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:480" class="px-2 py-1 rounded ${v.speed === 480 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

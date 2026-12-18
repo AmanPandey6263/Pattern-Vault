@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            card: '#111827',
+            elevated: '#182234',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/50 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            LIFO
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Stack Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-md bg-card border border-borderc text-[11px] font-mono text-emerald-400">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">7 Patterns • 30 Unique Problems (32 Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[240px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 30 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Filter -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 30 unique Stack problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap" id="difficultyFilters">
+          <span class="text-xs text-slate-500 mr-0.5 hidden sm:inline">Difficulty:</span>
+          <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+          <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+          <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+          <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (8 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="monotonic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Monotonic Stack (7)</button>
+        <button data-tab="expression" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Expression Evaluation (4)</button>
+        <button data-tab="simulation" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Stack Simulation / Undo (4)</button>
+        <button data-tab="parens" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Parenthesis &amp; Scoring (4)</button>
+        <button data-tab="design" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Stack-Based Design (5)</button>
+        <button data-tab="greedy" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Stack + Greedy (5)</button>
+        <button data-tab="recursive" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Recursive Stack (3)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 30 completed Stack problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PYTHON 3 STACK ESSENTIALS & 4 REUSABLE TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Python list as Stack',
+        accent: 'text-cyan-400',
+        detail: 'Use list.append(x) to push, list.pop() to pop, and stack[-1] to peek—all O(1) amortized. Never use list.pop(0) or list.insert(0, x) as they are O(n).'
+      },
+      {
+        title: '2. Monotonic Stack Invariant',
+        accent: 'text-emerald-400',
+        detail: 'Store indices (not just values) so you can compute distances or widths (i - stack[-1] - 1). Sentinel values like 0 or -inf eliminate trailing flush loops.'
+      },
+      {
+        title: '3. Integer Division Toward Zero',
+        accent: 'text-amber-400',
+        detail: 'In Python, -3 // 2 == -2 (floors toward -∞). For RPN and Basic Calculator II, always use int(a / b) so -3 / 2 truncates toward zero to -1.'
+      },
+      {
+        title: '4. collections.deque for Queues',
+        accent: 'text-violet-400',
+        detail: 'When implementing a Stack using Queues, use collections.deque for true O(1) append() and popleft(). Rotate the queue on push to keep the newest item at the front.'
+      },
+      {
+        title: '5. O(1) Auxiliary State & Lazy Tricks',
+        accent: 'text-rose-400',
+        detail: 'Store (val, cur_min) tuples in Min Stack, use a lazy inc[] array for O(1) incrementRange, and pair a max-heap with a soft-deleted set for O(log n) Max Stack.'
+      },
+      {
+        title: '6. Greedy Stack + last_index / in_stack',
+        accent: 'text-cyan-400',
+        detail: 'To build lexicographically smallest strings/numbers, pop larger elements while k > 0 (or while the popped char still appears later via last_index[stack[-1]] > i).'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Monotonic Stack (Next Greater)',
+        dot: 'bg-cyan-400',
+        code: `def next_greater_indices(nums: list[int]) -> list[int]:
+    ans = [-1] * len(nums)
+    stack = []  # Monotonic decreasing stack of indices
+    for i, x in enumerate(nums):
+        while stack and nums[stack[-1]] < x:
+            prev_i = stack.pop()
+            ans[prev_i] = x
+        stack.append(i)
+    return ans`
+      },
+      {
+        title: '2. Expression Evaluation / Calculator',
+        dot: 'bg-emerald-400',
+        code: `def eval_rpn(tokens: list[str]) -> int:
+    stack = []
+    for tok in tokens:
+        if tok in "+-*/":
+            b, a = stack.pop(), stack.pop()
+            if tok == '+': stack.append(a + b)
+            elif tok == '-': stack.append(a - b)
+            elif tok == '*': stack.append(a * b)
+            else: stack.append(int(a / b))  # Truncate toward 0
+        else:
+            stack.append(int(tok))
+    return stack[0]`
+      },
+      {
+        title: '3. Parenthesis Validation & Scoring',
+        dot: 'bg-violet-400',
+        code: `def is_valid_parens(s: str) -> bool:
+    pairs = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack`
+      },
+      {
+        title: '4. Greedy Monotonic Stack',
+        dot: 'bg-amber-400',
+        code: `def greedy_lex_smallest(s: str) -> str:
+    last = {ch: i for i, ch in enumerate(s)}
+    stack, in_stack = [], set()
+    for i, ch in enumerate(s):
+        if ch in in_stack:
+            continue
+        while stack and ch < stack[-1] and last[stack[-1]] > i:
+            in_stack.remove(stack.pop())
+        stack.append(ch)
+        in_stack.add(ch)
+    return "".join(stack)`
+      }
+    ];
+
+    const PATTERN_META = {
+      monotonic:  { name: 'Monotonic Stack', badge: 'Pattern 1 • 7 Problems', desc: 'Maintain a strictly increasing or decreasing stack to find next/prev greater or smaller elements, histogram areas, and collisions in O(n).' },
+      expression: { name: 'Expression Evaluation', badge: 'Pattern 2 • 4 Problems', desc: 'Use stacks to evaluate postfix (RPN), infix expressions with precedence/parentheses, and nested encoded strings.' },
+      simulation: { name: 'Stack Simulation / Undo', badge: 'Pattern 3 • 4 Problems', desc: 'Simulate sequential edits, undo/backspace actions, and adjacent character cancellations using LIFO popping.' },
+      parens:     { name: 'Parenthesis & Scoring', badge: 'Pattern 4 • 4 Problems', desc: 'Push opening symbols or sentinel indices to validate nesting, compute scores, or measure longest valid spans.' },
+      design:     { name: 'Stack-Based Design', badge: 'Pattern 5 • 5 Problems', desc: 'Augment stacks with auxiliary stacks, lazy arrays, queues, or heaps to support O(1) / O(log n) custom operations.' },
+      greedy:     { name: 'Stack + Greedy', badge: 'Pattern 6 • 5 Problems', desc: 'Combine monotonic stack popping with greedy lookahead to construct lexicographically optimal strings or numbers.' },
+      recursive:  { name: 'Recursive Stack', badge: 'Pattern 7 • 3 Problems', desc: 'Use the implicit call stack to reverse or sort a stack in-place, or track nesting depth cleanly.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 32 ROADMAP ENTRIES (30 UNIQUE PROBLEMS, PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- 1. MONOTONIC STACK (7) ----------------
+      {
+        id: 'p1-nge-i', tab: 'monotonic', num: 1,
+        title: 'Next Greater Element I', difficulty: 'Easy', time: 'O(n + m)', space: 'O(n)',
+        intuition: 'Scan nums2 with a monotonic decreasing stack. Whenever x > stack[-1], x is the next greater element for stack.pop(). Record mappings in a dict and look up nums1.',
+        trick: 'Use next_greater.get(x, -1) in a list comprehension for a clean O(m) lookup phase.',
+        code: `def nextGreaterElement(nums1: list[int], nums2: list[int]) -> list[int]:
+    next_greater = {}
+    stack = []
+    for x in nums2:
+        while stack and stack[-1] < x:
+            next_greater[stack.pop()] = x
+        stack.append(x)
+    return [next_greater.get(x, -1) for x in nums1]`
+      },
+      {
+        id: 'p2-daily-temps', tab: 'monotonic', num: 2,
+        title: 'Daily Temperatures', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Store indices in a monotonic decreasing stack. When today\'s temperature is warmer than temperatures[stack[-1]], pop that index and record the wait distance i - prev_i.',
+        trick: 'Pre-fill ans = [0] * len(temperatures) so days with no warmer future day automatically stay 0.',
+        code: `def dailyTemperatures(temperatures: list[int]) -> list[int]:
+    ans = [0] * len(temperatures)
+    stack = []  # Stores indices
+    for i, temp in enumerate(temperatures):
+        while stack and temperatures[stack[-1]] < temp:
+            prev_i = stack.pop()
+            ans[prev_i] = i - prev_i
+        stack.append(i)
+    return ans`
+      },
+      {
+        id: 'p3-largest-rect', tab: 'monotonic', num: 3,
+        title: 'Largest Rectangle in Histogram', difficulty: 'Hard', time: 'O(n)', space: 'O(n)',
+        intuition: 'Keep a monotonic increasing stack of indices. When a shorter bar arrives, pop taller bars—each popped bar\'s right boundary is i and its left boundary is the new stack[-1].',
+        trick: 'Append a sentinel 0 to heights (heights + [0]) so every remaining bar on the stack is flushed cleanly at the end.',
+        code: `def largestRectangleArea(heights: list[int]) -> int:
+    stack = [-1]  # Left sentinel index
+    max_area = 0
+    for i, h in enumerate(heights + [0]):
+        while stack[-1] != -1 and heights[stack[-1]] >= h:
+            height = heights[stack.pop()]
+            width = i - stack[-1] - 1
+            max_area = max(max_area, height * width)
+        stack.append(i)
+    return max_area`
+      },
+      {
+        id: 'p4-trap-rain-stack', tab: 'monotonic', num: 4,
+        title: 'Trapping Rain Water', difficulty: 'Hard', time: 'O(n)', space: 'O(n)',
+        intuition: 'Maintain a monotonic decreasing stack of indices. When a taller bar height[i] arrives, it forms a right wall; pop the valley floor mid, and the new stack[-1] is the left wall. Add horizontal water layer.',
+        trick: 'Break if stack becomes empty after popping mid—there is no left wall to hold water.',
+        code: `def trap(height: list[int]) -> int:
+    stack = []
+    water = 0
+    for i, h in enumerate(height):
+        while stack and height[stack[-1]] < h:
+            mid = stack.pop()
+            if not stack:
+                break
+            left = stack[-1]
+            bounded_h = min(height[left], h) - height[mid]
+            width = i - left - 1
+            water += bounded_h * width
+        stack.append(i)
+    return water`
+      },
+      {
+        id: 'p5-asteroid', tab: 'monotonic', num: 5,
+        title: 'Asteroid Collision', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Collisions ONLY happen when stack[-1] > 0 (moving right) and current asteroid a < 0 (moving left). Pop smaller right-movers until a explodes or survives.',
+        trick: 'Python\'s while ... else: clause runs only if the loop did not break—perfect for appending a surviving asteroid!',
+        code: `def asteroidCollision(asteroids: list[int]) -> list[int]:
+    stack = []
+    for a in asteroids:
+        while stack and a < 0 < stack[-1]:
+            if stack[-1] < -a:
+                stack.pop()
+                continue
+            elif stack[-1] == -a:
+                stack.pop()
+            break
+        else:
+            stack.append(a)
+    return stack`
+      },
+      {
+        id: 'p6-stock-span', tab: 'monotonic', num: 6,
+        title: 'Online Stock Span', difficulty: 'Medium', time: 'O(1) amortized', space: 'O(n)',
+        intuition: 'Store (price, span) pairs in a monotonic decreasing stack. When a new price arrives, pop all pairs with prev_price <= price and accumulate their spans.',
+        trick: 'Each element is pushed once and popped at most once, so next() is O(1) amortized.',
+        code: `class StockSpanner:
+    def __init__(self):
+        self.stack = []  # (price, span)
+
+    def next(self, price: int) -> int:
+        span = 1
+        while self.stack and self.stack[-1][0] <= price:
+            span += self.stack.pop()[1]
+        self.stack.append((price, span))
+        return span`
+      },
+      {
+        id: 'p7-sum-subarray-mins', tab: 'monotonic', num: 7,
+        title: 'Sum of Subarray Minimums', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Each element arr[mid] is the minimum for (mid - left) * (right - mid) subarrays, where left is previous smaller and right is next smaller or equal.',
+        trick: 'Use strict (<) on one side and non-strict (<=) on the other to avoid double-counting duplicate minimums. Always take result % (10**9 + 7).',
+        code: `def sumSubarrayMins(arr: list[int]) -> int:
+    MOD = 10**9 + 7
+    stack = [-1]
+    total = 0
+    for i, x in enumerate(arr + [0]):
+        while stack[-1] != -1 and arr[stack[-1]] >= x:
+            mid = stack.pop()
+            left = stack[-1]
+            total = (total + arr[mid] * (mid - left) * (i - mid)) % MOD
+        stack.append(i)
+    return total`
+      },
+
+      // ---------------- 2. EXPRESSION EVALUATION (4) ----------------
+      {
+        id: 'p8-eval-rpn', tab: 'expression', num: 8,
+        title: 'Evaluate Reverse Polish Notation', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Push numbers onto a stack. On an operator, pop the top two operands (b then a), apply a op b, and push the result back.',
+        trick: 'Use int(a / b) instead of a // b so negative division truncates toward zero as required by RPN.',
+        code: `def evalRPN(tokens: list[str]) -> int:
+    stack = []
+    for tok in tokens:
+        if tok in {"+", "-", "*", "/"}:
+            b, a = stack.pop(), stack.pop()
+            if tok == "+": stack.append(a + b)
+            elif tok == "-": stack.append(a - b)
+            elif tok == "*": stack.append(a * b)
+            else: stack.append(int(a / b))
+        else:
+            stack.append(int(tok))
+    return stack[0]`
+      },
+      {
+        id: 'p9-basic-calc', tab: 'expression', num: 9,
+        title: 'Basic Calculator', difficulty: 'Hard', time: 'O(n)', space: 'O(n)',
+        intuition: 'Track running res, current num, and sign (+1/-1). On "(", push (res, sign) onto stack and reset. On ")", finish current num, multiply by popped sign, and add popped res.',
+        trick: 'Handles unary minus like "-(2+3)" naturally because res starts at 0 and sign flips to -1 before "("!',
+        code: `def calculate(s: str) -> int:
+    stack = []
+    res, num, sign = 0, 0, 1
+    for ch in s:
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        elif ch in "+-":
+            res += sign * num
+            num = 0
+            sign = 1 if ch == '+' else -1
+        elif ch == '(':
+            stack.append(res)
+            stack.append(sign)
+            res, sign = 0, 1
+        elif ch == ')':
+            res += sign * num
+            num = 0
+            res *= stack.pop()  # Popped sign
+            res += stack.pop()  # Popped previous result
+    return res + sign * num`
+      },
+      {
+        id: 'p10-basic-calc-ii', tab: 'expression', num: 10,
+        title: 'Basic Calculator II', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Defer + and - by pushing +num or -num onto the stack, but evaluate * and / immediately against stack.pop(). Return sum(stack).',
+        trick: 'Append a sentinel "+" to s (s + "+") so the final number is processed without duplicating code after the loop.',
+        code: `def calculate(s: str) -> int:
+    stack = []
+    num = 0
+    op = '+'
+    for ch in s + '+':
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        elif ch in "+-*/":
+            if op == '+': stack.append(num)
+            elif op == '-': stack.append(-num)
+            elif op == '*': stack.append(stack.pop() * num)
+            elif op == '/': stack.append(int(stack.pop() / num))
+            op = ch
+            num = 0
+    return sum(stack)`
+      },
+      {
+        id: 'p11-decode-string', tab: 'expression', num: 11,
+        title: 'Decode String', difficulty: 'Medium', time: 'O(output_len)', space: 'O(output_len)',
+        intuition: 'Maintain curr_str and curr_num. On "[", push (curr_str, curr_num) and reset both. On "]", pop (prev_str, k) and set curr_str = prev_str + curr_str * k.',
+        trick: 'Multi-digit multipliers like "100[a]" are parsed with curr_num = curr_num * 10 + int(ch).',
+        code: `def decodeString(s: str) -> str:
+    stack = []
+    curr_str = ""
+    curr_num = 0
+    for ch in s:
+        if ch.isdigit():
+            curr_num = curr_num * 10 + int(ch)
+        elif ch == '[':
+            stack.append((curr_str, curr_num))
+            curr_str, curr_num = "", 0
+        elif ch == ']':
+            prev_str, k = stack.pop()
+            curr_str = prev_str + curr_str * k
+        else:
+            curr_str += ch
+    return curr_str`
+      },
+
+      // ---------------- 3. STACK SIMULATION / UNDO (4) ----------------
+      {
+        id: 'p12-valid-parens-sim', completionId: 'valid-parentheses', crossBadge: 'Also in Parenthesis & Scoring',
+        tab: 'simulation', num: 12,
+        title: 'Valid Parentheses', difficulty: 'Easy', time: 'O(n)', space: 'O(n)',
+        intuition: 'Push every opening bracket. On a closing bracket, the stack top must be its matching opener—pop it (undo the open state). Valid iff stack is empty at the end.',
+        trick: 'Checking if not stack or stack.pop() != pairs[ch] handles both unmatched closers and mismatched pairs in one line.',
+        code: `def isValid(s: str) -> bool:
+    pairs = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack`
+      },
+      {
+        id: 'p13-remove-adj-dup', tab: 'simulation', num: 13,
+        title: 'Remove All Adjacent Duplicates In String', difficulty: 'Easy', time: 'O(n)', space: 'O(n)',
+        intuition: 'For each character, if it equals stack[-1], pop to cancel the adjacent duplicate; otherwise push it. Join the remaining stack.',
+        trick: 'Because popping exposes the previous character, cascading duplicates like "abbaca" -> "aaca" -> "ca" are resolved in one single pass.',
+        code: `def removeDuplicates(s: str) -> str:
+    stack = []
+    for ch in s:
+        if stack and stack[-1] == ch:
+            stack.pop()
+        else:
+            stack.append(ch)
+    return "".join(stack)`
+      },
+      {
+        id: 'p14-backspace-compare', tab: 'simulation', num: 14,
+        title: 'Backspace String Compare', difficulty: 'Easy', time: 'O(n + m)', space: 'O(n + m)',
+        intuition: 'Simulate typing each string into a stack: push normal characters, pop on "#" if the stack is non-empty, then compare the two resulting stacks.',
+        trick: 'Guarding with if stack: stack.pop() safely ignores backspaces on an empty editor.',
+        code: `def backspaceCompare(s: str, t: str) -> bool:
+    def build(text: str) -> list[str]:
+        stack = []
+        for ch in text:
+            if ch == '#':
+                if stack:
+                    stack.pop()
+            else:
+                stack.append(ch)
+        return stack
+
+    return build(s) == build(t)`
+      },
+      {
+        id: 'p15-remove-k-sim', completionId: 'remove-k-digits', crossBadge: 'Also in Stack + Greedy',
+        tab: 'simulation', num: 15,
+        title: 'Remove K Digits', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Pop larger previous digits whenever a smaller digit arrives while k > 0 (undoing a suboptimal digit choice). If k remains after the scan, trim from the right.',
+        trick: 'Strip leading zeros with .lstrip("0") or "0" so inputs like "10200", k=1 return "200" and "10", k=2 returns "0".',
+        code: `def removeKdigits(num: str, k: int) -> str:
+    stack = []
+    for d in num:
+        while k > 0 and stack and stack[-1] > d:
+            stack.pop()
+            k -= 1
+        stack.append(d)
+    if k > 0:
+        stack = stack[:-k]
+    return "".join(stack).lstrip('0') or "0"`
+      },
+
+      // ---------------- 4. PARENTHESIS & SCORING (4) ----------------
+      {
+        id: 'p16-valid-parens-score', completionId: 'valid-parentheses', crossBadge: 'Also in Stack Simulation',
+        tab: 'parens', num: 16,
+        title: 'Valid Parentheses', difficulty: 'Easy', time: 'O(n)', space: 'O(n)',
+        intuition: 'Classic LIFO nesting validation (synced with #12). Every closing bracket must match the most recently opened unclosed bracket.',
+        trick: 'Early return False if len(s) % 2 == 1 for an instant O(1) rejection on odd-length strings.',
+        code: `def isValid(s: str) -> bool:
+    if len(s) % 2 == 1:
+        return False
+    pairs = {')': '(', ']': '[', '}': '{'}
+    stack = []
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+        else:
+            stack.append(ch)
+    return not stack`
+      },
+      {
+        id: 'p17-score-parens', tab: 'parens', num: 17,
+        title: 'Score of Parentheses', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Push 0 onto the stack for every "(" to represent the score of the new depth frame. On ")", pop inner score v and add max(2 * v, 1) to the parent frame stack[-1].',
+        trick: 'Initializing stack = [0] gives a root accumulator so stack[0] holds the final answer.',
+        code: `def scoreOfParentheses(s: str) -> int:
+    stack = [0]  # Root frame score
+    for ch in s:
+        if ch == '(':
+            stack.append(0)
+        else:
+            inner = stack.pop()
+            stack[-1] += max(2 * inner, 1)
+    return stack[0]`
+      },
+      {
+        id: 'p18-min-add-valid', tab: 'parens', num: 18,
+        title: 'Minimum Add to Make Parentheses Valid', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Track unmatched open "(" count. On ")", match an open if available; otherwise increment unmatched_close. Total additions = open_cnt + unmatched_close.',
+        trick: 'Because there is only one bracket type, an integer counter replaces the stack for O(1) space!',
+        code: `def minAddToMakeValid(s: str) -> int:
+    open_needed = 0
+    close_needed = 0
+    for ch in s:
+        if ch == '(':
+            close_needed += 1
+        elif close_needed > 0:
+            close_needed -= 1
+        else:
+            open_needed += 1
+    return open_needed + close_needed`
+      },
+      {
+        id: 'p19-longest-valid-parens', tab: 'parens', num: 19,
+        title: 'Longest Valid Parentheses', difficulty: 'Hard', time: 'O(n)', space: 'O(n)',
+        intuition: 'Store indices in the stack, seeded with sentinel -1 (the last unmatched boundary). Push "(" indices; on ")", pop. If stack becomes empty, push i as the new boundary; else update max_len = max(max_len, i - stack[-1]).',
+        trick: 'The sentinel index -1 makes length calculation i - stack[-1] work seamlessly even when a valid substring starts at index 0.',
+        code: `def longestValidParentheses(s: str) -> int:
+    stack = [-1]  # Last unmatched index sentinel
+    best = 0
+    for i, ch in enumerate(s):
+        if ch == '(':
+            stack.append(i)
+        else:
+            stack.pop()
+            if not stack:
+                stack.append(i)
+            else:
+                best = max(best, i - stack[-1])
+    return best`
+      },
+
+      // ---------------- 5. STACK-BASED DESIGN (5) ----------------
+      {
+        id: 'p20-min-stack', tab: 'design', num: 20,
+        title: 'Min Stack', difficulty: 'Medium', time: 'O(1) all ops', space: 'O(n)',
+        intuition: 'Store (value, current_min) tuples on the stack so every level remembers the minimum of the entire stack at or below it.',
+        trick: 'A single stack of 2-tuples is cleaner and less bug-prone than keeping two separate lists in sync.',
+        code: `class MinStack:
+    def __init__(self):
+        self.stack = []  # (val, cur_min)
+
+    def push(self, val: int) -> None:
+        cur_min = val if not self.stack else min(val, self.stack[-1][1])
+        self.stack.append((val, cur_min))
+
+    def pop(self) -> None:
+        self.stack.pop()
+
+    def top(self) -> int:
+        return self.stack[-1][0]
+
+    def getMin(self) -> int:
+        return self.stack[-1][1]`
+      },
+      {
+        id: 'p21-queue-using-stacks', tab: 'design', num: 21,
+        title: 'Implement Queue using Stacks', difficulty: 'Easy', time: 'O(1) amortized', space: 'O(n)',
+        intuition: 'Use two stacks: in_stack for pushes and out_stack for pops/peeks. Only transfer in_stack to out_stack when out_stack is empty—reversing LIFO into FIFO.',
+        trick: 'Each element is moved from in_stack to out_stack at most once, guaranteeing O(1) amortized time per operation.',
+        code: `class MyQueue:
+    def __init__(self):
+        self.in_stack = []
+        self.out_stack = []
+
+    def push(self, x: int) -> None:
+        self.in_stack.append(x)
+
+    def _move(self) -> None:
+        if not self.out_stack:
+            while self.in_stack:
+                self.out_stack.append(self.in_stack.pop())
+
+    def pop(self) -> int:
+        self._move()
+        return self.out_stack.pop()
+
+    def peek(self) -> int:
+        self._move()
+        return self.out_stack[-1]
+
+    def empty(self) -> bool:
+        return not self.in_stack and not self.out_stack`
+      },
+      {
+        id: 'p22-stack-using-queues', tab: 'design', num: 22,
+        title: 'Implement Stack using Queues', difficulty: 'Easy', time: 'O(n) push, O(1) pop', space: 'O(n)',
+        intuition: 'Use a single collections.deque. After appending x to the back, rotate the previous len(q) - 1 elements to the back so x sits at the front for O(1) popleft().',
+        trick: 'Using deque.popleft() ensures true O(1) queue pops instead of O(n) list.pop(0).',
+        code: `from collections import deque
+
+class MyStack:
+    def __init__(self):
+        self.q = deque()
+
+    def push(self, x: int) -> None:
+        self.q.append(x)
+        for _ in range(len(self.q) - 1):
+            self.q.append(self.q.popleft())
+
+    def pop(self) -> int:
+        return self.q.popleft()
+
+    def top(self) -> int:
+        return self.q[0]
+
+    def empty(self) -> bool:
+        return not self.q`
+      },
+      {
+        id: 'p23-custom-stack-inc', tab: 'design', num: 23,
+        title: 'Design a Stack With Increment Operation', difficulty: 'Medium', time: 'O(1) all ops', space: 'O(maxSize)',
+        intuition: 'Use a lazy increment array inc[] alongside stack. increment(k, val) only adds val to inc[min(k, len(stack)) - 1]. On pop(), apply inc[i] and propagate it down to inc[i - 1].',
+        trick: 'Lazy propagation turns O(k) increment into true O(1) time!',
+        code: `class CustomStack:
+    def __init__(self, maxSize: int):
+        self.max_size = maxSize
+        self.stack = []
+        self.inc = []
+
+    def push(self, x: int) -> None:
+        if len(self.stack) < self.max_size:
+            self.stack.append(x)
+            self.inc.append(0)
+
+    def pop(self) -> int:
+        if not self.stack:
+            return -1
+        delta = self.inc.pop()
+        if self.inc:
+            self.inc[-1] += delta
+        return self.stack.pop() + delta
+
+    def increment(self, k: int, val: int) -> None:
+        if self.inc:
+            idx = min(k, len(self.inc)) - 1
+            self.inc[idx] += val`
+      },
+      {
+        id: 'p24-max-stack', tab: 'design', num: 24,
+        title: 'Max Stack', difficulty: 'Hard', time: 'O(log n) push/popMax, O(1) amort top/pop', space: 'O(n)',
+        intuition: 'Combine a regular stack storing (val, uid), a max-heap storing (-val, -uid), and a removed set for lazy deletion. Clean stale entries from the top of whichever structure you access.',
+        trick: 'Storing -uid in the max-heap breaks ties by choosing the TOP-MOST (most recently pushed) occurrence of the maximum value!',
+        code: `import heapq
+
+class MaxStack:
+    def __init__(self):
+        self.stack = []       # (val, uid)
+        self.heap = []        # (-val, -uid)
+        self.removed = set()
+        self.uid = 0
+
+    def push(self, x: int) -> None:
+        self.stack.append((x, self.uid))
+        heapq.heappush(self.heap, (-x, -self.uid))
+        self.uid += 1
+
+    def _clean_stack(self) -> None:
+        while self.stack and self.stack[-1][1] in self.removed:
+            self.stack.pop()
+
+    def _clean_heap(self) -> None:
+        while self.heap and -self.heap[0][1] in self.removed:
+            heapq.heappop(self.heap)
+
+    def pop(self) -> int:
+        self._clean_stack()
+        val, uid = self.stack.pop()
+        self.removed.add(uid)
+        return val
+
+    def top(self) -> int:
+        self._clean_stack()
+        return self.stack[-1][0]
+
+    def peekMax(self) -> int:
+        self._clean_heap()
+        return -self.heap[0][0]
+
+    def popMax(self) -> int:
+        self._clean_heap()
+        neg_val, neg_uid = heapq.heappop(self.heap)
+        self.removed.add(-neg_uid)
+        return -neg_val`
+      },
+
+      // ---------------- 6. STACK + GREEDY (5) ----------------
+      {
+        id: 'p25-remove-dup-letters', tab: 'greedy', num: 25,
+        title: 'Remove Duplicate Letters', difficulty: 'Medium', time: 'O(n)', space: 'O(1) (<=26 chars)',
+        intuition: 'Build a lexicographically smallest result using a monotonic increasing stack. Pop stack[-1] if current char is smaller AND stack[-1] still appears later (last_idx[stack[-1]] > i).',
+        trick: 'Skip any character already in seen_in_stack so each distinct letter appears exactly once.',
+        code: `def removeDuplicateLetters(s: str) -> str:
+    last_idx = {ch: i for i, ch in enumerate(s)}
+    stack = []
+    in_stack = set()
+
+    for i, ch in enumerate(s):
+        if ch in in_stack:
+            continue
+        while stack and ch < stack[-1] and last_idx[stack[-1]] > i:
+            in_stack.remove(stack.pop())
+        stack.append(ch)
+        in_stack.add(ch)
+
+    return "".join(stack)`
+      },
+      {
+        id: 'p26-remove-k-greedy', completionId: 'remove-k-digits', crossBadge: 'Also in Stack Simulation',
+        tab: 'greedy', num: 26,
+        title: 'Remove K Digits', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Greedy monotonic increasing stack (synced with #15): minimizing the most significant (leftmost) digits always wins, so pop any larger digit to the left while k > 0.',
+        trick: 'If num is already non-decreasing (e.g. "12345"), slice stack[:-k] to remove the largest digits from the right.',
+        code: `def removeKdigits(num: str, k: int) -> str:
+    stack = []
+    for d in num:
+        while k > 0 and stack and stack[-1] > d:
+            stack.pop()
+            k -= 1
+        stack.append(d)
+    if k > 0:
+        stack = stack[:-k]
+    return "".join(stack).lstrip('0') or "0"`
+      },
+      {
+        id: 'p27-132-pattern', tab: 'greedy', num: 27,
+        title: '132 Pattern', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Traverse right-to-left maintaining a monotonic decreasing stack of potential "3"s and a variable third tracking the largest valid "2" popped so far. If any nums[i] < third, we found 1 < 2 < 3!',
+        trick: 'Initialize third = float("-inf") so the first elements never falsely trigger nums[i] < third.',
+        code: `def find132pattern(nums: list[int]) -> bool:
+    stack = []
+    third = float('-inf')  # Best '2' candidate
+
+    for x in reversed(nums):
+        if x < third:
+            return True
+        while stack and x > stack[-1]:
+            third = stack.pop()
+        stack.append(x)
+    return False`
+      },
+      {
+        id: 'p28-create-max-num', tab: 'greedy', num: 28,
+        title: 'Create Maximum Number', difficulty: 'Hard', time: 'O(k · (m + n + k²))', space: 'O(k)',
+        intuition: 'Try every valid split (take i digits from nums1, k - i from nums2). Use a greedy monotonic decreasing stack to pick the max subsequence of length t from each array, then merge them lexicographically.',
+        trick: 'In Python, comparing remaining list slices a[i:] > b[j:] cleanly resolves ties during merge!',
+        code: `def maxNumber(nums1: list[int], nums2: list[int], k: int) -> list[int]:
+    def pick_max(nums: list[int], t: int) -> list[int]:
+        drop = len(nums) - t
+        stack = []
+        for x in nums:
+            while drop and stack and stack[-1] < x:
+                stack.pop()
+                drop -= 1
+            stack.append(x)
+        return stack[:t]
+
+    def merge(a: list[int], b: list[int]) -> list[int]:
+        res = []
+        i = j = 0
+        while i < len(a) or j < len(b):
+            if a[i:] > b[j:]:
+                res.append(a[i])
+                i += 1
+            else:
+                res.append(b[j])
+                j += 1
+        return res
+
+    best = []
+    start = max(0, k - len(nums2))
+    end = min(k, len(nums1))
+    for i in range(start, end + 1):
+        cand = merge(pick_max(nums1, i), pick_max(nums2, k - i))
+        if cand > best:
+            best = cand
+    return best`
+      },
+      {
+        id: 'p29-smallest-subseq', tab: 'greedy', num: 29,
+        title: 'Smallest Subsequence of Distinct Characters', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Identical core invariant to Remove Duplicate Letters: maintain a monotonic increasing stack of unique characters, popping larger characters only if they occur again later.',
+        trick: 'Precomputing last_idx = {c: i for i, c in enumerate(s)} in one dict comprehension makes the lookahead O(1).',
+        code: `def smallestSubsequence(s: str) -> str:
+    last_idx = {ch: i for i, ch in enumerate(s)}
+    stack = []
+    in_stack = set()
+
+    for i, ch in enumerate(s):
+        if ch in in_stack:
+            continue
+        while stack and ch < stack[-1] and last_idx[stack[-1]] > i:
+            in_stack.remove(stack.pop())
+        stack.append(ch)
+        in_stack.add(ch)
+
+    return "".join(stack)`
+      },
+
+      // ---------------- 7. RECURSIVE STACK (3) ----------------
+      {
+        id: 'p30-reverse-stack-rec', tab: 'recursive', num: 30,
+        title: 'Reverse a Stack Using Recursion', difficulty: 'Medium', time: 'O(n²)', space: 'O(n) call stack',
+        intuition: 'Pop the top element, recursively reverse the remaining stack, then use a helper insert_at_bottom(item) to place the popped element at the very bottom.',
+        trick: 'Uses only O(1) stack operations (append/pop) plus the implicit recursion call stack—no extra list.',
+        code: `def reverseStack(stack: list[int]) -> None:
+    def insert_at_bottom(item: int) -> None:
+        if not stack:
+            stack.append(item)
+            return
+        top = stack.pop()
+        insert_at_bottom(item)
+        stack.append(top)
+
+    if not stack:
+        return
+    top = stack.pop()
+    reverseStack(stack)
+    insert_at_bottom(top)`
+      },
+      {
+        id: 'p31-sort-stack-rec', tab: 'recursive', num: 31,
+        title: 'Sort a Stack Using Recursion', difficulty: 'Medium', time: 'O(n²)', space: 'O(n) call stack',
+        intuition: 'Pop the top element, recursively sort the remaining stack (largest on top), then insert the popped element into its sorted position using insert_sorted(item).',
+        trick: 'Base case of insert_sorted is not stack or stack[-1] <= item—just like recursive Insertion Sort on a stack!',
+        code: `def sortStack(stack: list[int]) -> None:
+    def insert_sorted(item: int) -> None:
+        if not stack or stack[-1] <= item:
+            stack.append(item)
+            return
+        top = stack.pop()
+        insert_sorted(item)
+        stack.append(top)
+
+    if not stack:
+        return
+    top = stack.pop()
+    sortStack(stack)
+    insert_sorted(top)`
+      },
+      {
+        id: 'p32-remove-outer-parens', tab: 'recursive', num: 32,
+        title: 'Remove Outermost Parentheses', difficulty: 'Easy', time: 'O(n)', space: 'O(n)',
+        intuition: 'Track nesting depth. An opening "(" is kept only if depth > 0 before incrementing; a closing ")" is kept only if depth > 1 before decrementing (skipping depth 0→1 and 1→0).',
+        trick: 'Collect kept characters in a list and return "".join(res) for O(n) string building.',
+        code: `def removeOuterParentheses(s: str) -> str:
+    res = []
+    depth = 0
+    for ch in s:
+        if ch == '(':
+            if depth > 0:
+                res.append(ch)
+            depth += 1
+        else:
+            depth -= 1
+            if depth > 0:
+                res.append(ch)
+    return "".join(res)`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (7 PATTERNS)
+    // =========================================================================
+    function buildVisualizerData(tab) {
+      // 1. Monotonic Stack: Daily Temperatures
+      if (tab === 'monotonic') {
+        const temps = [73, 74, 75, 71, 69, 72, 76, 73];
+        const ans = Array(temps.length).fill(0);
+        const stack = [];
+        const steps = [];
+        steps.push({
+          type: 'daily', temps, i: -1, stack: [], ans: [...ans],
+          vars: { i: '-', stack_size: 0 },
+          msg: 'Start with empty monotonic decreasing stack (stores indices) and ans = [0, 0, 0, 0, 0, 0, 0, 0].'
+        });
+        for (let i = 0; i < temps.length; i++) {
+          const t = temps[i];
+          const popped = [];
+          while (stack.length && temps[stack[stack.length - 1]] < t) {
+            const prev = stack.pop();
+            ans[prev] = i - prev;
+            popped.push(`idx ${prev} (${temps[prev]}° → wait ${i - prev}d)`);
+          }
+          stack.push(i);
+          steps.push({
+            type: 'daily', temps, i, stack: [...stack], ans: [...ans],
+            vars: { i, temp: `${t}°`, popped: popped.length ? popped.join(', ') : 'None' },
+            msg: popped.length
+              ? `Day ${i} (${t}°): Warmer! Popped ${popped.join(', ')}. Push index ${i}.`
+              : `Day ${i} (${t}°): Not warmer than stack top. Push index ${i} (${t}°).`
+          });
+        }
+        return { title: 'Daily Temperatures (Monotonic Decreasing Stack)', subtitle: 'temperatures = [73, 74, 75, 71, 69, 72, 76, 73]', steps };
+      }
+
+      // 2. Expression Evaluation: Evaluate RPN
+      if (tab === 'expression') {
+        const tokens = ['2', '1', '+', '3', '*'];
+        const stack = [];
+        const steps = [];
+        steps.push({
+          type: 'rpn', tokens, i: -1, stack: [],
+          vars: { token: '-', stack: '[]' },
+          msg: 'Evaluate RPN ["2", "1", "+", "3", "*"]. Push numbers; on an operator, pop top two operands.'
+        });
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if ('+-*/'.includes(tok)) {
+            const b = stack.pop();
+            const a = stack.pop();
+            const res = tok === '+' ? a + b : tok === '-' ? a - b : tok === '*' ? a * b : Math.trunc(a / b);
+            stack.push(res);
+            steps.push({
+              type: 'rpn', tokens, i, stack: [...stack], isOp: true,
+              vars: { token: `"${tok}"`, calc: `${a} ${tok} ${b} = ${res}`, stack: `[${stack.join(', ')}]` },
+              msg: `Operator "${tok}": Pop b=${b} and a=${a}, compute ${a} ${tok} ${b} = ${res}, and push ${res}.`
+            });
+          } else {
+            stack.push(Number(tok));
+            steps.push({
+              type: 'rpn', tokens, i, stack: [...stack],
+              vars: { token: `"${tok}"`, action: `Push ${tok}`, stack: `[${stack.join(', ')}]` },
+              msg: `Operand "${tok}": Push ${tok} onto the operand stack.`
+            });
+          }
+        }
+        return { title: 'Evaluate Reverse Polish Notation', subtitle: 'tokens = ["2", "1", "+", "3", "*"]  =>  (2 + 1) * 3 = 9', steps };
+      }
+
+      // 3. Stack Simulation / Undo: Remove All Adjacent Duplicates
+      if (tab === 'simulation') {
+        const chars = 'abbaca'.split('');
+        const stack = [];
+        const steps = [];
+        steps.push({
+          type: 'charstack', chars, i: -1, stack: [],
+          vars: { ch: '-', stack: '""' },
+          msg: 'Scan "abbaca". If current char matches stack top, pop (cancel duplicate); else push.'
+        });
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (stack.length && stack[stack.length - 1] === ch) {
+            stack.pop();
+            steps.push({
+              type: 'charstack', chars, i, stack: [...stack], matched: true,
+              vars: { i, ch: `'${ch}'`, action: `Match! Pop '${ch}'`, stack: `"${stack.join('')}"` },
+              msg: `Index ${i} ('${ch}') matches stack top '${ch}' -> POP to cancel adjacent duplicate!`
+            });
+          } else {
+            stack.push(ch);
+            steps.push({
+              type: 'charstack', chars, i, stack: [...stack],
+              vars: { i, ch: `'${ch}'`, action: `Push '${ch}'`, stack: `"${stack.join('')}"` },
+              msg: `Index ${i} ('${ch}'): Different from stack top -> Push '${ch}'.`
+            });
+          }
+        }
+        steps.push({
+          type: 'charstack', chars, i: chars.length, stack: [...stack], done: true,
+          vars: { result: `"${stack.join('')}"` },
+          msg: `Done! Final joined string is "${stack.join('')}".`
+        });
+        return { title: 'Remove All Adjacent Duplicates In String', subtitle: 's = "abbaca"  =>  "ca"', steps };
+      }
+
+      // 4. Parenthesis & Scoring: Valid Parentheses
+      if (tab === 'parens') {
+        const chars = '({[]})'.split('');
+        const pairs = { ')': '(', ']': '[', '}': '{' };
+        const stack = [];
+        const steps = [];
+        steps.push({
+          type: 'charstack', chars, i: -1, stack: [],
+          vars: { ch: '-', valid: 'Checking...' },
+          msg: 'Validate "({[]})". Push opening brackets; match & pop on closing brackets.'
+        });
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (pairs[ch]) {
+            const popped = stack.pop();
+            steps.push({
+              type: 'charstack', chars, i, stack: [...stack], matched: true,
+              vars: { i, ch: `'${ch}'`, matched_with: `'${popped}'`, stack: `[${stack.join(', ')}]` },
+              msg: `Closing '${ch}' matches stack top '${popped}' -> Pop '${popped}'!`
+            });
+          } else {
+            stack.push(ch);
+            steps.push({
+              type: 'charstack', chars, i, stack: [...stack],
+              vars: { i, ch: `'${ch}'`, action: `Push '${ch}'`, stack: `[${stack.join(', ')}]` },
+              msg: `Opening '${ch}' -> Push onto stack.`
+            });
+          }
+        }
+        steps.push({
+          type: 'charstack', chars, i: chars.length, stack: [], done: true,
+          vars: { stack_empty: 'True', result: 'Valid (True)' },
+          msg: 'Stack is empty at the end -> Return True!'
+        });
+        return { title: 'Valid Parentheses', subtitle: 's = "({[]})"', steps };
+      }
+
+      // 5. Stack-Based Design: Min Stack
+      if (tab === 'design') {
+        const steps = [
+          { type: 'minstack', op: 'init', stack: [], minStack: [], ret: '-', vars: { op: 'MinStack()' }, msg: 'Initialize empty stack and min_stack.' },
+          { type: 'minstack', op: 'push(-2)', stack: [-2], minStack: [-2], ret: 'None', vars: { op: 'push(-2)', cur_min: -2 }, msg: 'push(-2): Stack is empty, so push -2 to both stack and min_stack.' },
+          { type: 'minstack', op: 'push(0)', stack: [-2, 0], minStack: [-2, -2], ret: 'None', vars: { op: 'push(0)', cur_min: -2 }, msg: 'push(0): min(0, -2) = -2. Push 0 to stack and -2 to min_stack.' },
+          { type: 'minstack', op: 'push(-3)', stack: [-2, 0, -3], minStack: [-2, -2, -3], ret: 'None', vars: { op: 'push(-3)', cur_min: -3 }, msg: 'push(-3): New minimum! min(-3, -2) = -3. Push -3 to both.' },
+          { type: 'minstack', op: 'getMin()', stack: [-2, 0, -3], minStack: [-2, -2, -3], ret: '-3', highlightMin: true, vars: { op: 'getMin()', return: -3 }, msg: 'getMin(): Peek min_stack[-1] in O(1) -> returns -3.' },
+          { type: 'minstack', op: 'pop()', stack: [-2, 0], minStack: [-2, -2], ret: 'None', vars: { op: 'pop()', cur_min: -2 }, msg: 'pop(): Pop top from both stacks. Previous minimum (-2) is automatically restored!' },
+          { type: 'minstack', op: 'top()', stack: [-2, 0], minStack: [-2, -2], ret: '0', highlightTop: true, vars: { op: 'top()', return: 0 }, msg: 'top(): Peek stack[-1] in O(1) -> returns 0.' },
+          { type: 'minstack', op: 'getMin()', stack: [-2, 0], minStack: [-2, -2], ret: '-2', highlightMin: true, vars: { op: 'getMin()', return: -2 }, msg: 'getMin(): Peek min_stack[-1] in O(1) -> returns -2.' }
+        ];
+        return { title: 'Min Stack (O(1) All Operations)', subtitle: 'push(-2) → push(0) → push(-3) → getMin() → pop() → top() → getMin()', steps };
+      }
+
+      // 6. Stack + Greedy: Remove K Digits
+      if (tab === 'greedy') {
+        const chars = '1432219'.split('');
+        let k = 3;
+        const stack = [];
+        const steps = [];
+        steps.push({
+          type: 'charstack', chars, i: -1, stack: [],
+          vars: { k: 3, stack: '""' },
+          msg: 'num = "1432219", k = 3. Greedily pop stack[-1] whenever current digit d < stack[-1] and k > 0.'
+        });
+        for (let i = 0; i < chars.length; i++) {
+          const d = chars[i];
+          const popped = [];
+          while (k > 0 && stack.length && stack[stack.length - 1] > d) {
+            popped.push(stack.pop());
+            k--;
+          }
+          stack.push(d);
+          steps.push({
+            type: 'charstack', chars, i, stack: [...stack], matched: popped.length > 0,
+            vars: { i, digit: d, popped: popped.length ? popped.join(', ') : 'None', k_left: k, stack: `"${stack.join('')}"` },
+            msg: popped.length
+              ? `Digit '${d}' < previous top: greedily popped [${popped.join(', ')}] (k left = ${k}), then pushed '${d}'.`
+              : `Digit '${d}' >= stack top (or k==0): push '${d}'.`
+          });
+        }
+        steps.push({
+          type: 'charstack', chars, i: chars.length, stack: [...stack], done: true,
+          vars: { k_left: k, result: '"1219"' },
+          msg: 'k == 0 and no leading zeros -> Final smallest number is "1219"!'
+        });
+        return { title: 'Remove K Digits (Greedy Monotonic Stack)', subtitle: 'num = "1432219", k = 3  =>  "1219"', steps };
+      }
+
+      // 7. Recursive Stack: Reverse a Stack Using Recursion
+      const steps = [
+        { type: 'recstack', stack: [1, 2, 3], callStack: ['reverse([1,2,3])'], vars: { stack: '[1, 2, 3]', action: 'Pop top = 3' }, msg: 'Start with stack [1, 2, 3] (top is 3). Pop 3 and recurse on [1, 2].' },
+        { type: 'recstack', stack: [1, 2], callStack: ['reverse(held=3)', 'reverse([1,2])'], vars: { stack: '[1, 2]', held: 3, action: 'Pop top = 2' }, msg: 'Pop 2 and recurse on [1].' },
+        { type: 'recstack', stack: [1], callStack: ['reverse(held=3)', 'reverse(held=2)', 'reverse([1])'], vars: { stack: '[1]', held: 2, action: 'Pop top = 1' }, msg: 'Pop 1 and recurse on [].' },
+        { type: 'recstack', stack: [], callStack: ['reverse(held=3)', 'reverse(held=2)', 'reverse(held=1)', 'reverse([])'], vars: { stack: '[]', status: 'Base Case!' }, msg: 'Base case: stack is empty! Begin unwinding and calling insert_at_bottom().' },
+        { type: 'recstack', stack: [1], callStack: ['reverse(held=3)', 'reverse(held=2)', 'insert_bottom(1)'], vars: { stack: '[1]', inserted: 1 }, msg: 'Unwind held=1: stack is empty, push 1 -> [1].' },
+        { type: 'recstack', stack: [2, 1], callStack: ['reverse(held=3)', 'insert_bottom(2)'], vars: { stack: '[2, 1]', inserted: 2 }, msg: 'Unwind held=2: insert_at_bottom(2) pops 1, pushes 2, re-pushes 1 -> [2, 1].' },
+        { type: 'recstack', stack: [3, 2, 1], callStack: ['insert_bottom(3)'], done: true, vars: { stack: '[3, 2, 1]', result: 'Reversed!' }, msg: 'Unwind held=3: insert_at_bottom(3) places 3 at the bottom -> [3, 2, 1]!' }
+      ];
+      return { title: 'Reverse a Stack Using Recursion', subtitle: 'Input stack [1, 2, 3] (top = 3)  =>  [3, 2, 1] (top = 1)', steps };
+    }
+
+    // =========================================================================
+    // 4. PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'reversed', 'deque', 'heapq'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'stack_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.completionId || p.id)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p2-daily-temps', 'p8-eval-rpn', 'p13-remove-adj-dup', 'p17-score-parens', 'p20-min-stack', 'p25-remove-dup-letters', 'p30-reverse-stack-rec']),
+      viz: {
+        monotonic:  { step: 0, speed: 1200, timer: null, data: null },
+        expression: { step: 0, speed: 1200, timer: null, data: null },
+        simulation: { step: 0, speed: 1100, timer: null, data: null },
+        parens:     { step: 0, speed: 1100, timer: null, data: null },
+        design:     { step: 0, speed: 1200, timer: null, data: null },
+        greedy:     { step: 0, speed: 1200, timer: null, data: null },
+        recursive:  { step: 0, speed: 1200, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.completionId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossBadge)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'daily') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.temps.map((t, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-semibold ${
+                    idx === step.i ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105' : 'bg-obsidian border-borderc text-slate-200'
+                  }">${t}</div>
+                  <span class="text-[10px] font-mono ${step.ans[idx] > 0 ? 'text-emerald-400 font-bold' : 'text-slate-500'}">ans:${step.ans[idx]}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+              <div class="text-[11px] font-mono text-violet-400 mb-2">Monotonic Decreasing Stack (idx : temp)</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${step.stack.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>'
+                  : step.stack.map(idx => `<span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-200 font-mono text-xs">${idx} : ${step.temps[idx]}°</span>`).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'rpn') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.tokens.map((tok, idx) => `
+                <div class="viz-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                  idx === step.i ? (step.isOp ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105' : 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105')
+                  : idx < step.i ? 'bg-obsidian/40 border-borderc/40 text-slate-500'
+                  : 'bg-obsidian border-borderc text-slate-200'
+                }">${tok}</div>
+              `).join('')}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">Operand Stack (bottom → top)</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${step.stack.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>'
+                  : step.stack.map(v => `<span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-mono text-sm font-bold">${v}</span>`).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'charstack') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${step.chars.map((ch, idx) => `
+                <div class="viz-cell w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                  idx === step.i ? (step.matched ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105' : 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105')
+                  : idx < step.i ? 'bg-obsidian/40 border-borderc/40 text-slate-500'
+                  : 'bg-obsidian border-borderc text-slate-200'
+                }">${escapeHtml(ch)}</div>
+              `).join('')}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+              <div class="text-[11px] font-mono text-cyan-400 mb-2">Live Stack (bottom → top)</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${step.stack.length === 0
+                  ? `<span class="text-xs font-mono ${step.done ? 'text-emerald-400 font-bold' : 'text-slate-500'}">[ empty ]</span>`
+                  : step.stack.map(ch => `<span class="px-3 py-1 rounded-lg border font-mono text-sm font-bold ${step.done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'}">${escapeHtml(ch)}</span>`).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'minstack') {
+        stage.innerHTML = `
+          <div class="space-y-3 py-1">
+            <div class="flex items-center justify-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-300 font-mono text-xs font-bold">${step.op}</span>
+              <span class="text-xs font-mono text-slate-400">return: <strong class="text-emerald-400">${step.ret}</strong></span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3 text-center">
+                <div class="text-[11px] font-mono text-cyan-400 mb-2">stack</div>
+                <div class="flex flex-col-reverse gap-1.5 min-h-[84px] justify-start">
+                  ${step.stack.length === 0 ? '<span class="text-xs font-mono text-slate-600">empty</span>' : step.stack.map((v, idx) => `
+                    <div class="py-1 rounded-lg border font-mono text-xs font-bold ${step.highlightTop && idx === step.stack.length - 1 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100' : 'bg-card border-borderc text-slate-200'}">${v}</div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3 text-center">
+                <div class="text-[11px] font-mono text-emerald-400 mb-2">min_stack</div>
+                <div class="flex flex-col-reverse gap-1.5 min-h-[84px] justify-start">
+                  ${step.minStack.length === 0 ? '<span class="text-xs font-mono text-slate-600">empty</span>' : step.minStack.map((v, idx) => `
+                    <div class="py-1 rounded-lg border font-mono text-xs font-bold ${step.highlightMin && idx === step.minStack.length - 1 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'bg-card border-borderc text-emerald-300'}">${v}</div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'recstack') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-1">
+            <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">Data Stack (bottom → top)</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${step.stack.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>'
+                  : step.stack.map(v => `<span class="px-3 py-1.5 rounded-lg border font-mono text-sm font-bold ${step.done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-card border-borderc text-white'}">${v}</span>`).join('')
+                }
+              </div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center">
+              <div class="text-[11px] font-mono text-violet-400 mb-2">Implicit Call Stack</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${step.callStack.map(f => `<span class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-200 font-mono text-xs">${f}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 7 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Stack Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Concepts</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+              <div class="flex items-center gap-2">
+                <button data-expand-all="${tab}" class="text-xs text-cyan-400 hover:underline">Expand All</button>
+                <span class="text-slate-600">•</span>
+                <button data-collapse-all="${tab}" class="text-xs text-slate-400 hover:text-white hover:underline">Collapse All</button>
+              </div>
+            </div>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const expAll = e.target.closest('[data-expand-all]');
+      if (expAll) {
+        PROBLEMS.filter(p => p.tab === expAll.dataset.expandAll).forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+      const colAll = e.target.closest('[data-collapse-all]');
+      if (colAll) {
+        PROBLEMS.filter(p => p.tab === colAll.dataset.collapseAll).forEach(p => state.expanded.delete(p.id));
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied Python solution!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied Python template!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

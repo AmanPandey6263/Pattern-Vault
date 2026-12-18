@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HashMap Patterns Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            base: '#0b0f14',
+            card: '#11161d',
+            elevated: '#18202c',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f14;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #6b7280; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes pulseHit {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .flash-amber {
+      animation: pulseHit 0.8s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-violet-500/30 selection:text-violet-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-card/90 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+      <!-- Title & Progress Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/20 via-cyan-500/20 to-emerald-500/20 border border-violet-500/40 flex items-center justify-center text-violet-300 font-mono font-bold text-sm shrink-0">
+            {k:v}
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">HashMap Patterns Mastery</h1>
+              <span class="px-2 py-0.5 rounded-md bg-base border border-borderc text-[11px] font-mono text-cyan-400">Python 3</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Key-value pair data structure for O(1) average lookups • 2 Patterns • 5 Problems</p>
+          </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="bg-base border border-borderc rounded-xl px-4 py-2.5 min-w-[240px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Roadmap Progress</span>
+            <div class="flex items-center gap-2">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 5 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2" title="Reset progress">Reset</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Difficulty Filter Row -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search 5 HashMap problems..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-base border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+        </div>
+
+        <div class="flex items-center gap-1.5" id="difficultyFilters">
+          <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+          <button data-diff="All" class="diff-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+          <button data-diff="Easy" class="diff-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+          <button data-diff="Medium" class="diff-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Tabs -->
+  <nav class="sticky top-0 z-30 bg-base/90 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-2" id="navTabs">
+      <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+        Overview &amp; Essentials
+      </button>
+      <button data-tab="frequency" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+        Frequency Map / Counting <span class="ml-1 font-mono text-[11px] opacity-80">(4)</span>
+      </button>
+      <button data-tab="prefix-map" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+        Prefix-Sum with Map <span class="ml-1 font-mono text-[11px] opacity-80">(1)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied Python code!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 5 completed HashMap problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PYTHON HASHMAP ESSENTIALS & REUSABLE TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: 'dict & .get(key, 0)',
+        accent: 'text-violet-400',
+        detail: 'O(1) average lookup and insert. Using counts[x] = counts.get(x, 0) + 1 safely increments counts without raising KeyError.'
+      },
+      {
+        title: 'collections.Counter',
+        accent: 'text-cyan-400',
+        detail: 'One-liner frequency map: Counter(nums). Supports direct equality (Counter(s) == Counter(t)) and .most_common(k) for quick top-k queries.'
+      },
+      {
+        title: 'defaultdict(int) / defaultdict(list)',
+        accent: 'text-emerald-400',
+        detail: 'Clean auto-initialization for counting (int defaults to 0) or grouping items into lists (list defaults to []) without checking key existence.'
+      },
+      {
+        title: 'Bucket Sort Trick',
+        accent: 'text-amber-400',
+        detail: 'When frequencies are bounded by n, use buckets = [[] for _ in range(len(nums) + 1)] to sort by frequency in O(n) instead of O(n log n).'
+      },
+      {
+        title: 'Prefix-Sum + Map Seeding ({0: 1})',
+        accent: 'text-violet-400',
+        detail: 'Always seed prefix_counts = {0: 1} so subarrays starting at index 0 are counted. Solves subarray-sum problems in O(n) even with negative numbers!'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        id: 'tpl-freq',
+        title: 'Frequency Map / Counting (+ Bucket Sort)',
+        filename: 'frequency_bucket_template.py',
+        accentDot: 'bg-violet-400',
+        code: `from collections import Counter
+
+def frequency_bucket_template(nums: list[int], k: int) -> list[int]:
+    # 1. Build frequency map in O(n)
+    freq = Counter(nums)
+
+    # 2. Group elements by frequency in O(n) buckets
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for val, count in freq.items():
+        buckets[count].append(val)
+
+    # 3. Traverse buckets from highest frequency to lowest
+    res = []
+    for count in range(len(buckets) - 1, 0, -1):
+        for val in buckets[count]:
+            res.append(val)
+            if len(res) == k:
+                return res
+    return res`
+      },
+      {
+        id: 'tpl-prefix',
+        title: 'Prefix-Sum with HashMap',
+        filename: 'prefix_sum_map_template.py',
+        accentDot: 'bg-amber-400',
+        code: `def prefix_sum_map_template(nums: list[int], k: int) -> int:
+    # Seed {0: 1} for subarrays starting at index 0
+    prefix_counts = {0: 1}
+    curr_sum = 0
+    total_subarrays = 0
+
+    for x in nums:
+        curr_sum += x
+        # Check BEFORE updating map (critical when k == 0)
+        need = curr_sum - k
+        total_subarrays += prefix_counts.get(need, 0)
+        prefix_counts[curr_sum] = prefix_counts.get(curr_sum, 0) + 1
+
+    return total_subarrays`
+      }
+    ];
+
+    // =========================================================================
+    // 2. ALL 5 HASHMAP PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- PATTERN 1: FREQUENCY MAP / COUNTING (4) ----------------
+      {
+        id: 'majority-element',
+        pattern: 'frequency',
+        title: 'Majority Element',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(n) / O(1) bonus',
+        statement: 'Given an array nums of size n, return the majority element—the element that appears strictly more than ⌊n / 2⌋ times. You may assume the majority element always exists.',
+        example: 'nums = [2, 2, 1, 1, 1, 2, 2] -> 2',
+        intuition: 'Count occurrences of each number in a HashMap (or Counter) and return the element as soon as its count exceeds n // 2. As a bonus follow-up, Boyer-Moore Voting cancels out differing pairs to find the majority in O(1) space.',
+        tricks: 'In Python, you can check counts[x] > len(nums) // 2 inside the loop for an early exit. Boyer-Moore only works when a majority element (> n/2) is guaranteed to exist.',
+        solutions: [
+          {
+            label: 'HashMap Counting — O(n) Time, O(n) Space',
+            filename: 'majority_element_map.py',
+            code: `def majorityElement(nums: list[int]) -> int:
+    counts = {}
+    threshold = len(nums) // 2
+
+    for x in nums:
+        counts[x] = counts.get(x, 0) + 1
+        if counts[x] > threshold:
+            return x
+    return -1`
+          },
+          {
+            label: 'Bonus: Boyer-Moore Voting — O(n) Time, O(1) Space',
+            filename: 'majority_element_boyer_moore.py',
+            code: `def majorityElement_boyer_moore(nums: list[int]) -> int:
+    candidate = None
+    votes = 0
+
+    for x in nums:
+        if votes == 0:
+            candidate = x
+        votes += 1 if x == candidate else -1
+
+    return candidate`
+          }
+        ]
+      },
+      {
+        id: 'top-k-frequent-elements',
+        pattern: 'frequency',
+        title: 'Top K Frequent Elements',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        statement: 'Given an integer array nums and an integer k, return the k most frequent elements in any order.',
+        example: 'nums = [1, 1, 1, 2, 2, 3], k = 2 -> [1, 2]',
+        intuition: 'Count frequencies with Counter(nums). Since no element can appear more than len(nums) times, create len(nums) + 1 buckets where buckets[freq] holds all numbers with that frequency, then scan buckets from right to left until we collect k elements.',
+        tricks: 'Bucket Sort achieves true O(n) time! For quick interviews, Counter(nums).most_common(k) or heapq.nlargest(k, freq.keys(), key=freq.get) are O(n log k) alternatives—know both.',
+        solutions: [
+          {
+            label: 'Optimal O(n) Counter + Bucket Sort',
+            filename: 'top_k_frequent.py',
+            code: `from collections import Counter
+
+def topKFrequent(nums: list[int], k: int) -> list[int]:
+    freq = Counter(nums)
+
+    # buckets[i] stores all numbers that appear exactly i times
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for num, count in freq.items():
+        buckets[count].append(num)
+
+    res = []
+    for count in range(len(buckets) - 1, 0, -1):
+        for num in buckets[count]:
+            res.append(num)
+            if len(res) == k:
+                return res
+    return res
+
+# Alternative O(n log k) one-liner:
+# return [num for num, _ in Counter(nums).most_common(k)]`
+          }
+        ]
+      },
+      {
+        id: 'sort-characters-by-frequency',
+        pattern: 'frequency',
+        title: 'Sort Characters By Frequency',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        statement: 'Given a string s, sort it in decreasing order based on the frequency of the characters and return the sorted string.',
+        example: 's = "tree" -> "eert" (or "eetr")',
+        intuition: 'Count character frequencies with Counter(s), place each character into buckets[count], then iterate from max frequency down to 1 and append ch * count to a list before joining.',
+        tricks: 'Always append chunks to a list and finish with "".join(parts). Doing res += ch * count inside a loop causes O(n²) string copying in Python.',
+        solutions: [
+          {
+            label: 'Optimal O(n) Counter + Bucket Sort + "".join()',
+            filename: 'frequency_sort.py',
+            code: `from collections import Counter
+
+def frequencySort(s: str) -> str:
+    freq = Counter(s)
+    max_freq = max(freq.values(), default=0)
+
+    buckets = [[] for _ in range(max_freq + 1)]
+    for ch, count in freq.items():
+        buckets[count].append(ch)
+
+    parts = []
+    for count in range(max_freq, 0, -1):
+        for ch in buckets[count]:
+            parts.append(ch * count)
+
+    return "".join(parts)`
+          }
+        ]
+      },
+      {
+        id: 'valid-anagram',
+        pattern: 'frequency',
+        title: 'Valid Anagram',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        statement: 'Given two strings s and t, return True if t is an anagram of s, and False otherwise.',
+        example: 's = "anagram", t = "nagaram" -> True',
+        intuition: 'Two strings are anagrams iff they have the same length and identical character frequencies. Increment counts for s, decrement counts for t, and verify all counts return to 0.',
+        tricks: 'Always add an early len(s) != len(t) check. Space is O(1) for fixed English lowercase letters (at most 26 keys). Counter(s) == Counter(t) is the cleanest Pythonic one-liner.',
+        solutions: [
+          {
+            label: 'Manual Single-Dict (+ Early Length Check)',
+            filename: 'valid_anagram_dict.py',
+            code: `def isAnagram(s: str, t: str) -> bool:
+    if len(s) != len(t):
+        return False
+
+    counts = {}
+    for ch in s:
+        counts[ch] = counts.get(ch, 0) + 1
+
+    for ch in t:
+        if ch not in counts or counts[ch] == 0:
+            return False
+        counts[ch] -= 1
+
+    return True`
+          },
+          {
+            label: 'Idiomatic Python: collections.Counter',
+            filename: 'valid_anagram_counter.py',
+            code: `from collections import Counter
+
+def isAnagram_counter(s: str, t: str) -> bool:
+    if len(s) != len(t):
+        return False
+    return Counter(s) == Counter(t)`
+          }
+        ]
+      },
+
+      // ---------------- PATTERN 2: PREFIX-SUM WITH MAP (1) ----------------
+      {
+        id: 'subarray-sum-equals-k',
+        pattern: 'prefix-map',
+        title: 'Subarray Sum Equals K',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        statement: 'Given an array of integers nums (which can contain negative numbers and zeros) and an integer k, return the total number of contiguous subarrays whose sum equals k.',
+        example: 'nums = [1, 2, 3, -2, 2], k = 3 -> 4 ([1,2], [3], [3,-2,2], [1,2,3,-2,2]? Wait: 1+2+3-2+2=6; matches are [1,2], [3], [3,-2,2] -> 3)',
+        intuition: 'A subarray (i..j] has sum k iff curr_sum - prev_sum == k, which rearranges to prev_sum == curr_sum - k. By storing how many times each prefix sum has appeared in prefix_counts, we find all valid subarrays ending at j in O(1) time.',
+        tricks: '1) Always seed prefix_counts = {0: 1} for subarrays starting at index 0. 2) Check prefix_counts.get(curr_sum - k, 0) BEFORE inserting curr_sum—otherwise when k == 0, curr_sum would falsely match itself! 3) Sliding Window fails here because negative numbers break monotonicity.',
+        solutions: [
+          {
+            label: 'Optimal O(n) Prefix-Sum + HashMap',
+            filename: 'subarray_sum_equals_k.py',
+            code: `def subarraySum(nums: list[int], k: int) -> int:
+    # Base case: empty prefix has sum 0 (seen once)
+    prefix_counts = {0: 1}
+    curr_sum = 0
+    count = 0
+
+    for x in nums:
+        curr_sum += x
+        # Math: curr_sum - prev_sum == k  =>  prev_sum == curr_sum - k
+        need = curr_sum - k
+
+        # Check BEFORE updating prefix_counts (critical when k == 0!)
+        if need in prefix_counts:
+            count += prefix_counts[need]
+
+        prefix_counts[curr_sum] = prefix_counts.get(curr_sum, 0) + 1
+
+    return count`
+          }
+        ]
+      }
+    ];
+    // Clean example text for Subarray Sum Equals K
+    PROBLEMS[4].example = 'nums = [1, 2, 3, -2, 2], k = 3 -> 3  ([1, 2], [3], [3, -2, 2])';
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function buildFreqVisualizerSteps(mode) {
+      if (mode === 'topk') {
+        const nums = [1, 1, 1, 2, 2, 3];
+        const k = 2;
+        const steps = [];
+        const freq = {};
+        const emptyBuckets = () => Array.from({ length: nums.length + 1 }, () => []);
+
+        steps.push({
+          phase: 'Phase 1: Build Frequency Map',
+          arr: nums,
+          activeIdx: -1,
+          freq: {},
+          buckets: emptyBuckets(),
+          activeBucket: -1,
+          result: [],
+          msg: 'Start with nums = [1, 1, 1, 2, 2, 3], k = 2. First, scan nums to populate the freq HashMap.'
+        });
+
+        for (let i = 0; i < nums.length; i++) {
+          const v = nums[i];
+          freq[v] = (freq[v] || 0) + 1;
+          steps.push({
+            phase: 'Phase 1: Build Frequency Map',
+            arr: nums,
+            activeIdx: i,
+            freq: { ...freq },
+            highlightKey: String(v),
+            buckets: emptyBuckets(),
+            activeBucket: -1,
+            result: [],
+            msg: `Scan nums[${i}] = ${v} -> increment freq[${v}] to ${freq[v]}.`
+          });
+        }
+
+        const buckets = emptyBuckets();
+        for (const [val, cnt] of Object.entries(freq)) {
+          buckets[cnt].push(Number(val));
+          steps.push({
+            phase: 'Phase 2: Bucket Sort (O(n))',
+            arr: nums,
+            activeIdx: -1,
+            freq: { ...freq },
+            highlightKey: val,
+            buckets: buckets.map(b => [...b]),
+            activeBucket: cnt,
+            result: [],
+            msg: `Place key ${val} (count = ${cnt}) into buckets[${cnt}].`
+          });
+        }
+
+        const result = [];
+        for (let b = buckets.length - 1; b >= 1; b--) {
+          if (buckets[b].length === 0) {
+            steps.push({
+              phase: 'Phase 3: Collect Top K (Right → Left)',
+              arr: nums,
+              activeIdx: -1,
+              freq: { ...freq },
+              buckets: buckets.map(x => [...x]),
+              activeBucket: b,
+              result: [...result],
+              msg: `Check buckets[${b}]: empty, move left.`
+            });
+            continue;
+          }
+          for (const val of buckets[b]) {
+            result.push(val);
+            steps.push({
+              phase: 'Phase 3: Collect Top K (Right → Left)',
+              arr: nums,
+              activeIdx: -1,
+              freq: { ...freq },
+              buckets: buckets.map(x => [...x]),
+              activeBucket: b,
+              foundBucket: b,
+              result: [...result],
+              msg: result.length === k
+                ? `Pop ${val} from buckets[${b}] -> result = [${result.join(', ')}]. Reached k = ${k}, return!`
+                : `Pop ${val} from buckets[${b}] -> result = [${result.join(', ')}] (need ${k - result.length} more).`
+            });
+            if (result.length === k) break;
+          }
+          if (result.length === k) break;
+        }
+
+        return {
+          title: 'Top K Frequent Elements (Bucket Sort)',
+          subtitle: 'nums = [1, 1, 1, 2, 2, 3], k = 2',
+          mode: 'topk',
+          steps
+        };
+      }
+
+      // Mode B: Valid Anagram
+      const s = 'anagram';
+      const t = 'nagaram';
+      const steps = [];
+      const counts = {};
+
+      steps.push({
+        phase: 'Init',
+        sChars: s.split(''),
+        tChars: t.split(''),
+        sIdx: -1,
+        tIdx: -1,
+        counts: {},
+        msg: 'Lengths match (7 == 7). Pass 1: increment counts for each character in s = "anagram".'
+      });
+
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        counts[ch] = (counts[ch] || 0) + 1;
+        steps.push({
+          phase: 'Pass 1: Increment from s',
+          sChars: s.split(''),
+          tChars: t.split(''),
+          sIdx: i,
+          tIdx: -1,
+          counts: { ...counts },
+          highlightKey: ch,
+          op: '+1',
+          msg: `s[${i}] = '${ch}' -> counts['${ch}'] becomes ${counts[ch]}.`
+        });
+      }
+
+      for (let i = 0; i < t.length; i++) {
+        const ch = t[i];
+        counts[ch] = (counts[ch] || 0) - 1;
+        steps.push({
+          phase: 'Pass 2: Decrement from t',
+          sChars: s.split(''),
+          tChars: t.split(''),
+          sIdx: -1,
+          tIdx: i,
+          counts: { ...counts },
+          highlightKey: ch,
+          op: '-1',
+          msg: `t[${i}] = '${ch}' -> decrement counts['${ch}'] to ${counts[ch]}.`
+        });
+      }
+
+      steps.push({
+        phase: 'Verified!',
+        sChars: s.split(''),
+        tChars: t.split(''),
+        sIdx: -1,
+        tIdx: -1,
+        counts: { ...counts },
+        verified: true,
+        msg: 'All character counts are 0! "anagram" and "nagaram" are valid anagrams -> Return True.'
+      });
+
+      return {
+        title: 'Valid Anagram (Single-Dict Increment / Decrement)',
+        subtitle: 's = "anagram", t = "nagaram"',
+        mode: 'anagram',
+        steps
+      };
+    }
+
+    function buildPrefixMapSteps() {
+      const nums = [1, 2, 3, -2, 2];
+      const k = 3;
+      const steps = [];
+      const prefixCounts = { 0: 1 };
+      const prefixIndices = { 0: [-1] };
+      let currSum = 0;
+      let count = 0;
+      const discovered = [];
+
+      steps.push({
+        nums,
+        i: -1,
+        currSum: 0,
+        need: null,
+        count: 0,
+        map: { ...prefixCounts },
+        hitKey: null,
+        updatedKey: '0',
+        discovered: [],
+        highlightRange: null,
+        msg: 'Seed prefix_counts = {0: 1} so subarrays starting from index 0 are counted. Target k = 3.'
+      });
+
+      for (let i = 0; i < nums.length; i++) {
+        currSum += nums[i];
+        const need = currSum - k;
+        const hits = prefixCounts[need] || 0;
+        let matchRange = null;
+
+        if (hits > 0) {
+          count += hits;
+          const starts = prefixIndices[need] || [];
+          for (const st of starts) {
+            const sub = nums.slice(st + 1, i + 1);
+            discovered.push(`[${sub.join(', ')}] (idx ${st + 1}..${i})`);
+            matchRange = [st + 1, i];
+          }
+        }
+
+        // Step A: Lookup (check BEFORE updating map)
+        steps.push({
+          nums,
+          i,
+          currSum,
+          need,
+          count,
+          map: { ...prefixCounts },
+          hitKey: hits > 0 ? String(need) : null,
+          updatedKey: null,
+          discovered: [...discovered],
+          highlightRange: matchRange,
+          msg: hits > 0
+            ? `i=${i} (val ${nums[i]}): curr_sum=${currSum}, need=${currSum}-${k}=${need}. CACHE HIT! prefix_counts[${need}] = ${hits} -> count becomes ${count}.`
+            : `i=${i} (val ${nums[i]}): curr_sum=${currSum}, need=${currSum}-${k}=${need}. Not in map yet (0 matches).`
+        });
+
+        // Step B: Update map
+        prefixCounts[currSum] = (prefixCounts[currSum] || 0) + 1;
+        prefixIndices[currSum] = prefixIndices[currSum] || [];
+        prefixIndices[currSum].push(i);
+
+        steps.push({
+          nums,
+          i,
+          currSum,
+          need,
+          count,
+          map: { ...prefixCounts },
+          hitKey: null,
+          updatedKey: String(currSum),
+          discovered: [...discovered],
+          highlightRange: null,
+          msg: `Update map: record prefix_counts[${currSum}] = ${prefixCounts[currSum]}.${nums[i] < 0 ? ' Notice how the negative number (-2) drops curr_sum back down—Sliding Window would fail here, but Prefix-Sum + Map handles it effortlessly!' : ''}`
+        });
+      }
+
+      return {
+        title: 'Subarray Sum Equals K (Prefix-Sum + HashMap)',
+        subtitle: 'nums = [1, 2, 3, -2, 2], k = 3',
+        steps
+      };
+    }
+
+    // =========================================================================
+    // 4. PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'del'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'int', 'str', 'list',
+        'dict', 'set', 'tuple', 'bool', 'Counter', 'defaultdict'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bdef\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'hashmap_patterns_python_solved_v1';
+
+    const state = {
+      activeTab: 'overview', // 'overview' | 'frequency' | 'prefix-map'
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['majority-element', 'subarray-sum-equals-k']),
+      activeSolIdx: {}, // problemId -> solution tab index
+      viz: {
+        freq:   { mode: 'topk', step: 0, speed: 1200, timer: null, data: null },
+        prefix: { step: 0, speed: 1200, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      ['freq', 'prefix'].forEach(k => {
+        if (state.viz[k].timer) {
+          clearInterval(state.viz[k].timer);
+          state.viz[k].timer = null;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES (TOAST, CLIPBOARD, BADGES)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2200);
+    }
+
+    function copyText(text, label = 'Copied Python code!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      return diff === 'Easy'
+        ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'
+        : 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+    }
+
+    // =========================================================================
+    // 7. HEADER PROGRESS & TABS UI
+    // =========================================================================
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    function getFilteredProblems(patternKey) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      return PROBLEMS.filter(p => {
+        if (patternKey && p.pattern !== patternKey) return false;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.statement.toLowerCase().includes(q);
+        const matchD = d === 'All' || p.difficulty === d;
+        return matchQ && matchD;
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDER PROBLEM ACCORDION CARD
+    // =========================================================================
+    function renderProblemCard(prob) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const solIdx = state.activeSolIdx[prob.id] || 0;
+      const activeSol = prob.solutions[solIdx];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark problem solved">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${prob.title}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-base border border-borderc text-slate-400">Time: ${prob.time}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-base border border-borderc text-slate-400">Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="rounded-xl bg-base border border-borderc p-4 space-y-2 mt-3">
+                <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(prob.statement)}</p>
+                <p class="text-xs font-mono text-cyan-300/90 bg-card/80 px-3 py-1.5 rounded-lg border border-borderc">
+                  Example: ${escapeHtml(prob.example)}
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-base/70 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Intuition &amp; Approach</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-base/70 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Key Python Tricks / Gotchas</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.tricks)}</p>
+                </div>
+              </div>
+
+              <!-- Solution Switcher (if multiple approaches) -->
+              ${prob.solutions.length > 1 ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${prob.solutions.map((s, idx) => `
+                    <button data-sol-tab="${prob.id}:${idx}" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                      idx === solIdx
+                        ? 'bg-violet-500/15 text-violet-300 border-violet-500/40'
+                        : 'bg-base text-slate-400 border-borderc hover:text-white'
+                    }">${escapeHtml(s.label)}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Python 3 Code Block -->
+              <div class="rounded-xl bg-base border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">${activeSol.filename} — Python 3</span>
+                  </div>
+                  <button data-copy-sol="${prob.id}:${solIdx}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(activeSol.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 9. RENDER SECTION 1: OVERVIEW & ESSENTIALS
+    // =========================================================================
+    function renderOverview() {
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-8">
+          <!-- Essentials Cheat-Sheet -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                Python 3 HashMap Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">5 Core Concepts</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Reusable Templates Side-by-Side -->
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-3 border-b border-borderc bg-base/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.accentDot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">
+                      Copy Python
+                    </button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Quick Jump Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button data-tab="frequency" class="text-left rounded-2xl bg-card border border-borderc hover:border-violet-500/50 p-5 transition group">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-violet-400">Pattern 1 • 4 Problems</span>
+                <span class="text-xs text-slate-400 group-hover:text-white transition">Explore →</span>
+              </div>
+              <h3 class="text-base font-bold text-white">Frequency Map / Counting</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Count elements to find the majority, top-k frequent, or sort by frequency. Includes Bucket Sort &amp; Valid Anagram visualizers.</p>
+            </button>
+
+            <button data-tab="prefix-map" class="text-left rounded-2xl bg-card border border-borderc hover:border-amber-500/50 p-5 transition group">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-amber-400">Pattern 2 • 1 Problem</span>
+                <span class="text-xs text-slate-400 group-hover:text-white transition">Explore →</span>
+              </div>
+              <h3 class="text-base font-bold text-white">Prefix-Sum with Map</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Track cumulative sums; the map stores frequencies or first occurrences to solve subarray-sum problems in O(n), even with negative numbers.</p>
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. RENDER SECTION 2: FREQUENCY MAP / COUNTING + VISUALIZER
+    // =========================================================================
+    function renderFrequencySection() {
+      state.viz.freq.data = buildFreqVisualizerSteps(state.viz.freq.mode);
+      const filtered = getFilteredProblems('frequency');
+      const v = state.viz.freq;
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Pattern Header -->
+          <section class="rounded-2xl bg-card border border-borderc p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-violet-500/10 text-violet-300 border border-violet-500/30 mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+              Pattern 1 • Frequency Map / Counting
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">Frequency Map / Counting</h2>
+            <p class="text-sm text-slate-300 mt-1.5">Count elements to find the majority, top-k frequent, or sort by frequency.</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-base/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-violet-400">Interactive Visualizer</span>
+                  <span id="freqStepCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                  <span id="freqPhaseBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30"></span>
+                </div>
+                <h3 id="freqTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="freqSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              <!-- Mode Switcher -->
+              <div class="flex items-center gap-1 bg-base p-1 rounded-xl border border-borderc">
+                <button data-freq-mode="topk" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  v.mode === 'topk' ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                }">Mode A: Top K (Bucket Sort)</button>
+                <button data-freq-mode="anagram" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  v.mode === 'anagram' ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                }">Mode B: Valid Anagram</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="freqVizBody" class="space-y-5"></div>
+              <div id="freqVizMsg" class="rounded-xl bg-base border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <!-- Controls -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="freq:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="freq:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="freqPlayBtn" data-viz-ctrl="freq:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="freq:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="freq:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="freq:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="freq:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${filtered.length})</h3>
+            ${filtered.length > 0
+              ? filtered.map(renderProblemCard).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match your search/difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateFreqVizFrame();
+    }
+
+    function updateFreqVizFrame() {
+      const v = state.viz.freq;
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const body = document.getElementById('freqVizBody');
+      if (!body) return;
+
+      document.getElementById('freqTitle').textContent = data.title;
+      document.getElementById('freqSubtitle').textContent = data.subtitle;
+      document.getElementById('freqStepCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('freqPhaseBadge').textContent = step.phase;
+      document.getElementById('freqVizMsg').textContent = step.msg;
+
+      if (data.mode === 'topk') {
+        const freqEntries = Object.entries(step.freq);
+        body.innerHTML = `
+          <!-- Input Array -->
+          <div>
+            <div class="text-[11px] font-mono text-slate-400 mb-2">Input nums:</div>
+            <div class="flex flex-wrap gap-2">
+              ${step.arr.map((val, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-cell w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-semibold ${
+                    idx === step.activeIdx
+                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 scale-105'
+                      : 'bg-base border-borderc text-slate-300'
+                  }">${val}</div>
+                  <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- HashMap + Buckets Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- freq HashMap -->
+            <div class="rounded-xl bg-base border border-borderc p-4">
+              <div class="text-[11px] font-mono text-violet-400 mb-2.5">freq HashMap (num → count)</div>
+              <div class="flex flex-wrap gap-2">
+                ${freqEntries.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">{ }</span>'
+                  : freqEntries.map(([k, cnt]) => `
+                    <div class="px-3 py-1.5 rounded-lg border font-mono text-xs transition ${
+                      step.highlightKey === k
+                        ? 'bg-violet-500/20 border-violet-400 text-white'
+                        : 'bg-card border-borderc text-slate-300'
+                    }">
+                      <span class="text-violet-300">${k}</span> : <span class="text-amber-400 font-bold">${cnt}</span>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+
+            <!-- Result -->
+            <div class="rounded-xl bg-base border border-borderc p-4">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2.5">result (target k = 2)</div>
+              <div class="flex flex-wrap gap-2">
+                ${step.result.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">[ ]</span>'
+                  : step.result.map(r => `
+                    <div class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold">${r}</div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Buckets Array -->
+          <div class="rounded-xl bg-base border border-borderc p-4">
+            <div class="text-[11px] font-mono text-slate-400 mb-2.5">buckets[count] (scan right → left)</div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              ${step.buckets.map((b, idx) => `
+                <div class="rounded-xl border p-2 text-center transition ${
+                  idx === step.foundBucket
+                    ? 'bg-emerald-500/20 border-emerald-400'
+                    : idx === step.activeBucket
+                      ? 'bg-amber-500/15 border-amber-400'
+                      : 'bg-card border-borderc'
+                }">
+                  <div class="text-[10px] font-mono text-slate-500 mb-1">freq=${idx}</div>
+                  <div class="min-h-[24px] flex flex-wrap justify-center gap-1">
+                    ${b.length === 0
+                      ? '<span class="text-[11px] font-mono text-slate-600">∅</span>'
+                      : b.map(item => `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 font-mono text-xs font-semibold">${item}</span>`).join('')
+                    }
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        // Mode B: Valid Anagram
+        const entries = Object.entries(step.counts);
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-base border border-borderc p-4">
+              <div class="text-[11px] font-mono text-cyan-400 mb-2">s = "anagram" (+1)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${step.sChars.map((ch, idx) => `
+                  <div class="viz-cell w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-semibold ${
+                    idx === step.sIdx ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 scale-105' : 'bg-card border-borderc text-slate-300'
+                  }">${ch}</div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-base border border-borderc p-4">
+              <div class="text-[11px] font-mono text-amber-400 mb-2">t = "nagaram" (-1)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${step.tChars.map((ch, idx) => `
+                  <div class="viz-cell w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-semibold ${
+                    idx === step.tIdx ? 'bg-amber-500/20 border-amber-400 text-amber-200 scale-105' : 'bg-card border-borderc text-slate-300'
+                  }">${ch}</div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Live counts HashMap -->
+          <div class="rounded-xl bg-base border border-borderc p-4">
+            <div class="text-[11px] font-mono text-violet-400 mb-2.5">counts HashMap (all 0s ⇒ Valid Anagram)</div>
+            <div class="flex flex-wrap gap-2">
+              ${entries.length === 0
+                ? '<span class="text-xs font-mono text-slate-500">{ }</span>'
+                : entries.map(([ch, val]) => `
+                  <div class="px-3 py-1.5 rounded-lg border font-mono text-xs transition ${
+                    step.verified
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                      : step.highlightKey === ch
+                        ? 'bg-violet-500/25 border-violet-400 text-white scale-105'
+                        : 'bg-card border-borderc text-slate-300'
+                  }">
+                    '${ch}' : <span class="font-bold">${val}</span>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 11. RENDER SECTION 3: PREFIX-SUM WITH MAP + VISUALIZER
+    // =========================================================================
+    function renderPrefixMapSection() {
+      state.viz.prefix.data = buildPrefixMapSteps();
+      const filtered = getFilteredProblems('prefix-map');
+      const v = state.viz.prefix;
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Pattern Header -->
+          <section class="rounded-2xl bg-card border border-borderc p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30 mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Pattern 2 • Prefix-Sum with Map
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">Prefix-Sum with Map</h2>
+            <p class="text-sm text-slate-300 mt-1.5">Track cumulative sums; the map stores frequencies or first occurrences to solve subarray-sum problems in O(n), even with negative numbers.</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-base/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Interactive Visualizer</span>
+                  <span id="prefixStepCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 class="text-sm font-semibold text-white mt-1">${v.data.title}</h3>
+                <p class="text-xs font-mono text-slate-400">${v.data.subtitle}</p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="prefix:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="prefix:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="prefix:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <!-- Array Cells -->
+              <div id="prefixArray" class="flex flex-wrap items-center justify-center gap-2.5 py-2"></div>
+
+              <!-- Live Variable Chips -->
+              <div id="prefixVars" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+
+              <!-- HashMap Table & Discovered Subarrays -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rounded-xl bg-base border border-borderc p-4">
+                  <div class="text-[11px] font-mono text-violet-400 mb-2.5">prefix_counts HashMap (prefix_sum → freq)</div>
+                  <div id="prefixMapTable" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="rounded-xl bg-base border border-borderc p-4">
+                  <div class="text-[11px] font-mono text-emerald-400 mb-2.5">Discovered Subarrays Summing to k = 3</div>
+                  <div id="prefixDiscovered" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+
+              <!-- Narration -->
+              <div id="prefixMsg" class="rounded-xl bg-base border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <!-- Controls -->
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="prefix:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="prefix:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="prefixPlayBtn" data-viz-ctrl="prefix:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="prefix:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problem Card -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problem (${filtered.length})</h3>
+            ${filtered.length > 0
+              ? filtered.map(renderProblemCard).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match your search/difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updatePrefixVizFrame();
+    }
+
+    function updatePrefixVizFrame() {
+      const v = state.viz.prefix;
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const arrEl = document.getElementById('prefixArray');
+      if (!arrEl) return;
+
+      document.getElementById('prefixStepCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('prefixMsg').textContent = step.msg;
+
+      arrEl.innerHTML = step.nums.map((val, idx) => {
+        const inRange = step.highlightRange && idx >= step.highlightRange[0] && idx <= step.highlightRange[1];
+        const isCurrent = idx === step.i;
+        let cls = 'bg-base border-borderc text-slate-200';
+        if (inRange) cls = 'bg-amber-500/20 border-amber-400 text-amber-200 scale-105';
+        else if (isCurrent) cls = 'bg-cyan-500/20 border-cyan-400 text-cyan-200 scale-105';
+
+        return `
+          <div class="flex flex-col items-center gap-1">
+            <div class="h-4 flex items-center">
+              ${isCurrent ? '<span class="text-[10px] font-mono font-bold px-1.5 rounded bg-cyan-500/20 text-cyan-300">i</span>' : ''}
+            </div>
+            <div class="viz-cell w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-base font-semibold ${cls}">
+              ${val}
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('prefixVars').innerHTML = `
+        <div class="px-3 py-1.5 rounded-lg bg-base border border-borderc text-xs font-mono">
+          <span class="text-slate-500">curr_sum:</span> <span class="text-cyan-400 font-bold">${step.currSum}</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-base border border-borderc text-xs font-mono">
+          <span class="text-slate-500">need (curr_sum - 3):</span> <span class="text-amber-400 font-bold">${step.need === null ? '-' : step.need}</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-base border border-borderc text-xs font-mono">
+          <span class="text-slate-500">count:</span> <span class="text-emerald-400 font-bold">${step.count}</span>
+        </div>
+      `;
+
+      document.getElementById('prefixMapTable').innerHTML = Object.entries(step.map).map(([k, freq]) => {
+        const isHit = step.hitKey === k;
+        const isUpd = step.updatedKey === k;
+        let cls = 'bg-card border-borderc text-slate-300';
+        if (isHit) cls = 'bg-amber-500/25 border-amber-400 text-amber-100 flash-amber';
+        else if (isUpd) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
+
+        return `
+          <div class="px-3 py-1.5 rounded-lg border font-mono text-xs transition ${cls}">
+            <span class="text-violet-300">${k}</span> → <span class="font-bold">${freq}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('prefixDiscovered').innerHTML = step.discovered.length === 0
+        ? '<span class="text-xs font-mono text-slate-500">None yet</span>'
+        : step.discovered.map(d => `
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs">${d}</span>
+        `).join('');
+    }
+
+    // =========================================================================
+    // 12. MASTER RENDER & EVENT HANDLERS
+    // =========================================================================
+    function renderCurrentTab() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.activeTab === 'overview') renderOverview();
+      else if (state.activeTab === 'frequency') renderFrequencySection();
+      else renderPrefixMapSection();
+    }
+
+    document.addEventListener('click', (e) => {
+      // Tab navigation
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        renderCurrentTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Toggle problem expand
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderCurrentTab();
+        return;
+      }
+
+      // Toggle solved checkbox
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderCurrentTab();
+        return;
+      }
+
+      // Switch solution sub-tab
+      const solTab = e.target.closest('[data-sol-tab]');
+      if (solTab) {
+        const [pid, idx] = solTab.dataset.solTab.split(':');
+        state.activeSolIdx[pid] = Number(idx);
+        renderCurrentTab();
+        return;
+      }
+
+      // Copy problem solution
+      const copySol = e.target.closest('[data-copy-sol]');
+      if (copySol) {
+        const [pid, idx] = copySol.dataset.copySol.split(':');
+        const prob = PROBLEMS.find(p => p.id === pid);
+        if (prob) copyText(prob.solutions[Number(idx)].code, 'Copied Python solution!');
+        return;
+      }
+
+      // Copy template
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied Python template!');
+        return;
+      }
+
+      // Frequency visualizer mode switch
+      const freqMode = e.target.closest('[data-freq-mode]');
+      if (freqMode) {
+        stopAllTimers();
+        state.viz.freq.mode = freqMode.dataset.freqMode;
+        state.viz.freq.step = 0;
+        renderFrequencySection();
+        return;
+      }
+
+      // Visualizer speed switch
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [vk, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[vk].speed = Number(ms);
+        renderCurrentTab();
+        return;
+      }
+
+      // Visualizer playback controls
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [vk, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[vk];
+        const total = v.data.steps.length;
+        const updateFn = vk === 'freq' ? updateFreqVizFrame : updatePrefixVizFrame;
+        const playBtnId = vk === 'freq' ? 'freqPlayBtn' : 'prefixPlayBtn';
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById(playBtnId);
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis();
+          v.step = 0;
+          updateFn();
+        } else if (action === 'prev') {
+          stopThis();
+          if (v.step > 0) { v.step--; updateFn(); }
+        } else if (action === 'next') {
+          stopThis();
+          if (v.step < total - 1) { v.step++; updateFn(); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateFn(); }
+            const pb = document.getElementById(playBtnId);
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateFn();
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    // Search & Difficulty Filters
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      if (state.activeTab === 'overview' && state.searchQuery.trim()) {
+        state.activeTab = 'frequency';
+      }
+      renderCurrentTab();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderCurrentTab();
+    });
+
+    // Reset Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderCurrentTab();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderCurrentTab();
+  </script>
+</body>
+</html>

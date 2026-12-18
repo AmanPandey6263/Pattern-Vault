@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segment Tree &amp; BIT Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            card: '#111827',
+            cardAlt: '#161f30',
+            elevated: '#1b263b',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell, .svg-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            SegTree / BIT
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Segment Tree &amp; BIT Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">3 Patterns • 9 Unique Problems (11 Roadmap Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 9 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 9 unique problems across tabs..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (4 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="segtree" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Segment Tree - Range Queries (4)</button>
+        <button data-tab="lazy" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Lazy Propagation (3)</button>
+        <button data-tab="bit" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Binary Indexed Tree (Fenwick) (4)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 9 completed Segment Tree &amp; BIT problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Iterative 2*n vs Recursive 4*n SegTree',
+        accent: 'text-cyan-400',
+        detail: 'For point updates & range queries, an iterative bottom-up 2*n array is 2-3x faster and shorter in Python (no recursion overhead). Use recursive 4*n when you need Lazy Propagation for range updates.'
+      },
+      {
+        title: '2. Lazy Propagation & push_down()',
+        accent: 'text-amber-400',
+        detail: 'Defer range updates in lazy[node] when a node is completely covered. Always call push_down(node, l, r) before descending into children on partial overlaps so child sums stay accurate.'
+      },
+      {
+        title: '3. Fenwick / BIT Bit Trick (i & -i)',
+        accent: 'text-emerald-400',
+        detail: 'BIT is strictly 1-indexed (i = 1..n). i & -i isolates the lowest set bit: jump upward to update parents via i += i & -i, and jump downward to sum prefixes via i -= i & -i.'
+      },
+      {
+        title: '4. Coordinate Compression',
+        accent: 'text-violet-400',
+        detail: 'Map sorted(set(nums)) to ranks 1..m (rank = {v: i + 1 for i, v in enumerate(sorted(set(nums)))}). Lets BIT & SegTree handle negative numbers and values up to 10⁹ in O(n) space.'
+      },
+      {
+        title: '5. Dynamic / Sparse Segment Tree',
+        accent: 'text-rose-400',
+        detail: 'For huge coordinate ranges like [0, 10⁹] with online queries (e.g., My Calendar III), use defaultdict(int) keyed by node index instead of pre-allocating a 4*n array.'
+      },
+      {
+        title: '6. Difference Array + BIT',
+        accent: 'text-cyan-400',
+        detail: 'Turn Range Update + Point Query into two O(log n) BIT point updates: add(l, +val) and add(r + 1, -val). Then point_query(i) is simply prefix_sum(i)!'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Iterative Segment Tree (2*n — Range Sum / Min / Max)',
+        dot: 'bg-cyan-400',
+        code: `class IterativeSegTree:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [0] * (2 * self.n)
+        for i, v in enumerate(nums):
+            self.tree[self.n + i] = v
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def update(self, idx: int, val: int) -> None:
+        i = idx + self.n
+        self.tree[i] = val
+        while i > 1:
+            i //= 2
+            self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def query(self, left: int, right: int) -> int:
+        # Inclusive [left, right]
+        res = 0
+        l, r = left + self.n, right + self.n
+        while l <= r:
+            if l % 2 == 1:
+                res += self.tree[l]
+                l += 1
+            if r % 2 == 0:
+                res += self.tree[r]
+                r -= 1
+            l //= 2
+            r //= 2
+        return res`
+      },
+      {
+        title: '2. Recursive Lazy Segment Tree (Range Add + Range Sum)',
+        dot: 'bg-amber-400',
+        code: `class LazySegTree:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [0] * (4 * self.n)
+        self.lazy = [0] * (4 * self.n)
+        self._build(1, 0, self.n - 1, nums)
+
+    def _build(self, node: int, l: int, r: int, nums: list[int]) -> None:
+        if l == r:
+            self.tree[node] = nums[l]
+            return
+        mid = (l + r) // 2
+        self._build(2 * node, l, mid, nums)
+        self._build(2 * node + 1, mid + 1, r, nums)
+        self.tree[node] = self.tree[2 * node] + self.tree[2 * node + 1]
+
+    def _push_down(self, node: int, l: int, r: int) -> None:
+        if self.lazy[node] != 0:
+            mid = (l + r) // 2
+            val = self.lazy[node]
+            self.tree[2 * node] += val * (mid - l + 1)
+            self.lazy[2 * node] += val
+            self.tree[2 * node + 1] += val * (r - mid)
+            self.lazy[2 * node + 1] += val
+            self.lazy[node] = 0
+
+    def range_add(self, node: int, l: int, r: int, ql: int, qr: int, val: int) -> None:
+        if ql <= l and r <= qr:
+            self.tree[node] += val * (r - l + 1)
+            self.lazy[node] += val
+            return
+        self._push_down(node, l, r)
+        mid = (l + r) // 2
+        if ql <= mid: self.range_add(2 * node, l, mid, ql, qr, val)
+        if qr > mid:  self.range_add(2 * node + 1, mid + 1, r, ql, qr, val)
+        self.tree[node] = self.tree[2 * node] + self.tree[2 * node + 1]`
+      },
+      {
+        title: '3. Binary Indexed Tree / Fenwick Tree (1-Indexed)',
+        dot: 'bg-emerald-400',
+        code: `class FenwickTree:
+    def __init__(self, n: int):
+        self.n = n
+        self.bit = [0] * (n + 1)
+
+    def add(self, i: int, delta: int) -> None:
+        # 1-indexed i
+        while i <= self.n:
+            self.bit[i] += delta
+            i += i & -i
+
+    def prefix_sum(self, i: int) -> int:
+        total = 0
+        while i > 0:
+            total += self.bit[i]
+            i -= i & -i
+        return total
+
+    def range_sum(self, l: int, r: int) -> int:
+        return self.prefix_sum(r) - self.prefix_sum(l - 1)`
+      },
+      {
+        title: '4. Coordinate Compression + BIT Frequency Counter',
+        dot: 'bg-violet-400',
+        code: `def count_with_compression(nums: list[int]) -> list[int]:
+    # Map unique values to 1-based ranks 1..m
+    ranks = {v: i + 1 for i, v in enumerate(sorted(set(nums)))}
+    bit = FenwickTree(len(ranks))
+    res = []
+
+    for x in reversed(nums):
+        r = ranks[x]
+        res.append(bit.prefix_sum(r - 1))  # Count strictly smaller
+        bit.add(r, 1)
+
+    return res[::-1]`
+      }
+    ];
+
+    const PATTERN_META = {
+      segtree: {
+        name: 'Segment Tree - Range Queries',
+        badge: 'Pattern 1 • 4 Entries',
+        desc: 'Build a segment tree to answer range sum, min, max, or frequency queries and point updates in O(log n).'
+      },
+      lazy: {
+        name: 'Lazy Propagation',
+        badge: 'Pattern 2 • 3 Entries',
+        desc: 'Defer range updates in lazy[node] and push them down to children only when a future query or update needs that range.'
+      },
+      bit: {
+        name: 'Binary Indexed Tree (Fenwick)',
+        badge: 'Pattern 3 • 4 Entries',
+        desc: 'A compact 1-indexed array tree using i & -i bit jumps for fast O(log n) prefix sums, point updates, and difference-array range updates.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 11 ROADMAP ENTRIES (9 UNIQUE PROBLEMS — PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: SEGMENT TREE - RANGE QUERIES (4) ----------------
+      {
+        id: 'st1-rsq-mutable', uid: 'range-sum-query-mutable', crossRef: 'Also in BIT (Fenwick)',
+        tab: 'segtree', num: 1, title: 'Range Sum Query - Mutable (Iterative SegTree)', difficulty: 'Medium',
+        time: 'O(n) build, O(log n) update/query', space: 'O(n)',
+        intuition: 'Store leaves at indices [n .. 2n - 1] in a flat array of size 2*n. Internal node i holds tree[2*i] + tree[2*i + 1]. Point updates walk up via i //= 2; range queries walk inward from both ends.',
+        trick: 'Iterative 2*n Segment Tree avoids Python recursion overhead and uses half the memory of a 4*n recursive tree. (Synced with #8 in BIT.)',
+        code: `class NumArray:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [0] * (2 * self.n)
+        for i, v in enumerate(nums):
+            self.tree[self.n + i] = v
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def update(self, index: int, val: int) -> None:
+        i = index + self.n
+        self.tree[i] = val
+        while i > 1:
+            i //= 2
+            self.tree[i] = self.tree[2 * i] + self.tree[2 * i + 1]
+
+    def sumRange(self, left: int, right: int) -> int:
+        res = 0
+        l, r = left + self.n, right + self.n
+        while l <= r:
+            if l % 2 == 1:
+                res += self.tree[l]
+                l += 1
+            if r % 2 == 0:
+                res += self.tree[r]
+                r -= 1
+            l //= 2
+            r //= 2
+        return res`
+      },
+      {
+        id: 'st2-rmq', uid: 'range-min-query-segtree',
+        tab: 'segtree', num: 2, title: 'Range Minimum Query (segment tree)', difficulty: 'Medium',
+        time: 'O(n) build, O(log n) update/query', space: 'O(n)',
+        intuition: 'Identical to Iterative Range Sum Segment Tree, except the merge operator is min() and the identity element is float("inf").',
+        trick: 'Swap min() for max() (and identity float("-inf")) to get Range Maximum Query with zero structural changes.',
+        code: `class RMQSegTree:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [float('inf')] * (2 * self.n)
+        for i, v in enumerate(nums):
+            self.tree[self.n + i] = v
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def update(self, idx: int, val: int) -> None:
+        i = idx + self.n
+        self.tree[i] = val
+        while i > 1:
+            i //= 2
+            self.tree[i] = min(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def query_min(self, left: int, right: int) -> float:
+        res = float('inf')
+        l, r = left + self.n, right + self.n
+        while l <= r:
+            if l % 2 == 1:
+                res = min(res, self.tree[l])
+                l += 1
+            if r % 2 == 0:
+                res = min(res, self.tree[r])
+                r -= 1
+            l //= 2
+            r //= 2
+        return res`
+      },
+      {
+        id: 'st3-count-smaller', uid: 'count-smaller-after-self', crossRef: 'Also in BIT (Fenwick)',
+        tab: 'segtree', num: 3, title: 'Count of Smaller Numbers After Self (Frequency SegTree)', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Coordinate-compress nums to 0..m-1. Scan right-to-left: query the frequency sum in [0 .. rank - 1] to count already-seen smaller numbers, then increment frequency at rank by +1.',
+        trick: 'Coordinate compression handles negative values cleanly without needing a +10000 offset. (Synced with #9 in BIT.)',
+        code: `def countSmaller(nums: list[int]) -> list[int]:
+    ranks = {v: i for i, v in enumerate(sorted(set(nums)))}
+    m = len(ranks)
+    tree = [0] * (2 * m)
+
+    def add(idx: int) -> None:
+        i = idx + m
+        tree[i] += 1
+        while i > 1:
+            i //= 2
+            tree[i] = tree[2 * i] + tree[2 * i + 1]
+
+    def query(l: int, r: int) -> int:
+        res = 0
+        l += m
+        r += m
+        while l <= r:
+            if l % 2 == 1:
+                res += tree[l]
+                l += 1
+            if r % 2 == 0:
+                res += tree[r]
+                r -= 1
+            l //= 2
+            r //= 2
+        return res
+
+    res = []
+    for x in reversed(nums):
+        r = ranks[x]
+        res.append(query(0, r - 1) if r > 0 else 0)
+        add(r)
+    return res[::-1]`
+      },
+      {
+        id: 'st4-my-calendar-iii', uid: 'my-calendar-iii',
+        tab: 'segtree', num: 4, title: 'My Calendar III', difficulty: 'Hard',
+        time: 'O(log 10⁹) per book()', space: 'O(Q log 10⁹)',
+        intuition: 'Booking [start, end) adds +1 to the range [start, end - 1] and asks for the global maximum across [0, 10⁹]. Use a Dynamic Lazy Segment Tree backed by defaultdict(int) for tree and lazy.',
+        trick: 'Using defaultdict(int) allocates nodes only along the ~30 visited path nodes per booking—never allocating 4 × 10⁹!',
+        code: `from collections import defaultdict
+
+class MyCalendarThree:
+    def __init__(self):
+        self.tree = defaultdict(int)  # Max bookings in node's range
+        self.lazy = defaultdict(int)  # Deferred +1 additions
+
+    def _update(self, ql: int, qr: int, l: int, r: int, node: int) -> None:
+        if qr < l or r < ql:
+            return
+        if ql <= l and r <= qr:
+            self.tree[node] += 1
+            self.lazy[node] += 1
+            return
+        mid = (l + r) // 2
+        self._update(ql, qr, l, mid, 2 * node)
+        self._update(ql, qr, mid + 1, r, 2 * node + 1)
+        self.tree[node] = self.lazy[node] + max(
+            self.tree[2 * node], self.tree[2 * node + 1]
+        )
+
+    def book(self, startTime: int, endTime: int) -> int:
+        self._update(startTime, endTime - 1, 0, 10**9, 1)
+        return self.tree[1]`
+      },
+
+      // ---------------- TAB 3: LAZY PROPAGATION (3) ----------------
+      {
+        id: 'lp5-rsq-2d-mutable', uid: 'range-sum-query-2d-mutable',
+        tab: 'lazy', num: 5, title: 'Range Sum Query 2D - Mutable', difficulty: 'Medium',
+        time: 'O(log m · log n) update/query', space: 'O(m · n)',
+        intuition: 'Extend a 1D Fenwick Tree to 2D with nested i += i & -i and j += j & -j loops. Any 2D rectangle sum (r1, c1)..(r2, c2) is computed in O(log m · log n) via 2D inclusion-exclusion.',
+        trick: 'Track self.nums[r][c] so update(r, c, val) computes delta = val - self.nums[r][c] before adding to the 2D BIT.',
+        code: `class NumMatrix:
+    def __init__(self, matrix: list[list[int]]):
+        self.m = len(matrix)
+        self.n = len(matrix[0]) if self.m else 0
+        self.nums = [[0] * self.n for _ in range(self.m)]
+        self.bit = [[0] * (self.n + 1) for _ in range(self.m + 1)]
+        for r in range(self.m):
+            for c in range(self.n):
+                self.update(r, c, matrix[r][c])
+
+    def update(self, row: int, col: int, val: int) -> None:
+        delta = val - self.nums[row][col]
+        self.nums[row][col] = val
+        i = row + 1
+        while i <= self.m:
+            j = col + 1
+            while j <= self.n:
+                self.bit[i][j] += delta
+                j += j & -j
+            i += i & -i
+
+    def _prefix(self, row: int, col: int) -> int:
+        total = 0
+        i = row + 1
+        while i > 0:
+            j = col + 1
+            while j > 0:
+                total += self.bit[i][j]
+                j -= j & -j
+            i -= i & -i
+        return total
+
+    def sumRegion(self, r1: int, c1: int, r2: int, c2: int) -> int:
+        return (
+            self._prefix(r2, c2)
+            - self._prefix(r1 - 1, c2)
+            - self._prefix(r2, c1 - 1)
+            + self._prefix(r1 - 1, c1 - 1)
+        )`
+      },
+      {
+        id: 'lp6-falling-squares', uid: 'falling-squares',
+        tab: 'lazy', num: 6, title: 'Falling Squares', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Coordinate-compress all square edges (left and left + side - 1) to 0..m-1. Use a Lazy Segment Tree supporting Range Max Query and Range Assign (setting the entire interval to base_h + side).',
+        trick: 'Use right = left + side - 1 (inclusive) so adjacent touching squares do NOT stack on top of each other!',
+        code: `def fallingSquares(positions: list[list[int]]) -> list[int]:
+    coords = sorted({p for l, s in positions for p in (l, l + s - 1)})
+    idx = {x: i for i, x in enumerate(coords)}
+    m = len(coords)
+    tree = [0] * (4 * m)
+    lazy = [0] * (4 * m)
+
+    def push_down(node: int) -> None:
+        if lazy[node]:
+            val = lazy[node]
+            tree[2 * node] = max(tree[2 * node], val)
+            lazy[2 * node] = max(lazy[2 * node], val)
+            tree[2 * node + 1] = max(tree[2 * node + 1], val)
+            lazy[2 * node + 1] = max(lazy[2 * node + 1], val)
+            lazy[node] = 0
+
+    def query_max(node: int, l: int, r: int, ql: int, qr: int) -> int:
+        if ql <= l and r <= qr:
+            return tree[node]
+        push_down(node)
+        mid = (l + r) // 2
+        res = 0
+        if ql <= mid: res = max(res, query_max(2 * node, l, mid, ql, qr))
+        if qr > mid:  res = max(res, query_max(2 * node + 1, mid + 1, r, ql, qr))
+        return res
+
+    def update_max(node: int, l: int, r: int, ql: int, qr: int, val: int) -> None:
+        if ql <= l and r <= qr:
+            tree[node] = max(tree[node], val)
+            lazy[node] = max(lazy[node], val)
+            return
+        push_down(node)
+        mid = (l + r) // 2
+        if ql <= mid: update_max(2 * node, l, mid, ql, qr, val)
+        if qr > mid:  update_max(2 * node + 1, mid + 1, r, ql, qr, val)
+        tree[node] = max(tree[2 * node], tree[2 * node + 1])
+
+    ans = []
+    for l, s in positions:
+        ql, qr = idx[l], idx[l + s - 1]
+        new_h = query_max(1, 0, m - 1, ql, qr) + s
+        update_max(1, 0, m - 1, ql, qr, new_h)
+        ans.append(tree[1])
+    return ans`
+      },
+      {
+        id: 'lp7-lazy-canonical', uid: 'lazy-propagation-segtree',
+        tab: 'lazy', num: 7, title: 'Lazy Propagation in Segment Tree', difficulty: 'Medium',
+        time: 'O(n) build, O(log n) range_add/range_sum', space: 'O(n)',
+        intuition: 'Canonical recursive Segment Tree with lazy[]. On a full cover [ql..qr], update tree[node] += val * (r - l + 1) and lazy[node] += val without recursing. On partial overlap, push_down() first.',
+        trick: 'Multiplying val by the segment length (r - l + 1) is essential for Range Sum; for Range Min/Max you add val without multiplying.',
+        code: `class LazySegmentTree:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.tree = [0] * (4 * self.n)
+        self.lazy = [0] * (4 * self.n)
+        self._build(1, 0, self.n - 1, nums)
+
+    def _build(self, node: int, l: int, r: int, nums: list[int]) -> None:
+        if l == r:
+            self.tree[node] = nums[l]
+            return
+        mid = (l + r) // 2
+        self._build(2 * node, l, mid, nums)
+        self._build(2 * node + 1, mid + 1, r, nums)
+        self.tree[node] = self.tree[2 * node] + self.tree[2 * node + 1]
+
+    def _push_down(self, node: int, l: int, r: int) -> None:
+        if self.lazy[node] != 0:
+            mid = (l + r) // 2
+            v = self.lazy[node]
+            self.tree[2 * node] += v * (mid - l + 1)
+            self.lazy[2 * node] += v
+            self.tree[2 * node + 1] += v * (r - mid)
+            self.lazy[2 * node + 1] += v
+            self.lazy[node] = 0
+
+    def range_add(self, ql: int, qr: int, val: int) -> None:
+        def _upd(node: int, l: int, r: int) -> None:
+            if ql <= l and r <= qr:
+                self.tree[node] += val * (r - l + 1)
+                self.lazy[node] += val
+                return
+            self._push_down(node, l, r)
+            mid = (l + r) // 2
+            if ql <= mid: _upd(2 * node, l, mid)
+            if qr > mid:  _upd(2 * node + 1, mid + 1, r)
+            self.tree[node] = self.tree[2 * node] + self.tree[2 * node + 1]
+        _upd(1, 0, self.n - 1)
+
+    def range_sum(self, ql: int, qr: int) -> int:
+        def _qry(node: int, l: int, r: int) -> int:
+            if ql <= l and r <= qr:
+                return self.tree[node]
+            self._push_down(node, l, r)
+            mid = (l + r) // 2
+            total = 0
+            if ql <= mid: total += _qry(2 * node, l, mid)
+            if qr > mid:  total += _qry(2 * node + 1, mid + 1, r)
+            return total
+        return _qry(1, 0, self.n - 1)`
+      },
+
+      // ---------------- TAB 4: BINARY INDEXED TREE (FENWICK) (4) ----------------
+      {
+        id: 'bit8-rsq-mutable', uid: 'range-sum-query-mutable', crossRef: 'Also in Segment Tree',
+        tab: 'bit', num: 8, title: 'Range Sum Query - Mutable (Fenwick Tree / BIT)', difficulty: 'Medium',
+        time: 'O(n log n) build, O(log n) update/query', space: 'O(n)',
+        intuition: 'Store a 1-indexed BIT array of size n + 1 plus a copy of nums. update(index, val) computes delta = val - nums[index] and propagates via i += i & -i; sumRange(l, r) returns prefix(r + 1) - prefix(l).',
+        trick: 'Half the code and memory of a Segment Tree for range sum queries! (Synced with #1 in Segment Tree.)',
+        code: `class NumArray:
+    def __init__(self, nums: list[int]):
+        self.n = len(nums)
+        self.nums = [0] * self.n
+        self.bit = [0] * (self.n + 1)
+        for i, v in enumerate(nums):
+            self.update(i, v)
+
+    def update(self, index: int, val: int) -> None:
+        delta = val - self.nums[index]
+        self.nums[index] = val
+        i = index + 1
+        while i <= self.n:
+            self.bit[i] += delta
+            i += i & -i
+
+    def _prefix(self, i: int) -> int:
+        total = 0
+        while i > 0:
+            total += self.bit[i]
+            i -= i & -i
+        return total
+
+    def sumRange(self, left: int, right: int) -> int:
+        return self._prefix(right + 1) - self._prefix(left)`
+      },
+      {
+        id: 'bit9-count-smaller', uid: 'count-smaller-after-self', crossRef: 'Also in Segment Tree',
+        tab: 'bit', num: 9, title: 'Count of Smaller Numbers After Self (BIT)', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'Coordinate-compress unique values to 1..m. Scan nums right-to-left: query prefix_sum(rank - 1) to count strictly smaller elements already seen, then add(rank, 1).',
+        trick: 'Much shorter and faster in Python than a recursive Segment Tree. (Synced with #3 in Segment Tree.)',
+        code: `def countSmaller(nums: list[int]) -> list[int]:
+    ranks = {v: i + 1 for i, v in enumerate(sorted(set(nums)))}
+    m = len(ranks)
+    bit = [0] * (m + 1)
+
+    def add(i: int) -> None:
+        while i <= m:
+            bit[i] += 1
+            i += i & -i
+
+    def query(i: int) -> int:
+        total = 0
+        while i > 0:
+            total += bit[i]
+            i -= i & -i
+        return total
+
+    res = []
+    for x in reversed(nums):
+        r = ranks[x]
+        res.append(query(r - 1))
+        add(r)
+    return res[::-1]`
+      },
+      {
+        id: 'bit10-count-inversions', uid: 'count-inversions-bit',
+        tab: 'bit', num: 10, title: 'Count Inversions using BIT', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'An inversion is a pair (i < j) with nums[i] > nums[j]. Coordinate-compress nums to 1..m and scan left-to-right: the number of previously seen elements strictly greater than x is seen - query(rank).',
+        trick: 'Scanning left-to-right with seen - query(rank) is equivalent to scanning right-to-left with query(rank - 1).',
+        code: `def countInversions(nums: list[int]) -> int:
+    ranks = {v: i + 1 for i, v in enumerate(sorted(set(nums)))}
+    m = len(ranks)
+    bit = [0] * (m + 1)
+
+    def add(i: int) -> None:
+        while i <= m:
+            bit[i] += 1
+            i += i & -i
+
+    def query(i: int) -> int:
+        total = 0
+        while i > 0:
+            total += bit[i]
+            i -= i & -i
+        return total
+
+    inversions = 0
+    for seen, x in enumerate(nums):
+        r = ranks[x]
+        # seen elements processed so far; query(r) are <= x
+        inversions += seen - query(r)
+        add(r)
+    return inversions`
+      },
+      {
+        id: 'bit11-range-upd-point-qry', uid: 'bit-range-update-point-query',
+        tab: 'bit', num: 11, title: 'Binary Indexed Tree - Range Update, Point Query', difficulty: 'Medium',
+        time: 'O(log n) range_add & point_query', space: 'O(n)',
+        intuition: 'Store a Difference Array inside the BIT! Adding +val to [l..r] (1-indexed) only requires add(l, +val) and add(r + 1, -val). Then point_query(i) is simply prefix_sum(i).',
+        trick: 'Guard add(r + 1, -val) when r + 1 <= n (the while loop naturally skips if i > n).',
+        code: `class RangeUpdateBIT:
+    def __init__(self, n: int):
+        self.n = n
+        self.bit = [0] * (n + 1)
+
+    def _add(self, i: int, delta: int) -> None:
+        while i <= self.n:
+            self.bit[i] += delta
+            i += i & -i
+
+    def range_add(self, l: int, r: int, val: int) -> None:
+        # 1-indexed inclusive [l, r]
+        self._add(l, val)
+        self._add(r + 1, -val)
+
+    def point_query(self, i: int) -> int:
+        # 1-indexed point value = prefix sum of difference array
+        total = 0
+        while i > 0:
+            total += self.bit[i]
+            i -= i & -i
+        return total`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (3 PATTERNS)
+    // =========================================================================
+    function renderSegTreeSvg(nodes, edges, opts = {}) {
+      const width = opts.width || 460;
+      const height = opts.height || 225;
+      const nodeMap = {};
+      nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      const edgeSvg = edges.map(([u, v]) => {
+        const a = nodeMap[u], b = nodeMap[v];
+        if (!a || !b) return '';
+        const hl = opts.hlEdges && opts.hlEdges.includes(`${u}-${v}`);
+        return `<line class="svg-el" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${hl ? '#22d3ee' : '#334155'}" stroke-width="${hl ? 2.5 : 1.8}" />`;
+      }).join('');
+
+      const nodeSvg = nodes.map(n => {
+        const isHit = opts.emerald && opts.emerald.includes(n.id);
+        const isAmb = opts.amber && opts.amber.includes(n.id);
+        const isCyan = opts.cyan && opts.cyan.includes(n.id);
+        const isDim = opts.dim && opts.dim.includes(n.id);
+
+        let fill = '#111827', stroke = '#475569', txt = '#e2e8f0', op = isDim ? 0.32 : 1;
+        if (isHit)       { fill = '#064e3b'; stroke = '#34d399'; txt = '#d1fae5'; }
+        else if (isAmb)  { fill = '#451a03'; stroke = '#fbbf24'; txt = '#fef3c7'; }
+        else if (isCyan) { fill = '#083344'; stroke = '#22d3ee'; txt = '#ecfeff'; }
+
+        const lazyPill = n.lazy
+          ? `<rect x="${n.x + 14}" y="${n.y - 24}" width="32" height="15" rx="5" fill="#78350f" stroke="#fbbf24" stroke-width="1" />
+             <text x="${n.x + 30}" y="${n.y - 13.5}" text-anchor="middle" fill="#fef3c7" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700">+${n.lazy}</text>`
+          : '';
+
+        return `
+          <g class="svg-el" opacity="${op}">
+            <rect x="${n.x - 24}" y="${n.y - 17}" width="48" height="34" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${isHit || isAmb || isCyan ? 2.5 : 1.6}" />
+            <text x="${n.x}" y="${n.y - 1}" text-anchor="middle" fill="${txt}" font-size="12" font-family="JetBrains Mono, monospace" font-weight="700">${n.sum}</text>
+            <text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, monospace">[${n.rng}]</text>
+            ${lazyPill}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full overflow-x-auto flex justify-center">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[490px] h-auto select-none">
+            ${edgeSvg}${nodeSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildVisualizerData(tab) {
+      // ---------------- TAB 2: SEGMENT TREE RANGE QUERY & POINT UPDATE ----------------
+      if (tab === 'segtree') {
+        const mkNodes = (arr) => [
+          { id: 1,  rng: '0..5', sum: arr.reduce((a,b)=>a+b,0), x: 230, y: 26 },
+          { id: 2,  rng: '0..2', sum: arr[0]+arr[1]+arr[2],     x: 120, y: 84 },
+          { id: 3,  rng: '3..5', sum: arr[3]+arr[4]+arr[5],     x: 340, y: 84 },
+          { id: 4,  rng: '0..0', sum: arr[0],                   x: 55,  y: 144 },
+          { id: 5,  rng: '1..2', sum: arr[1]+arr[2],            x: 165, y: 144 },
+          { id: 6,  rng: '3..4', sum: arr[3]+arr[4],            x: 295, y: 144 },
+          { id: 7,  rng: '5..5', sum: arr[5],                   x: 405, y: 144 },
+          { id: 10, rng: '1..1', sum: arr[1],                   x: 130, y: 202 },
+          { id: 11, rng: '2..2', sum: arr[2],                   x: 200, y: 202 },
+          { id: 12, rng: '3..3', sum: arr[3],                   x: 265, y: 202 },
+          { id: 13, rng: '4..4', sum: arr[4],                   x: 335, y: 202 }
+        ];
+        const edges = [[1,2],[1,3],[2,4],[2,5],[3,6],[3,7],[5,10],[5,11],[6,12],[6,13]];
+        const base = [2, 5, 1, 4, 9, 3];
+        const upd  = [2, 5, 7, 4, 9, 3];
+
+        const steps = [
+          {
+            type: 'segtree', arr: base, nodes: mkNodes(base), edges,
+            vars: { arr: '[2, 5, 1, 4, 9, 3]', root_sum: 24 },
+            msg: 'Built Segment Tree over arr = [2, 5, 1, 4, 9, 3]. Each node stores the sum of its [l..r] interval.'
+          },
+          {
+            type: 'segtree', arr: base, nodes: mkNodes(base), edges,
+            cyan: [1, 2, 3], hlEdges: ['1-2','1-3'],
+            vars: { op: 'query(1, 4)', node: '[0..5] partial', recurse: '[0..2] & [3..5]' },
+            msg: 'query(1, 4): Root [0..5] partially overlaps [1..4] → descend into both children [0..2] and [3..5].'
+          },
+          {
+            type: 'segtree', arr: base, nodes: mkNodes(base), edges,
+            cyan: [1, 2, 3], emerald: [5, 6], dim: [4, 7, 10, 11, 12, 13], hlEdges: ['1-2','1-3','2-5','3-6'],
+            vars: { op: 'query(1, 4)', exact_hits: '[1..2]=6, [3..4]=13', skipped: '[0..0], [5..5]', result: '6 + 13 = 19' },
+            msg: 'Exact hits! [1..2] (+6) and [3..4] (+13) lie completely inside [1..4] → return 19 without descending to leaves!'
+          },
+          {
+            type: 'segtree', arr: upd, nodes: mkNodes(upd), edges,
+            amber: [11], hlEdges: [],
+            vars: { op: 'update(2, 7)', leaf: '[2..2]: 1 → 7 (+6)' },
+            msg: 'update(2, 7): Update leaf [2..2] from 1 to 7 (delta = +6), then bubble up to its ancestors.'
+          },
+          {
+            type: 'segtree', arr: upd, nodes: mkNodes(upd), edges,
+            amber: [11, 5, 2, 1], hlEdges: ['5-11','2-5','1-2'],
+            vars: { op: 'update(2, 7)', updated_path: '[2..2]=7 → [1..2]=12 → [0..2]=14 → [0..5]=30' },
+            msg: 'Bubbled up in O(log n): [1..2] becomes 12, [0..2] becomes 14, and root [0..5] becomes 30!'
+          }
+        ];
+        return { title: 'Segment Tree: Range Query & Point Update', subtitle: 'arr = [2, 5, 1, 4, 9, 3] • query(1, 4) → 19, then update(2, 7)', steps };
+      }
+
+      // ---------------- TAB 3: LAZY PROPAGATION ----------------
+      if (tab === 'lazy') {
+        const edges = [[1,2],[1,3],[2,4],[2,5],[3,6],[3,7]];
+        const mkLazy = (s, lz) => [
+          { id: 1, rng: '0..3', sum: s[1], lazy: lz[1], x: 230, y: 32 },
+          { id: 2, rng: '0..1', sum: s[2], lazy: lz[2], x: 120, y: 102 },
+          { id: 3, rng: '2..3', sum: s[3], lazy: lz[3], x: 340, y: 102 },
+          { id: 4, rng: '0..0', sum: s[4], lazy: lz[4], x: 65,  y: 175 },
+          { id: 5, rng: '1..1', sum: s[5], lazy: lz[5], x: 175, y: 175 },
+          { id: 6, rng: '2..2', sum: s[6], lazy: lz[6], x: 285, y: 175 },
+          { id: 7, rng: '3..3', sum: s[7], lazy: lz[7], x: 395, y: 175 }
+        ];
+
+        const steps = [
+          {
+            type: 'lazy', nodes: mkLazy([0,16,4,12,1,3,5,7], [0,0,0,0,0,0,0,0]), edges, height: 210,
+            vars: { arr: '[1, 3, 5, 7]', op: 'Initial Tree' },
+            msg: 'Initial 7-node complete Segment Tree over arr = [1, 3, 5, 7]. All lazy tags are 0.'
+          },
+          {
+            type: 'lazy', nodes: mkLazy([0,16,24,12,1,3,5,7], [0,0,10,0,0,0,0,0]), edges, height: 210,
+            cyan: [1], amber: [2], dim: [4,5], hlEdges: ['1-2'],
+            vars: { op: 'range_add(0, 2, +10)', node: '[0..1] FULL COVER!', sum: '4 + 10×2 = 24', lazy: '+10 (STOP!)' },
+            msg: 'range_add(0, 2, +10): [0..1] is completely inside [0..2]! Update sum=24, set lazy=+10, and STOP (leaves 0 & 1 untouched!).'
+          },
+          {
+            type: 'lazy', nodes: mkLazy([0,46,24,22,1,3,15,7], [0,0,10,0,0,0,0,0]), edges, height: 210,
+            amber: [2, 6, 3, 1], dim: [4,5], hlEdges: ['1-3','3-6'],
+            vars: { op: 'range_add(0, 2, +10)', leaf_2: '5 → 15', ancestors: '[2..3]=22, [0..3]=46' },
+            msg: 'Right side: [2..3] is partial → update leaf [2..2] to 15, then refresh [2..3]=22 and root [0..3]=46.'
+          },
+          {
+            type: 'lazy', nodes: mkLazy([0,46,24,22,11,13,15,7], [0,0,0,0,0,0,0,0]), edges, height: 210,
+            cyan: [1, 2], amber: [4, 5], hlEdges: ['1-2','2-4','2-5'],
+            vars: { op: 'query(1, 2)', trigger: 'push_down([0..1])', pushed: '[0..0]→11, [1..1]→13', cleared: 'lazy[0..1] = 0' },
+            msg: 'query(1, 2): [0..1] has partial overlap AND lazy=+10 → push_down() adds +10 to leaves [0..0]=11 & [1..1]=13 and clears lazy=0!'
+          },
+          {
+            type: 'lazy', nodes: mkLazy([0,46,24,22,11,13,15,7], [0,0,0,0,0,0,0,0]), edges, height: 210,
+            emerald: [5, 6], dim: [4, 7], hlEdges: ['1-2','2-5','1-3','3-6'],
+            vars: { op: 'query(1, 2)', hits: '[1..1]=13, [2..2]=15', result: '13 + 15 = 28' },
+            msg: 'Collect exact hits [1..1]=13 and [2..2]=15 → query(1, 2) returns 28!'
+          }
+        ];
+        return { title: 'Lazy Propagation: Deferred Range Add & Push-Down', subtitle: 'arr = [1, 3, 5, 7] • range_add(0, 2, +10) → query(1, 2) = 28', steps };
+      }
+
+      // ---------------- TAB 4: FENWICK TREE (BIT) ----------------
+      // 1-indexed arr = [3, 2, -1, 6, 5, 4, -3, 3]
+      // bit[1]=3, bit[2]=5, bit[3]=-1, bit[4]=10, bit[5]=5, bit[6]=9, bit[7]=-3, bit[8]=19
+      const bit0 = [0, 3, 5, -1, 10, 5, 9, -3, 19];
+      const bit1 = [0, 3, 5, 4, 10, 5, 9, -3, 19];
+      const bit2 = [0, 3, 5, 4, 15, 5, 9, -3, 19];
+      const bit3 = [0, 3, 5, 4, 15, 5, 9, -3, 24];
+
+      const steps = [
+        {
+          type: 'bit', bit: bit0, active: -1, visited: [], mode: 'init',
+          vars: { arr: '[3, 2, -1, 6, 5, 4, -3, 3]', rule: 'bit[i] covers (i - (i & -i) + 1) .. i' },
+          msg: 'Initial 1-indexed Fenwick Tree. Each cell bit[i] stores the sum of its (i & -i) responsibility span!'
+        },
+        {
+          type: 'bit', bit: bit1, active: 3, visited: [3], mode: 'add',
+          vars: { op: 'add(3, +5)', i: '3 (0011)', lsb: '3 & -3 = 1', next_i: '3 + 1 = 4' },
+          msg: 'add(3, +5): Update bit[3] (-1 → 4). Jump upward: i = 3 + (3 & -3) = 4.'
+        },
+        {
+          type: 'bit', bit: bit2, active: 4, visited: [3, 4], mode: 'add',
+          vars: { op: 'add(3, +5)', i: '4 (0100)', lsb: '4 & -4 = 4', next_i: '4 + 4 = 8' },
+          msg: 'add(3, +5): Update bit[4] (10 → 15). Jump upward: i = 4 + (4 & -4) = 8.'
+        },
+        {
+          type: 'bit', bit: bit3, active: 8, visited: [3, 4, 8], mode: 'add',
+          vars: { op: 'add(3, +5)', i: '8 (1000)', lsb: '8 & -8 = 8', next_i: '16 (> 8, Done!)' },
+          msg: 'add(3, +5): Update bit[8] (19 → 24). Next i = 16 > 8 → Update complete in 3 hops!'
+        },
+        {
+          type: 'bit', bit: bit3, active: 7, visited: [7], mode: 'sum',
+          vars: { op: 'prefix_sum(7)', i: '7 (0111)', add: 'bit[7] = -3', total: -3, next_i: '7 - 1 = 6' },
+          msg: 'prefix_sum(7): Add bit[7] (-3) → total = -3. Jump downward: i = 7 - (7 & -7) = 6.'
+        },
+        {
+          type: 'bit', bit: bit3, active: 6, visited: [7, 6], mode: 'sum',
+          vars: { op: 'prefix_sum(7)', i: '6 (0110)', add: 'bit[6] = 9', total: 6, next_i: '6 - 2 = 4' },
+          msg: 'prefix_sum(7): Add bit[6] (9) → total = 6. Jump downward: i = 6 - (6 & -6) = 4.'
+        },
+        {
+          type: 'bit', bit: bit3, active: 4, visited: [7, 6, 4], mode: 'sum',
+          vars: { op: 'prefix_sum(7)', i: '4 (0100)', add: 'bit[4] = 15', total: 21, next_i: '4 - 4 = 0 (Done!)' },
+          msg: 'prefix_sum(7): Add bit[4] (15) → total = 21. Next i = 0 → Return 21 in 3 hops!'
+        }
+      ];
+      return { title: 'Fenwick Tree (BIT): i & -i Jumps & Responsibility Ranges', subtitle: '1-indexed arr = [3, 2, -1, 6, 5, 4, -3, 3] • add(3, +5) → prefix_sum(7) = 21', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'float', 'int', 'str', 'list',
+        'dict', 'set', 'tuple', 'bool', 'enumerate', 'sorted', 'reversed',
+        'defaultdict', 'FenwickTree', 'IterativeSegTree', 'LazySegTree', 'LazySegmentTree'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'segtree_bit_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.uid)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['st1-rsq-mutable', 'lp7-lazy-canonical', 'bit8-rsq-mutable']),
+      viz: {
+        segtree: { step: 0, speed: 1300, timer: null, data: null },
+        lazy:    { step: 0, speed: 1400, timer: null, data: null },
+        bit:     { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.uid);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.uid}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'segtree') {
+        const svgHtml = renderSegTreeSvg(step.nodes, step.edges, step);
+        const arrHtml = `
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <span class="text-[11px] font-mono text-slate-500 mr-1">Base arr:</span>
+            ${step.arr.map((val, idx) => `
+              <div class="flex flex-col items-center gap-0.5">
+                <div class="viz-cell w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${
+                  idx === 2 && step.amber ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-obsidian border-borderc text-slate-200'
+                }">${val}</div>
+                <span class="text-[9px] font-mono text-slate-500">${idx}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        stage.innerHTML = svgHtml + arrHtml;
+      } else if (step.type === 'lazy') {
+        stage.innerHTML = renderSegTreeSvg(step.nodes, step.edges, step);
+      } else if (step.type === 'bit') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 py-2">
+            ${[1,2,3,4,5,6,7,8].map(i => {
+              const lsb = i & -i;
+              const start = i - lsb + 1;
+              const bin = i.toString(2).padStart(4, '0');
+              const isAct = step.active === i;
+              const isVis = step.visited.includes(i);
+              let cls = 'bg-obsidian border-borderc text-slate-200';
+              if (isAct && step.mode === 'add') cls = 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105';
+              else if (isAct && step.mode === 'sum') cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105';
+              else if (isVis && step.mode === 'add') cls = 'bg-amber-500/10 border-amber-500/40 text-amber-200';
+              else if (isVis && step.mode === 'sum') cls = 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200';
+
+              return `
+                <div class="viz-cell rounded-xl border p-2.5 text-center space-y-1 ${cls}">
+                  <div class="text-[10px] font-mono text-slate-400">i=${i} <span class="text-cyan-400">${bin}</span></div>
+                  <div class="font-mono text-base font-bold">${step.bit[i]}</div>
+                  <div class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-card/80 border border-borderc text-slate-300">
+                    [${start}..${i}]
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 3 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Range-Query Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1300" class="px-2 py-1 rounded ${v.speed === 1300 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:800" class="px-2 py-1 rounded ${v.speed === 800 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:480" class="px-2 py-1 rounded ${v.speed === 480 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const uid = solBtn.dataset.toggleSolved;
+        if (state.solved.has(uid)) state.solved.delete(uid);
+        else state.solved.add(uid);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

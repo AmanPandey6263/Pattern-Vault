@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Tree &amp; BST Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0d12',
+            surface: '#0f141c',
+            card: '#141a24',
+            elevated: '#1c2433',
+            borderc: '#232e42',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0d12;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0d12; }
+    ::-webkit-scrollbar-thumb { background: #232e42; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .svg-node { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="px-3 py-1.5 whitespace-nowrap shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            root → L/R
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Binary Tree &amp; BST Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">5 Patterns • 51 Unique Problems (55 Roadmap Entries) • Interactive Tree Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 51 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 51 unique Binary Tree & BST problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="dfs" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DFS Traversals (18)</button>
+        <button data-tab="bfs" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">BFS / Level-Order (11)</button>
+        <button data-tab="lca" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Lowest Common Ancestor (3)</button>
+        <button data-tab="serialize" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Serialization / Construction (6)</button>
+        <button data-tab="bst" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">BST (17)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 51 completed Binary Tree &amp; BST problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 5 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. TreeNode & Base Case Discipline',
+        accent: 'text-cyan-400',
+        detail: 'Every tree recursion starts with if not root: return ... (0, None, True, or []). Distinguishing a None child from a leaf (not root.left and not root.right) is critical for Min Depth and Path Sum.'
+      },
+      {
+        title: '2. Top-Down vs Bottom-Up DFS',
+        accent: 'text-emerald-400',
+        detail: 'Top-Down passes state (cur_sum, max_so_far, low/high) down to children. Bottom-Up returns subtree metrics (height, gain, (rob, skip)) up to parents, updating a global answer via nonlocal ans or self.ans.'
+      },
+      {
+        title: '3. BFS Level-Order with deque',
+        accent: 'text-amber-400',
+        detail: 'Use collections.deque for O(1) popleft(). Snapshot the current level size with for _ in range(len(q)): to process trees level-by-level for averages, right-side view, zigzag, and minimum depth.'
+      },
+      {
+        title: '4. BST Golden Property',
+        accent: 'text-purple-400',
+        detail: 'Inorder traversal (Left → Root → Right) of a valid BST produces a strictly ascending sorted sequence. For validation, pass (low, high) bounds down—checking only immediate children is a classic bug!'
+      },
+      {
+        title: '5. Tree Construction & Serialization',
+        accent: 'text-rose-400',
+        detail: 'Precompute an inorder value → index HashMap for O(1) root splits during tree construction. Use iter(tokens) during preorder deserialization to consume tokens cleanly without passing mutable indices.'
+      },
+      {
+        title: '6. Complexity & Call Stack Space',
+        accent: 'text-cyan-400',
+        detail: 'DFS uses O(h) call-stack space: O(log n) for balanced trees, O(n) worst-case for skewed trees. BFS uses O(w) queue space where w <= n/2 is the maximum width of the tree.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. DFS Traversals (Recursive & Iterative Inorder)',
+        dot: 'bg-cyan-400',
+        code: `def inorder_recursive(root) -> list[int]:
+    res = []
+    def dfs(node):
+        if not node:
+            return
+        dfs(node.left)
+        res.append(node.val)
+        dfs(node.right)
+    dfs(root)
+    return res
+
+def inorder_iterative(root) -> list[int]:
+    res, stack, curr = [], [], root
+    while curr or stack:
+        while curr:
+            stack.append(curr)
+            curr = curr.left
+        curr = stack.pop()
+        res.append(curr.val)
+        curr = curr.right
+    return res`
+      },
+      {
+        title: '2. BFS Level-Order Template (deque)',
+        dot: 'bg-emerald-400',
+        code: `from collections import deque
+
+def level_order(root) -> list[list[int]]:
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):  # Snapshot current level size
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(level)
+    return res`
+      },
+      {
+        title: '3. Lowest Common Ancestor (BT & BST)',
+        dot: 'bg-amber-400',
+        code: `def lca_bt(root, p, q):
+    if not root or root is p or root is q:
+        return root
+    left = lca_bt(root.left, p, q)
+    right = lca_bt(root.right, p, q)
+    return root if (left and right) else (left or right)
+
+def lca_bst(root, p, q):
+    while root:
+        if p.val < root.val and q.val < root.val:
+            root = root.left
+        elif p.val > root.val and q.val > root.val:
+            root = root.right
+        else:
+            return root`
+      },
+      {
+        title: '4. Construct Tree from Preorder + Inorder',
+        dot: 'bg-purple-400',
+        code: `def build_tree(preorder: list[int], inorder: list[int]):
+    idx_map = {val: i for i, val in enumerate(inorder)}
+    pre_idx = 0
+
+    def build(l: int, r: int):
+        nonlocal pre_idx
+        if l > r:
+            return None
+        val = preorder[pre_idx]
+        pre_idx += 1
+        root = TreeNode(val)
+        mid = idx_map[val]
+        root.left = build(l, mid - 1)
+        root.right = build(mid + 1, r)
+        return root
+
+    return build(0, len(inorder) - 1)`
+      },
+      {
+        title: '5. BST Search, Validate & Delete Template',
+        dot: 'bg-rose-400',
+        code: `def is_valid_bst(root, lo=float('-inf'), hi=float('inf')) -> bool:
+    if not root:
+        return True
+    if not (lo < root.val < hi):
+        return False
+    return is_valid_bst(root.left, lo, root.val) and is_valid_bst(root.right, root.val, hi)
+
+def delete_bst(root, key: int):
+    if not root:
+        return None
+    if key < root.val:
+        root.left = delete_bst(root.left, key)
+    elif key > root.val:
+        root.right = delete_bst(root.right, key)
+    else:
+        if not root.left:  return root.right
+        if not root.right: return root.left
+        succ = root.right
+        while succ.left:
+            succ = succ.left
+        root.val = succ.val
+        root.right = delete_bst(root.right, succ.val)
+    return root`
+      }
+    ];
+
+    const PATTERN_META = {
+      dfs:       { name: 'DFS Traversals', badge: 'Pattern 1 • 18 Problems', desc: 'Standard Top-Down and Bottom-Up DFS used for traversals, depths, path sums, diameters, and subtree DP.' },
+      bfs:       { name: 'BFS / Level-Order', badge: 'Pattern 2 • 11 Problems', desc: 'Use a deque to traverse level by level, computing averages, side views, widths, and shortest depths.' },
+      lca:       { name: 'Lowest Common Ancestor', badge: 'Pattern 3 • 3 Problems', desc: 'Use bottom-up DFS, BST value splits, or parent-pointer two-pointer intersection to find the LCA.' },
+      serialize: { name: 'Serialization / Construction', badge: 'Pattern 4 • 6 Problems', desc: 'Encode/decode trees with preorder/BFS streams and reconstruct trees from traversal pairs or bounds.' },
+      bst:       { name: 'BST (Binary Search Tree)', badge: 'Pattern 5 • 17 Problems', desc: 'Leverage the BST property (left < root < right) and sorted inorder traversal for O(h) search, mutation, and range queries.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 55 ROADMAP ENTRIES (51 UNIQUE PROBLEMS — PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 1: DFS TRAVERSALS (18) ----------------
+      {
+        id: 'p1-inorder', tab: 'dfs', num: 1, title: 'Binary Tree Inorder Traversal', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Visit Left → Root → Right. Iterative version pushes left spine onto a stack, pops to visit, then moves to right.',
+        trick: 'Iterative inorder is the exact foundation for Kth Smallest in BST and BST Iterator.',
+        code: `def inorderTraversal(root) -> list[int]:
+    res, stack, curr = [], [], root
+    while curr or stack:
+        while curr:
+            stack.append(curr)
+            curr = curr.left
+        curr = stack.pop()
+        res.append(curr.val)
+        curr = curr.right
+    return res`
+      },
+      {
+        id: 'p2-preorder', tab: 'dfs', num: 2, title: 'Binary Tree Preorder Traversal', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Visit Root → Left → Right. With an explicit stack, pop node, record val, push right first then left so left is popped first.',
+        trick: 'Always check if not root: return [] before initializing stack = [root].',
+        code: `def preorderTraversal(root) -> list[int]:
+    if not root:
+        return []
+    res, stack = [], [root]
+    while stack:
+        node = stack.pop()
+        res.append(node.val)
+        if node.right: stack.append(node.right)
+        if node.left:  stack.append(node.left)
+    return res`
+      },
+      {
+        id: 'p3-postorder', tab: 'dfs', num: 3, title: 'Binary Tree Postorder Traversal', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Visit Left → Right → Root. Reverse of modified preorder (Root → Right → Left) gives postorder cleanly.',
+        trick: 'Recursive postorder is the natural order for bottom-up tree DP (height, diameter, max path sum).',
+        code: `def postorderTraversal(root) -> list[int]:
+    if not root:
+        return []
+    res, stack = [], [root]
+    while stack:
+        node = stack.pop()
+        res.append(node.val)
+        if node.left:  stack.append(node.left)
+        if node.right: stack.append(node.right)
+    return res[::-1]`
+      },
+      {
+        id: 'p4-max-depth', tab: 'dfs', num: 4, title: 'Maximum Depth of Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Bottom-up height: an empty tree has depth 0; otherwise depth is 1 + max(depth(left), depth(right)).',
+        trick: 'Classic 3-line bottom-up recursion.',
+        code: `def maxDepth(root) -> int:
+    if not root:
+        return 0
+    return 1 + max(maxDepth(root.left), maxDepth(root.right))`
+      },
+      {
+        id: 'p5-min-depth-dfs', syncId: 'min-depth-bt', crossRef: 'Also in BFS / Level-Order',
+        tab: 'dfs', num: 5, title: 'Minimum Depth of Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'A leaf has NO children. If one child is None, you CANNOT take min(0, other)—you must follow the non-null child!',
+        trick: 'Handling if not root.left or not root.right: return 1 + minDepth(root.left or root.right) avoids the #1 beginner bug.',
+        code: `def minDepth(root) -> int:
+    if not root:
+        return 0
+    if not root.left:
+        return 1 + minDepth(root.right)
+    if not root.right:
+        return 1 + minDepth(root.left)
+    return 1 + min(minDepth(root.left), minDepth(root.right))`
+      },
+      {
+        id: 'p6-path-sum', tab: 'dfs', num: 6, title: 'Path Sum', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Top-down DFS subtracting root.val from targetSum. Return True only at a true leaf (not root.left and not root.right) when remaining == root.val.',
+        trick: 'Never check targetSum == 0 at a None child, or an empty tree with targetSum = 0 would falsely return True.',
+        code: `def hasPathSum(root, targetSum: int) -> bool:
+    if not root:
+        return False
+    if not root.left and not root.right:
+        return root.val == targetSum
+    rem = targetSum - root.val
+    return hasPathSum(root.left, rem) or hasPathSum(root.right, rem)`
+      },
+      {
+        id: 'p7-path-sum-ii', tab: 'dfs', num: 7, title: 'Path Sum II', difficulty: 'Medium',
+        time: 'O(n · h)', space: 'O(h)',
+        intuition: 'Backtracking DFS maintaining a shared path list. At a leaf where rem == node.val, snapshot path[:]; always path.pop() on unwind.',
+        trick: 'Always append path[:] (copy), never path directly.',
+        code: `def pathSum(root, targetSum: int) -> list[list[int]]:
+    res, path = [], []
+    def dfs(node, rem: int) -> None:
+        if not node:
+            return
+        path.append(node.val)
+        if not node.left and not node.right and rem == node.val:
+            res.append(path[:])
+        else:
+            dfs(node.left, rem - node.val)
+            dfs(node.right, rem - node.val)
+        path.pop()
+    dfs(root, targetSum)
+    return res`
+      },
+      {
+        id: 'p8-max-path-sum', tab: 'dfs', num: 8, title: 'Binary Tree Maximum Path Sum', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Bottom-up DFS: each node returns its max single-branch gain upward (clamping negative subtrees to 0). At each node, update global_max with left_gain + node.val + right_gain.',
+        trick: 'Initialize ans = float("-inf") so trees with all negative values work properly!',
+        code: `def maxPathSum(root) -> int:
+    ans = float('-inf')
+    def gain(node) -> int:
+        nonlocal ans
+        if not node:
+            return 0
+        left = max(0, gain(node.left))
+        right = max(0, gain(node.right))
+        ans = max(ans, node.val + left + right)
+        return node.val + max(left, right)
+    gain(root)
+    return ans`
+      },
+      {
+        id: 'p9-diameter', tab: 'dfs', num: 9, title: 'Diameter of Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Bottom-up height DFS: the longest path passing through node has length left_h + right_h edges. Update best globally while returning 1 + max(left_h, right_h).',
+        trick: 'Computing height and diameter in one pass avoids O(n²) repeated height calls.',
+        code: `def diameterOfBinaryTree(root) -> int:
+    best = 0
+    def height(node) -> int:
+        nonlocal best
+        if not node:
+            return 0
+        lh = height(node.left)
+        rh = height(node.right)
+        best = max(best, lh + rh)
+        return 1 + max(lh, rh)
+    height(root)
+    return best`
+      },
+      {
+        id: 'p10-balanced', tab: 'dfs', num: 10, title: 'Balanced Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Bottom-up DFS returning height, or -1 as an early-exit sentinel the moment any subtree has |lh - rh| > 1.',
+        trick: 'Returning -1 short-circuits immediately for O(n) time instead of O(n²).',
+        code: `def isBalanced(root) -> bool:
+    def check(node) -> int:
+        if not node:
+            return 0
+        lh = check(node.left)
+        if lh == -1:
+            return -1
+        rh = check(node.right)
+        if rh == -1 or abs(lh - rh) > 1:
+            return -1
+        return 1 + max(lh, rh)
+    return check(root) != -1`
+      },
+      {
+        id: 'p11-same-tree', tab: 'dfs', num: 11, title: 'Same Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Two trees are identical iff both are None, or both exist with equal values and identical left & right subtrees.',
+        trick: 'Check if not p and not q: return True before checking if not p or not q or p.val != q.val: return False.',
+        code: `def isSameTree(p, q) -> bool:
+    if not p and not q:
+        return True
+    if not p or not q or p.val != q.val:
+        return False
+    return isSameTree(p.left, q.left) and isSameTree(p.right, q.right)`
+      },
+      {
+        id: 'p12-symmetric', tab: 'dfs', num: 12, title: 'Symmetric Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'A tree is symmetric iff its left and right subtrees are mirrors: a.val == b.val, mirror(a.left, b.right), and mirror(a.right, b.left).',
+        trick: 'Pass (root.left, root.right) into a 2-node mirror helper.',
+        code: `def isSymmetric(root) -> bool:
+    def mirror(a, b) -> bool:
+        if not a and not b:
+            return True
+        if not a or not b or a.val != b.val:
+            return False
+        return mirror(a.left, b.right) and mirror(a.right, b.left)
+    return mirror(root.left, root.right) if root else True`
+      },
+      {
+        id: 'p13-invert', tab: 'dfs', num: 13, title: 'Invert Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Swap root.left and root.right at every node and recursively invert both subtrees.',
+        trick: 'Python tuple swap root.left, root.right = invertTree(root.right), invertTree(root.left) does it cleanly in one line.',
+        code: `def invertTree(root):
+    if not root:
+        return None
+    root.left, root.right = invertTree(root.right), invertTree(root.left)
+    return root`
+      },
+      {
+        id: 'p14-sum-root-leaf', tab: 'dfs', num: 14, title: 'Sum Root to Leaf Numbers', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Top-down DFS carrying cur = cur * 10 + node.val. At a leaf, return cur; otherwise return sum of left and right.',
+        trick: 'Passing integer cur avoids string building and int() conversions.',
+        code: `def sumNumbers(root) -> int:
+    def dfs(node, cur: int) -> int:
+        if not node:
+            return 0
+        cur = cur * 10 + node.val
+        if not node.left and not node.right:
+            return cur
+        return dfs(node.left, cur) + dfs(node.right, cur)
+    return dfs(root, 0)`
+      },
+      {
+        id: 'p15-good-nodes', tab: 'dfs', num: 15, title: 'Count Good Nodes in Binary Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Top-down DFS passing max_so_far along the root-to-node path. A node is good iff node.val >= max_so_far.',
+        trick: 'Initialize max_so_far = root.val (or float("-inf")) so negative node values are handled accurately.',
+        code: `def goodNodes(root) -> int:
+    def dfs(node, max_val: int) -> int:
+        if not node:
+            return 0
+        good = 1 if node.val >= max_val else 0
+        new_max = max(max_val, node.val)
+        return good + dfs(node.left, new_max) + dfs(node.right, new_max)
+    return dfs(root, root.val)`
+      },
+      {
+        id: 'p16-house-robber-iii', tab: 'dfs', num: 16, title: 'House Robber III', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Tree DP: each node returns a tuple (rob_this, skip_this). Robbing node forces skipping both children; skipping node lets you take max(child) from each.',
+        trick: 'Returning a 2-tuple avoids needing a memoization dictionary.',
+        code: `def rob(root) -> int:
+    def dfs(node) -> tuple[int, int]:
+        if not node:
+            return (0, 0)
+        l_rob, l_skip = dfs(node.left)
+        r_rob, r_skip = dfs(node.right)
+        rob_me = node.val + l_skip + r_skip
+        skip_me = max(l_rob, l_skip) + max(r_rob, r_skip)
+        return (rob_me, skip_me)
+    return max(dfs(root))`
+      },
+      {
+        id: 'p17-flatten-dfs', syncId: 'flatten-bt', crossRef: 'Also in Serialization / Construction',
+        tab: 'dfs', num: 17, title: 'Flatten Binary Tree to Linked List (Reverse-Preorder DFS)', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Traverse in Reverse Preorder (Right → Left → Root) keeping a prev pointer. Point node.right = prev, node.left = None, and update prev = node.',
+        trick: 'See #36 in Serialization / Construction for the O(1) space Morris Traversal version!',
+        code: `def flatten(root) -> None:
+    prev = None
+    def dfs(node) -> None:
+        nonlocal prev
+        if not node:
+            return
+        dfs(node.right)
+        dfs(node.left)
+        node.right = prev
+        node.left = None
+        prev = node
+    dfs(root)`
+      },
+      {
+        id: 'p18-distance-k', tab: 'dfs', num: 18, title: 'All Nodes Distance K in Binary Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Convert the tree into an undirected graph by recording parent pointers via DFS, then run BFS outward from target for exactly k steps.',
+        trick: 'Keep a visited set seeded with {target} so BFS doesn\'t bounce back between parent and child.',
+        code: `from collections import deque
+
+def distanceK(root, target, k: int) -> list[int]:
+    parent = {}
+    def dfs(node, par=None):
+        if not node:
+            return
+        parent[node] = par
+        dfs(node.left, node)
+        dfs(node.right, node)
+    dfs(root)
+
+    q = deque([(target, 0)])
+    seen = {target}
+    while q:
+        if q[0][1] == k:
+            return [node.val for node, _ in q]
+        node, dist = q.popleft()
+        for nei in (node.left, node.right, parent[node]):
+            if nei and nei not in seen:
+                seen.add(nei)
+                q.append((nei, dist + 1))
+    return []`
+      },
+
+      // ---------------- TAB 2: BFS / LEVEL-ORDER (11) ----------------
+      {
+        id: 'p19-level-order', tab: 'bfs', num: 19, title: 'Binary Tree Level Order Traversal', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Use collections.deque. Snapshot len(q) at the start of each iteration to group all nodes belonging to the same depth.',
+        trick: 'Always guard if not root: return [] at the top.',
+        code: `from collections import deque
+
+def levelOrder(root) -> list[list[int]]:
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(level)
+    return res`
+      },
+      {
+        id: 'p20-zigzag', tab: 'bfs', num: 20, title: 'Binary Tree Zigzag Level Order Traversal', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Standard level-order BFS, toggling a left_to_right boolean each level and reversing odd levels.',
+        trick: 'Reversing level[::-1] when not left_to_right keeps the queue logic completely standard.',
+        code: `from collections import deque
+
+def zigzagLevelOrder(root) -> list[list[int]]:
+    if not root:
+        return []
+    res, q, ltr = [], deque([root]), True
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(level if ltr else level[::-1])
+        ltr = not ltr
+    return res`
+      },
+      {
+        id: 'p21-avg-levels', tab: 'bfs', num: 21, title: 'Average of Levels in Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Run level-order BFS, summing node values in each level and dividing by level_size.',
+        trick: 'Save sz = len(q) before popping so you can divide level_sum / sz accurately.',
+        code: `from collections import deque
+
+def averageOfLevels(root) -> list[float]:
+    res, q = [], deque([root])
+    while q:
+        sz = len(q)
+        total = 0
+        for _ in range(sz):
+            node = q.popleft()
+            total += node.val
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(total / sz)
+    return res`
+      },
+      {
+        id: 'p22-right-side-view', tab: 'bfs', num: 22, title: 'Binary Tree Right Side View', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'In level-order BFS, the very last node popped in each level (i == sz - 1) is the rightmost visible node.',
+        trick: 'Checking if i == sz - 1 avoids storing the entire level list.',
+        code: `from collections import deque
+
+def rightSideView(root) -> list[int]:
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        sz = len(q)
+        for i in range(sz):
+            node = q.popleft()
+            if i == sz - 1:
+                res.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+    return res`
+      },
+      {
+        id: 'p23-populating-next', tab: 'bfs', num: 23, title: 'Populating Next Right Pointers in Each Node', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'In a perfect binary tree, use the already-established next pointers of the current level to connect the children of the next level in O(1) space!',
+        trick: 'curr.left.next = curr.right, and if curr.next: curr.right.next = curr.next.left.',
+        code: `def connect(root):
+    if not root:
+        return None
+    leftmost = root
+    while leftmost.left:
+        curr = leftmost
+        while curr:
+            curr.left.next = curr.right
+            if curr.next:
+                curr.right.next = curr.next.left
+            curr = curr.next
+        leftmost = leftmost.left
+    return root`
+      },
+      {
+        id: 'p24-min-depth-bfs', syncId: 'min-depth-bt', crossRef: 'Also in DFS Traversals',
+        tab: 'bfs', num: 24, title: 'Minimum Depth of Binary Tree (BFS)', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'BFS explores level by level, so the VERY FIRST leaf node encountered is guaranteed to be at the minimum depth—allowing immediate early exit!',
+        trick: 'Much faster than DFS on unbalanced trees where one branch is very deep and another is shallow.',
+        code: `from collections import deque
+
+def minDepth(root) -> int:
+    if not root:
+        return 0
+    q = deque([(root, 1)])
+    while q:
+        node, depth = q.popleft()
+        if not node.left and not node.right:
+            return depth
+        if node.left:  q.append((node.left, depth + 1))
+        if node.right: q.append((node.right, depth + 1))
+    return 0`
+      },
+      {
+        id: 'p25-cousins', tab: 'bfs', num: 25, title: 'Cousins in Binary Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Two nodes are cousins iff they appear at the SAME BFS level and have DIFFERENT parents. Store (node, parent) in the queue.',
+        trick: 'If only one of x or y is found at a level, immediately return False.',
+        code: `from collections import deque
+
+def isCousins(root, x: int, y: int) -> bool:
+    q = deque([(root, None)])
+    while q:
+        found = {}
+        for _ in range(len(q)):
+            node, par = q.popleft()
+            if node.val in (x, y):
+                found[node.val] = par
+            if node.left:  q.append((node.left, node))
+            if node.right: q.append((node.right, node))
+        if found:
+            return len(found) == 2 and found[x] is not found[y]
+    return False`
+      },
+      {
+        id: 'p26-largest-each-row', tab: 'bfs', num: 26, title: 'Find Largest Value in Each Tree Row', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Level-order BFS tracking row_max = float("-inf") per level.',
+        trick: 'Always initialize row_max = float("-inf") because node values can be negative.',
+        code: `from collections import deque
+
+def largestValues(root) -> list[int]:
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        row_max = float('-inf')
+        for _ in range(len(q)):
+            node = q.popleft()
+            row_max = max(row_max, node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(row_max)
+    return res`
+      },
+      {
+        id: 'p27-vertical-order', tab: 'bfs', num: 27, title: 'Vertical Order Traversal of a Binary Tree', difficulty: 'Hard',
+        time: 'O(n log n)', space: 'O(n)',
+        intuition: 'BFS tracking (node, row, col). Group (row, node.val) into a dict keyed by col. Sort columns ascending, and sort each column\'s entries by (row, val).',
+        trick: 'Python tuple sorting on (row, val) handles ties at the same (row, col) automatically!',
+        code: `from collections import defaultdict, deque
+
+def verticalTraversal(root) -> list[list[int]]:
+    cols = defaultdict(list)
+    q = deque([(root, 0, 0)])  # (node, row, col)
+    while q:
+        node, r, c = q.popleft()
+        cols[c].append((r, node.val))
+        if node.left:  q.append((node.left, r + 1, c - 1))
+        if node.right: q.append((node.right, r + 1, c + 1))
+
+    return [[val for _, val in sorted(cols[c])] for c in sorted(cols)]`
+      },
+      {
+        id: 'p28-level-order-ii', tab: 'bfs', num: 28, title: 'Binary Tree Level Order Traversal II', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Run standard top-down level-order BFS and reverse the list of levels at the end (res[::-1]).',
+        trick: 'Reversing at the end is O(h) and avoids O(n) insert(0, ...) overhead.',
+        code: `from collections import deque
+
+def levelOrderBottom(root) -> list[list[int]]:
+    if not root:
+        return []
+    res, q = [], deque([root])
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:  q.append(node.left)
+            if node.right: q.append(node.right)
+        res.append(level)
+    return res[::-1]`
+      },
+      {
+        id: 'p29-max-width', tab: 'bfs', num: 29, title: 'Maximum Width of Binary Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(w)',
+        intuition: 'Assign heap-style 0-based indices: left child = 2*idx, right child = 2*idx + 1. Width of a level is last_idx - first_idx + 1.',
+        trick: 'Normalize indices per level (idx - first_idx) to keep numbers small even on deep skewed trees.',
+        code: `from collections import deque
+
+def widthOfBinaryTree(root) -> int:
+    if not root:
+        return 0
+    best = 0
+    q = deque([(root, 0)])
+    while q:
+        first_idx = q[0][1]
+        last_idx = q[-1][1]
+        best = max(best, last_idx - first_idx + 1)
+        for _ in range(len(q)):
+            node, idx = q.popleft()
+            norm = idx - first_idx
+            if node.left:  q.append((node.left, 2 * norm))
+            if node.right: q.append((node.right, 2 * norm + 1))
+    return best`
+      },
+
+      // ---------------- TAB 3: LOWEST COMMON ANCESTOR (3) ----------------
+      {
+        id: 'p30-lca-bt', tab: 'lca', num: 30, title: 'Lowest Common Ancestor of a Binary Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Bottom-up DFS: if root is None, p, or q, return root. Recurse left and right; if BOTH return non-null, root is the split point (LCA). Otherwise bubble up the non-null side.',
+        trick: 'Works even when p is an ancestor of q because hitting p returns p immediately.',
+        code: `def lowestCommonAncestor(root, p, q):
+    if not root or root is p or root is q:
+        return root
+    left = lowestCommonAncestor(root.left, p, q)
+    right = lowestCommonAncestor(root.right, p, q)
+    if left and right:
+        return root
+    return left or right`
+      },
+      {
+        id: 'p31-lca-bst-1', syncId: 'lca-bst', crossRef: 'Also in BST',
+        tab: 'lca', num: 31, title: 'Lowest Common Ancestor of a Binary Search Tree', difficulty: 'Medium',
+        time: 'O(h)', space: 'O(1)',
+        intuition: 'If both p and q are smaller than root, go left; if both are larger, go right; otherwise root is the split point (LCA).',
+        trick: 'Iterative traversal achieves O(1) space instead of O(h) recursion stack.',
+        code: `def lowestCommonAncestor(root, p, q):
+    while root:
+        if p.val < root.val and q.val < root.val:
+            root = root.left
+        elif p.val > root.val and q.val > root.val:
+            root = root.right
+        else:
+            return root`
+      },
+      {
+        id: 'p32-lca-bt-iii', tab: 'lca', num: 32, title: 'Lowest Common Ancestor of a Binary Tree III', difficulty: 'Medium',
+        time: 'O(h)', space: 'O(1)',
+        intuition: 'Each node has a .parent pointer! Finding the LCA is identical to finding the Intersection of Two Linked Lists: walk a = a.parent or q and b = b.parent or p until a is b.',
+        trick: 'Two-pointer head-switching equalizes path lengths in O(1) space without a visited set.',
+        code: `def lowestCommonAncestor(p, q):
+    a, b = p, q
+    while a is not b:
+        a = a.parent if a.parent else q
+        b = b.parent if b.parent else p
+    return a`
+      },
+
+      // ---------------- TAB 4: SERIALIZATION / CONSTRUCTION (6) ----------------
+      {
+        id: 'p33-serialize-bt', tab: 'serialize', num: 33, title: 'Serialize and Deserialize Binary Tree', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Preorder DFS encoding "#" for None nodes. Deserialize using iter(data.split(",")) so each recursive call consumes the next token in O(1).',
+        trick: 'Using iter() avoids passing a mutable index list [0] across recursive calls.',
+        code: `class Codec:
+    def serialize(self, root) -> str:
+        vals = []
+        def dfs(node):
+            if not node:
+                vals.append('#')
+                return
+            vals.append(str(node.val))
+            dfs(node.left)
+            dfs(node.right)
+        dfs(root)
+        return ','.join(vals)
+
+    def deserialize(self, data: str):
+        tokens = iter(data.split(','))
+        def dfs():
+            val = next(tokens)
+            if val == '#':
+                return None
+            node = TreeNode(int(val))
+            node.left = dfs()
+            node.right = dfs()
+            return node
+        return dfs()`
+      },
+      {
+        id: 'p34-build-pre-in', tab: 'serialize', num: 34, title: 'Construct Binary Tree from Preorder and Inorder Traversal', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Preorder gives roots in order (Root, Left, Right). Look up the root\'s index mid in an inorder HashMap to split left [l..mid-1] and right [mid+1..r] subtrees.',
+        trick: 'Build left subtree BEFORE right subtree because preorder visits left first.',
+        code: `def buildTree(preorder: list[int], inorder: list[int]):
+    idx_map = {v: i for i, v in enumerate(inorder)}
+    pre_i = 0
+
+    def build(l: int, r: int):
+        nonlocal pre_i
+        if l > r:
+            return None
+        val = preorder[pre_i]
+        pre_i += 1
+        root = TreeNode(val)
+        mid = idx_map[val]
+        root.left = build(l, mid - 1)
+        root.right = build(mid + 1, r)
+        return root
+
+    return build(0, len(inorder) - 1)`
+      },
+      {
+        id: 'p35-build-in-post', tab: 'serialize', num: 35, title: 'Construct Binary Tree from Inorder and Postorder Traversal', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Postorder gives roots from the BACK (Left, Right, Root). Pop from postorder (or decrement post_i) and build RIGHT subtree BEFORE LEFT subtree!',
+        trick: 'Building right before left is the crucial mirror of Preorder + Inorder.',
+        code: `def buildTree(inorder: list[int], postorder: list[int]):
+    idx_map = {v: i for i, v in enumerate(inorder)}
+    post_i = len(postorder) - 1
+
+    def build(l: int, r: int):
+        nonlocal post_i
+        if l > r:
+            return None
+        val = postorder[post_i]
+        post_i -= 1
+        root = TreeNode(val)
+        mid = idx_map[val]
+        root.right = build(mid + 1, r)  # Right FIRST!
+        root.left = build(l, mid - 1)
+        return root
+
+    return build(0, len(inorder) - 1)`
+      },
+      {
+        id: 'p36-flatten-morris', syncId: 'flatten-bt', crossRef: 'Also in DFS Traversals',
+        tab: 'serialize', num: 36, title: 'Flatten Binary Tree to Linked List (Morris O(1) Space)', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'For each node curr with a left child, find the rightmost node pred in curr.left, attach pred.right = curr.right, move curr.left to curr.right, and set curr.left = None.',
+        trick: 'True O(1) space! Synced with #17 (Reverse-Preorder DFS).',
+        code: `def flatten(root) -> None:
+    curr = root
+    while curr:
+        if curr.left:
+            pred = curr.left
+            while pred.right:
+                pred = pred.right
+            pred.right = curr.right
+            curr.right = curr.left
+            curr.left = None
+        curr = curr.right`
+      },
+      {
+        id: 'p37-sorted-arr-bst-1', syncId: 'sorted-array-to-bst', crossRef: 'Also in BST',
+        tab: 'serialize', num: 37, title: 'Convert Sorted Array to Binary Search Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(log n)',
+        intuition: 'Pick the middle element nums[mid] as root so left and right halves have equal (±1) sizes, guaranteeing a height-balanced BST.',
+        trick: 'Pass (l, r) indices instead of slicing nums[:mid] to keep time O(n) instead of O(n log n).',
+        code: `def sortedArrayToBST(nums: list[int]):
+    def build(l: int, r: int):
+        if l > r:
+            return None
+        mid = (l + r) // 2
+        return TreeNode(nums[mid], build(l, mid - 1), build(mid + 1, r))
+    return build(0, len(nums) - 1)`
+      },
+      {
+        id: 'p38-bst-from-preorder', tab: 'serialize', num: 38, title: 'Construct Binary Search Tree from Preorder Traversal', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Pass an upper bound down the recursion. If preorder[i] exceeds bound, return None; otherwise create root and recurse left with bound = root.val, then right with bound = parent_bound.',
+        trick: 'Only an upper bound is needed! Runs in O(n) time without sorting.',
+        code: `def bstFromPreorder(preorder: list[int]):
+    i = 0
+    def build(bound: float):
+        nonlocal i
+        if i == len(preorder) or preorder[i] > bound:
+            return None
+        val = preorder[i]
+        i += 1
+        root = TreeNode(val)
+        root.left = build(val)
+        root.right = build(bound)
+        return root
+    return build(float('inf'))`
+      },
+
+      // ---------------- TAB 5: BST (17) ----------------
+      {
+        id: 'p39-search-bst', tab: 'bst', num: 39, title: 'Search in a Binary Search Tree', difficulty: 'Easy',
+        time: 'O(h)', space: 'O(1)',
+        intuition: 'Iteratively walk left if val < root.val, right if val > root.val, or return root when equal.',
+        trick: 'Iterative loop gives O(1) space.',
+        code: `def searchBST(root, val: int):
+    while root and root.val != val:
+        root = root.left if val < root.val else root.right
+    return root`
+      },
+      {
+        id: 'p40-insert-bst', tab: 'bst', num: 40, title: 'Insert into a Binary Search Tree', difficulty: 'Medium',
+        time: 'O(h)', space: 'O(h)',
+        intuition: 'Recurse left or right until hitting None, then return TreeNode(val) so the parent links it automatically.',
+        trick: 'Returning root at the end cleanly handles inserting into an empty tree.',
+        code: `def insertIntoBST(root, val: int):
+    if not root:
+        return TreeNode(val)
+    if val < root.val:
+        root.left = insertIntoBST(root.left, val)
+    else:
+        root.right = insertIntoBST(root.right, val)
+    return root`
+      },
+      {
+        id: 'p41-delete-bst', tab: 'bst', num: 41, title: 'Delete Node in a BST', difficulty: 'Medium',
+        time: 'O(h)', space: 'O(h)',
+        intuition: 'Find key. If 0 or 1 child, return the non-null child. If 2 children, find the inorder successor (leftmost node of root.right), copy its value into root, and delete the successor from root.right.',
+        trick: 'Copying successor.val avoids complex pointer rewiring when the successor is deep in the right subtree.',
+        code: `def deleteNode(root, key: int):
+    if not root:
+        return None
+    if key < root.val:
+        root.left = deleteNode(root.left, key)
+    elif key > root.val:
+        root.right = deleteNode(root.right, key)
+    else:
+        if not root.left:  return root.right
+        if not root.right: return root.left
+        succ = root.right
+        while succ.left:
+            succ = succ.left
+        root.val = succ.val
+        root.right = deleteNode(root.right, succ.val)
+    return root`
+      },
+      {
+        id: 'p42-validate-bst', tab: 'bst', num: 42, title: 'Validate Binary Search Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Pass valid (low, high) open bounds down the tree. Left child must lie in (low, root.val); right child must lie in (root.val, high).',
+        trick: 'Strict inequality (lo < node.val < hi) rejects duplicate values as required by BST definition.',
+        code: `def isValidBST(root) -> bool:
+    def valid(node, lo: float, hi: float) -> bool:
+        if not node:
+            return True
+        if not (lo < node.val < hi):
+            return False
+        return valid(node.left, lo, node.val) and valid(node.right, node.val, hi)
+    return valid(root, float('-inf'), float('inf'))`
+      },
+      {
+        id: 'p43-kth-smallest-bst', tab: 'bst', num: 43, title: 'Kth Smallest Element in a BST', difficulty: 'Medium',
+        time: 'O(h + k)', space: 'O(h)',
+        intuition: 'Iterative inorder traversal visits BST nodes in ascending order. Decrement k on each pop and return immediately when k == 0.',
+        trick: 'Stops after k pops instead of traversing all n nodes.',
+        code: `def kthSmallest(root, k: int) -> int:
+    stack, curr = [], root
+    while curr or stack:
+        while curr:
+            stack.append(curr)
+            curr = curr.left
+        curr = stack.pop()
+        k -= 1
+        if k == 0:
+            return curr.val
+        curr = curr.right
+    return -1`
+      },
+      {
+        id: 'p44-sorted-arr-bst-2', syncId: 'sorted-array-to-bst', crossRef: 'Also in Serialization / Construction',
+        tab: 'bst', num: 44, title: 'Convert Sorted Array to Binary Search Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(log n)',
+        intuition: 'Divide-and-conquer midpoint selection (synced with #37) builds a height-balanced BST directly from a sorted array.',
+        trick: 'Midpoint choice guarantees |left_height - right_height| <= 1 at every node.',
+        code: `def sortedArrayToBST(nums: list[int]):
+    def build(l: int, r: int):
+        if l > r:
+            return None
+        mid = (l + r) // 2
+        return TreeNode(nums[mid], build(l, mid - 1), build(mid + 1, r))
+    return build(0, len(nums) - 1)`
+      },
+      {
+        id: 'p45-lca-bst-2', syncId: 'lca-bst', crossRef: 'Also in Lowest Common Ancestor',
+        tab: 'bst', num: 45, title: 'Lowest Common Ancestor of a Binary Search Tree', difficulty: 'Medium',
+        time: 'O(h)', space: 'O(1)',
+        intuition: 'Walk down the BST (synced with #31) until p and q diverge to opposite sides of root (or one equals root).',
+        trick: 'O(1) space iterative loop.',
+        code: `def lowestCommonAncestor(root, p, q):
+    while root:
+        if p.val < root.val and q.val < root.val:
+            root = root.left
+        elif p.val > root.val and q.val > root.val:
+            root = root.right
+        else:
+            return root`
+      },
+      {
+        id: 'p46-trim-bst', tab: 'bst', num: 46, title: 'Trim a Binary Search Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'If root.val < low, root and its entire left subtree are too small—return trimBST(root.right). If root.val > high, return trimBST(root.left). Otherwise trim both children.',
+        trick: 'BST ordering lets you discard entire subtrees in O(1).',
+        code: `def trimBST(root, low: int, high: int):
+    if not root:
+        return None
+    if root.val < low:
+        return trimBST(root.right, low, high)
+    if root.val > high:
+        return trimBST(root.left, low, high)
+    root.left = trimBST(root.left, low, high)
+    root.right = trimBST(root.right, low, high)
+    return root`
+      },
+      {
+        id: 'p47-balance-bst', tab: 'bst', num: 47, title: 'Balance a Binary Search Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Inorder traverse the BST to collect sorted node values, then rebuild a balanced BST by recursively picking the midpoint.',
+        trick: 'Combines Inorder Traversal + Sorted Array to BST in O(n).',
+        code: `def balanceBST(root):
+    vals = []
+    def inorder(node):
+        if not node:
+            return
+        inorder(node.left)
+        vals.append(node.val)
+        inorder(node.right)
+    inorder(root)
+
+    def build(l: int, r: int):
+        if l > r:
+            return None
+        mid = (l + r) // 2
+        return TreeNode(vals[mid], build(l, mid - 1), build(mid + 1, r))
+    return build(0, len(vals) - 1)`
+      },
+      {
+        id: 'p48-two-sum-iv', tab: 'bst', num: 48, title: 'Two Sum IV - Input is a BST', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Traverse the tree while storing visited values in a set seen. If k - node.val is in seen, return True immediately.',
+        trick: 'Clean O(n) DFS with early exit.',
+        code: `def findTarget(root, k: int) -> bool:
+    seen = set()
+    def dfs(node) -> bool:
+        if not node:
+            return False
+        if (k - node.val) in seen:
+            return True
+        seen.add(node.val)
+        return dfs(node.left) or dfs(node.right)
+    return dfs(root)`
+      },
+      {
+        id: 'p49-min-abs-diff', tab: 'bst', num: 49, title: 'Minimum Absolute Difference in BST', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Because inorder traversal is sorted, the minimum absolute difference MUST occur between two adjacent inorder nodes. Track prev during inorder DFS.',
+        trick: 'No need to store all values in a list—just keep prev = None.',
+        code: `def getMinimumDifference(root) -> int:
+    prev = None
+    best = float('inf')
+    def inorder(node):
+        nonlocal prev, best
+        if not node:
+            return
+        inorder(node.left)
+        if prev is not None:
+            best = min(best, node.val - prev)
+        prev = node.val
+        inorder(node.right)
+    inorder(root)
+    return best`
+      },
+      {
+        id: 'p50-range-sum-bst', tab: 'bst', num: 50, title: 'Range Sum of BST', difficulty: 'Easy',
+        time: 'O(n) worst / O(h + k) pruned', space: 'O(h)',
+        intuition: 'Prune branches using BST bounds: only visit root.left if root.val > low, and only visit root.right if root.val < high.',
+        trick: 'Pruning skips entire subtrees outside [low, high].',
+        code: `def rangeSumBST(root, low: int, high: int) -> int:
+    if not root:
+        return 0
+    if root.val < low:
+        return rangeSumBST(root.right, low, high)
+    if root.val > high:
+        return rangeSumBST(root.left, low, high)
+    return root.val + rangeSumBST(root.left, low, high) + rangeSumBST(root.right, low, high)`
+      },
+      {
+        id: 'p51-recover-bst', tab: 'bst', num: 51, title: 'Recover Binary Search Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'During inorder traversal, two swapped nodes create 1 or 2 inversions where prev.val > node.val. Record first = prev on the first inversion and second = node on every inversion, then swap first.val and second.val.',
+        trick: 'Updating second = node on both adjacent (1 inversion) and non-adjacent (2 inversions) cases handles both cleanly!',
+        code: `def recoverTree(root) -> None:
+    first = second = prev = None
+    def inorder(node):
+        nonlocal first, second, prev
+        if not node:
+            return
+        inorder(node.left)
+        if prev and prev.val > node.val:
+            if not first:
+                first = prev
+            second = node
+        prev = node
+        inorder(node.right)
+    inorder(root)
+    first.val, second.val = second.val, first.val`
+      },
+      {
+        id: 'p52-bst-iterator', tab: 'bst', num: 52, title: 'Binary Search Tree Iterator', difficulty: 'Medium',
+        time: 'O(1) amortized next()', space: 'O(h)',
+        intuition: 'Controlled iterative inorder traversal: push the left spine onto self.stack. On next(), pop node, push the left spine of node.right, and return node.val.',
+        trick: 'Each node is pushed and popped once over the entire iteration → O(1) amortized time and O(h) memory.',
+        code: `class BSTIterator:
+    def __init__(self, root):
+        self.stack = []
+        self._push_left(root)
+
+    def _push_left(self, node) -> None:
+        while node:
+            self.stack.append(node)
+            node = node.left
+
+    def next(self) -> int:
+        node = self.stack.pop()
+        self._push_left(node.right)
+        return node.val
+
+    def hasNext(self) -> bool:
+        return bool(self.stack)`
+      },
+      {
+        id: 'p53-closest-bst-val', tab: 'bst', num: 53, title: 'Closest Binary Search Tree Value', difficulty: 'Easy',
+        time: 'O(h)', space: 'O(1)',
+        intuition: 'Walk down the BST comparing abs(root.val - target) with closest (breaking ties by smaller value), moving left if target < root.val else right.',
+        trick: 'Tuple comparison (abs(root.val - target), root.val) automatically breaks ties in favor of the smaller value!',
+        code: `def closestValue(root, target: float) -> int:
+    closest = root.val
+    while root:
+        if (abs(root.val - target), root.val) < (abs(closest - target), closest):
+            closest = root.val
+        root = root.left if target < root.val else root.right
+    return closest`
+      },
+      {
+        id: 'p54-find-mode-bst', tab: 'bst', num: 54, title: 'Find Mode in Binary Search Tree', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Inorder traversal groups equal values consecutively! Track prev_val, cur_count, and max_count to collect modes in one pass without a frequency HashMap.',
+        trick: 'Reset modes = [node.val] when cur_count > max_count; append when cur_count == max_count.',
+        code: `def findMode(root) -> list[int]:
+    prev = None
+    cur_cnt = max_cnt = 0
+    modes = []
+
+    def inorder(node):
+        nonlocal prev, cur_cnt, max_cnt, modes
+        if not node:
+            return
+        inorder(node.left)
+        cur_cnt = cur_cnt + 1 if node.val == prev else 1
+        prev = node.val
+        if cur_cnt > max_cnt:
+            max_cnt = cur_cnt
+            modes = [node.val]
+        elif cur_cnt == max_cnt:
+            modes.append(node.val)
+        inorder(node.right)
+
+    inorder(root)
+    return modes`
+      },
+      {
+        id: 'p55-unique-bst', tab: 'bst', num: 55, title: 'Unique Binary Search Trees', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n)',
+        intuition: 'Catalan number DP: with nodes 1..k, choosing root r leaves r - 1 nodes on the left and k - r nodes on the right, so dp[k] = sum(dp[r-1] * dp[k-r]).',
+        trick: 'Base cases dp[0] = dp[1] = 1.',
+        code: `def numTrees(n: int) -> int:
+    dp = [0] * (n + 1)
+    dp[0] = dp[1] = 1
+    for nodes in range(2, n + 1):
+        for root in range(1, nodes + 1):
+            dp[nodes] += dp[root - 1] * dp[nodes - root]
+    return dp[n]`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INLINE SVG TREE RENDERER & VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function renderSvgTree(nodes, edges, opts = {}) {
+      const width = opts.width || 440;
+      const height = opts.height || 195;
+      const nodeMap = {};
+      nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      const edgeSvg = edges.map(([u, v, dashed]) => {
+        const a = nodeMap[u], b = nodeMap[v];
+        if (!a || !b) return '';
+        const stroke = dashed ? '#475569' : '#334155';
+        const dashAttr = dashed ? 'stroke-dasharray="4 4"' : '';
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="2" ${dashAttr} />`;
+      }).join('');
+
+      const nodeSvg = nodes.map(n => {
+        const isActive = opts.active === n.id;
+        const isVisited = opts.visited && opts.visited.includes(n.id);
+        const isEmerald = opts.emerald && opts.emerald.includes(n.id);
+        const isAmber = opts.amber && opts.amber.includes(n.id);
+        const isError = opts.error === n.id;
+        const isDim = opts.dim && opts.dim.includes(n.id);
+
+        let fill = '#141a24', stroke = '#334155', textFill = '#e2e8f0';
+        if (isError)       { fill = '#4c0519'; stroke = '#f43f5e'; textFill = '#fecdd3'; }
+        else if (isActive) { fill = '#083344'; stroke = '#22d3ee'; textFill = '#ecfeff'; }
+        else if (isEmerald){ fill = '#064e3b'; stroke = '#34d399'; textFill = '#d1fae5'; }
+        else if (isAmber)  { fill = '#451a03'; stroke = '#fbbf24'; textFill = '#fef3c7'; }
+        else if (isVisited){ fill = '#1e1b4b'; stroke = '#818cf8'; textFill = '#e0e7ff'; }
+
+        const opacity = isDim ? '0.3' : '1';
+        const badge = opts.badges && opts.badges[n.id]
+          ? `<text x="${n.x}" y="${n.y - 23}" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">${escapeHtml(opts.badges[n.id])}</text>`
+          : '';
+        const sub = opts.subs && opts.subs[n.id]
+          ? `<text x="${n.x}" y="${n.y + 30}" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-family="JetBrains Mono, monospace">${escapeHtml(opts.subs[n.id])}</text>`
+          : '';
+
+        return `
+          <g class="svg-node" opacity="${opacity}">
+            <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${isActive || isError || isEmerald ? 2.5 : 1.8}" />
+            <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" fill="${textFill}" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(n.label)}</text>
+            ${badge}
+            ${sub}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full overflow-x-auto flex justify-center">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[480px] h-auto select-none">
+            ${edgeSvg}
+            ${nodeSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildVisualizerData(tab, mode) {
+      // 1. DFS TRAVERSALS (DUAL-MODE)
+      if (tab === 'dfs') {
+        if (mode === 'A') {
+          const nodes = [
+            { id: 4, label: '4', x: 220, y: 34 },
+            { id: 2, label: '2', x: 120, y: 92 },
+            { id: 6, label: '6', x: 320, y: 92 },
+            { id: 1, label: '1', x: 70,  y: 152 },
+            { id: 3, label: '3', x: 170, y: 152 },
+            { id: 5, label: '5', x: 270, y: 152 },
+            { id: 7, label: '7', x: 370, y: 152 }
+          ];
+          const edges = [[4,2],[4,6],[2,1],[2,3],[6,5],[6,7]];
+          const order = [1, 2, 3, 4, 5, 6, 7];
+          const stacks = [[4,2,1],[4,2],[4,2,3],[4],[4,6,5],[4,6],[4,6,7]];
+          const steps = [{
+            nodes, edges, active: 4, visited: [],
+            vars: { stack: '[4]', output: '[]' },
+            msg: 'Inorder DFS (Left → Root → Right): Start at root 4 and dive all the way left.'
+          }];
+          order.forEach((val, idx) => {
+            steps.push({
+              nodes, edges, active: val, visited: order.slice(0, idx), emerald: [val],
+              vars: { visiting: val, call_stack: `[${stacks[idx].join(', ')}]`, output: `[${order.slice(0, idx + 1).join(', ')}]` },
+              msg: `Pop & visit node ${val}. Append ${val} to output → [${order.slice(0, idx + 1).join(', ')}].`
+            });
+          });
+          return { title: 'Inorder DFS Traversal (Left → Root → Right)', subtitle: 'Tree = [4, 2, 6, 1, 3, 5, 7] (Produces sorted order for BST!)', steps };
+        } else {
+          const nodes = [
+            { id: 'r',  label: '-10', x: 220, y: 34 },
+            { id: 'l',  label: '9',   x: 130, y: 95 },
+            { id: 'ri', label: '20',  x: 310, y: 95 },
+            { id: 'rl', label: '15',  x: 255, y: 156 },
+            { id: 'rr', label: '7',   x: 365, y: 156 }
+          ];
+          const edges = [['r','l'],['r','ri'],['ri','rl'],['ri','rr']];
+          const steps = [
+            { nodes, edges, active: 'l', emerald: [], badges: { l: 'gain=9' }, vars: { node: 9, left_gain: 0, right_gain: 0, node_path: 9, global_max: 9 }, msg: 'Leaf 9: node_path = 9, global_max = 9. Return gain 9 to parent -10.' },
+            { nodes, edges, active: 'rl', visited: ['l'], badges: { l: '9', rl: 'gain=15' }, vars: { node: 15, node_path: 15, global_max: 15 }, msg: 'Leaf 15: node_path = 15, global_max = 15. Return gain 15 to parent 20.' },
+            { nodes, edges, active: 'rr', visited: ['l','rl'], badges: { l: '9', rl: '15', rr: 'gain=7' }, vars: { node: 7, node_path: 7, global_max: 15 }, msg: 'Leaf 7: node_path = 7, global_max stays 15. Return gain 7 to parent 20.' },
+            { nodes, edges, active: 'ri', visited: ['l'], emerald: ['rl','ri','rr'], badges: { l: '9', ri: 'path=42!' }, vars: { node: 20, left_gain: 15, right_gain: 7, node_path: '15+20+7=42', global_max: 42 }, msg: 'Node 20: arch path 15 + 20 + 7 = 42! global_max updates to 42. Return single-branch gain 20 + 15 = 35.' },
+            { nodes, edges, active: 'r', emerald: ['rl','ri','rr'], badges: { r: 'path=34', ri: 'max=42' }, vars: { node: -10, left_gain: 9, right_gain: 35, node_path: '9-10+35=34', global_max: 42 }, msg: 'Root -10: arch path 9 + (-10) + 35 = 34 < 42. Final global_max = 42!' }
+          ];
+          return { title: 'Binary Tree Maximum Path Sum (Bottom-Up DFS)', subtitle: 'Tree = [-10, 9, 20, null, null, 15, 7]  =>  42', steps };
+        }
+      }
+
+      // 2. BFS / LEVEL-ORDER
+      if (tab === 'bfs') {
+        const nodes = [
+          { id: 1, label: '1', x: 220, y: 34 },
+          { id: 2, label: '2', x: 135, y: 95 },
+          { id: 3, label: '3', x: 305, y: 95 },
+          { id: 5, label: '5', x: 180, y: 156 },
+          { id: 4, label: '4', x: 350, y: 156 }
+        ];
+        const edges = [[1,2],[1,3],[2,5],[3,4]];
+        const steps = [
+          { nodes, edges, active: 1, emerald: [1], vars: { level: 0, deque: '[1]', level_size: 1, right_view: '[1]' }, msg: 'Level 0 (size 1): Pop 1 (last in level → Right View!). Enqueue children 2, 3.' },
+          { nodes, edges, active: 2, visited: [1], emerald: [1], vars: { level: 1, deque: '[3, 5]', popped: 2, right_view: '[1]' }, msg: 'Level 1 (size 2): Pop 2 (i=0, not last). Enqueue right child 5.' },
+          { nodes, edges, active: 3, visited: [1,2], emerald: [1,3], vars: { level: 1, deque: '[5, 4]', popped: 3, right_view: '[1, 3]' }, msg: 'Level 1 (size 2): Pop 3 (i=1, last in level → Right View!). Enqueue right child 4.' },
+          { nodes, edges, active: 5, visited: [1,2,3], emerald: [1,3], vars: { level: 2, deque: '[4]', popped: 5, right_view: '[1, 3]' }, msg: 'Level 2 (size 2): Pop 5 (i=0, not last). No children.' },
+          { nodes, edges, active: 4, visited: [1,2,3,5], emerald: [1,3,4], vars: { level: 2, deque: '[]', popped: 4, right_view: '[1, 3, 4]' }, msg: 'Level 2 (size 2): Pop 4 (i=1, last in level → Right View!). Queue empty → Return [1, 3, 4]!' }
+        ];
+        return { title: 'Level Order & Right Side View (BFS deque)', subtitle: 'Tree = [1, 2, 3, null, 5, null, 4]  =>  Right Side View [1, 3, 4]', steps };
+      }
+
+      // 3. LOWEST COMMON ANCESTOR
+      if (tab === 'lca') {
+        const nodes = [
+          { id: 3, label: '3', x: 220, y: 28 },
+          { id: 5, label: '5', x: 130, y: 80 },
+          { id: 1, label: '1', x: 310, y: 80 },
+          { id: 6, label: '6', x: 80,  y: 134 },
+          { id: 2, label: '2', x: 180, y: 134 },
+          { id: 0, label: '0', x: 270, y: 134 },
+          { id: 8, label: '8', x: 355, y: 134 },
+          { id: 7, label: '7', x: 150, y: 180 },
+          { id: 4, label: '4', x: 210, y: 180 }
+        ];
+        const edges = [[3,5],[3,1],[5,6],[5,2],[1,0],[1,8],[2,7],[2,4]];
+        const steps = [
+          { nodes, edges, active: 6, amber: [6, 4], badges: { 6: 'ret 6' }, vars: { target: 'LCA(6, 4)', node: 6, return: 'Node(6)' }, msg: 'DFS reaches target p = 6 → immediately return Node(6) upward to parent 5.' },
+          { nodes, edges, active: 4, visited: [6], amber: [6, 4], badges: { 6: '6', 4: 'ret 4' }, vars: { target: 'LCA(6, 4)', node: 4, return: 'Node(4)' }, msg: 'In right subtree of 5, DFS reaches target q = 4 → return Node(4) to parent 2.' },
+          { nodes, edges, active: 2, visited: [6, 4], amber: [6, 4], badges: { 6: '6', 2: 'L=None, R=4' }, vars: { node: 2, left: 'None', right: '4', return: 'Node(4)' }, msg: 'Node 2 receives left=None, right=4 → bubbles up Node(4) to parent 5.' },
+          { nodes, edges, active: 5, emerald: [5], amber: [6, 4], badges: { 5: 'L=6 & R=4 → LCA!' }, vars: { node: 5, left: '6', right: '4', lca: 'Node(5)!' }, msg: 'Node 5 receives BOTH non-null (L=6, R=4)! Node 5 is the split point → return Node(5)!' },
+          { nodes, edges, active: 3, emerald: [5], dim: [1, 0, 8], badges: { 3: 'L=5, R=None', 5: 'LCA = 5' }, vars: { node: 3, left: '5', right: 'None', final_lca: '5' }, msg: 'Root 3 receives left=5, right=None → returns final LCA = Node(5)!' }
+        ];
+        return { title: 'Lowest Common Ancestor of a Binary Tree', subtitle: 'Find LCA(6, 4) — Bottom-up non-null signals meeting at Node 5', steps };
+      }
+
+      // 4. SERIALIZATION / CONSTRUCTION
+      if (tab === 'serialize') {
+        const allNodes = [
+          { id: 3,  label: '3',  x: 220, y: 34 },
+          { id: 9,  label: '9',  x: 130, y: 95 },
+          { id: 20, label: '20', x: 310, y: 95 },
+          { id: 15, label: '15', x: 255, y: 156 },
+          { id: 7,  label: '7',  x: 365, y: 156 }
+        ];
+        const steps = [
+          { nodes: [allNodes[0]], edges: [], active: 3, vars: { pre_idx: '0 (val=3)', inorder_split: '[9] | 3 | [15, 20, 7]' }, msg: 'preorder[0] = 3 is root! Inorder splits into left=[9] and right=[15, 20, 7].' },
+          { nodes: allNodes.slice(0, 2), edges: [[3,9]], active: 9, visited: [3], vars: { pre_idx: '1 (val=9)', inorder_split: '[] | 9 | []' }, msg: 'preorder[1] = 9 builds 3.left. Both halves empty → leaf node 9.' },
+          { nodes: allNodes.slice(0, 3), edges: [[3,9],[3,20]], active: 20, visited: [3,9], vars: { pre_idx: '2 (val=20)', inorder_split: '[15] | 20 | [7]' }, msg: 'preorder[2] = 20 builds 3.right. Inorder splits into left=[15] and right=[7].' },
+          { nodes: allNodes.slice(0, 4), edges: [[3,9],[3,20],[20,15]], active: 15, visited: [3,9,20], vars: { pre_idx: '3 (val=15)', inorder_split: '[] | 15 | []' }, msg: 'preorder[3] = 15 builds 20.left.' },
+          { nodes: allNodes, edges: [[3,9],[3,20],[20,15],[20,7]], active: 7, emerald: [3,9,20,15,7], vars: { pre_idx: '4 (val=7)', status: 'Tree Complete!' }, msg: 'preorder[4] = 7 builds 20.right. Full binary tree reconstructed in O(n)!' }
+        ];
+        return { title: 'Construct Tree from Preorder & Inorder', subtitle: 'preorder = [3, 9, 20, 15, 7], inorder = [9, 3, 15, 20, 7]', steps };
+      }
+
+      // 5. BST (DUAL-MODE)
+      if (mode === 'A') {
+        const nodes = [
+          { id: 5, label: '5', x: 220, y: 34 },
+          { id: 1, label: '1', x: 130, y: 95 },
+          { id: 7, label: '7', x: 310, y: 95 },
+          { id: 3, label: '3', x: 255, y: 156 },
+          { id: 8, label: '8', x: 365, y: 156 }
+        ];
+        const edges = [[5,1],[5,7],[7,3],[7,8]];
+        const steps = [
+          { nodes, edges, active: 5, subs: { 5: '(-∞, +∞)' }, vars: { node: 5, bounds: '(-∞, +∞)', valid: 'True' }, msg: 'Root 5 checked against (-∞, +∞) → Valid!' },
+          { nodes, edges, active: 1, visited: [5], subs: { 5: '(-∞, +∞)', 1: '(-∞, 5)' }, vars: { node: 1, bounds: '(-∞, 5)', valid: 'True' }, msg: 'Left child 1 checked against (-∞, 5) → Valid!' },
+          { nodes, edges, active: 7, visited: [5,1], subs: { 7: '(5, +∞)' }, vars: { node: 7, bounds: '(5, +∞)', valid: 'True' }, msg: 'Right child 7 checked against (5, +∞) → Valid!' },
+          { nodes, edges, error: 3, visited: [5,1,7], subs: { 3: '(5, 7) ✗' }, vars: { node: 3, bounds: '(5, 7)', valid: 'FALSE! (3 <= 5)' }, msg: 'VIOLATION at node 3! Even though 3 < 7, it is in the right subtree of 5 so it violates low=5 → Return False!' }
+        ];
+        return { title: 'Validate BST (Range Bounds: low < val < high)', subtitle: 'Catches subtle violation: node 3 in right subtree of root 5', steps };
+      } else {
+        const baseNodes = [
+          { id: 5, label: '5', x: 220, y: 34 },
+          { id: 3, label: '3', x: 130, y: 95 },
+          { id: 8, label: '8', x: 310, y: 95 },
+          { id: 6, label: '6', x: 255, y: 156 },
+          { id: 9, label: '9', x: 365, y: 156 }
+        ];
+        const steps = [
+          { nodes: baseNodes, edges: [[5,3],[5,8],[8,6],[8,9]], active: 5, vars: { delete_key: 5, children: '2 children (3 & 8)' }, msg: 'Target node 5 has 2 children! We must replace it with its inorder successor (leftmost node of right subtree).' },
+          { nodes: baseNodes, edges: [[5,3],[5,8],[8,6],[8,9]], active: 6, amber: [5], emerald: [6], badges: { 6: 'Inorder Succ!' }, vars: { search_right: '8 → 6', successor: 6 }, msg: 'Walk right once (8), then left as far as possible → Inorder successor is node 6.' },
+          {
+            nodes: [{ ...baseNodes[0], label: '6' }, baseNodes[1], baseNodes[2], baseNodes[3], baseNodes[4]],
+            edges: [[5,3],[5,8],[8,6],[8,9]], active: 5, emerald: [5], amber: [6], badges: { 5: 'Copied 6', 6: 'Delete dup' },
+            vars: { action: 'root.val = 6', next: 'deleteNode(root.right, 6)' },
+            msg: 'Copy successor value 6 into root, then recursively delete duplicate 6 from right subtree.'
+          },
+          {
+            nodes: [{ ...baseNodes[0], label: '6' }, baseNodes[1], baseNodes[2], baseNodes[4]],
+            edges: [[5,3],[5,8],[8,9]], emerald: [5,3,8,9],
+            vars: { status: 'Deleted!', bst_valid: 'True (3 < 6 < 8 < 9)' },
+            msg: 'Duplicate leaf 6 removed! BST property is completely preserved.'
+          }
+        ];
+        return { title: 'Delete Node in a BST (2-Child Case)', subtitle: 'Delete key = 5 via Inorder Successor replacement', steps };
+      }
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'nonlocal', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'iter', 'next', 'enumerate',
+        'sorted', 'deque', 'defaultdict', 'TreeNode'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'binary_tree_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.syncId || p.id)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p1-inorder', 'p19-level-order', 'p30-lca-bt', 'p34-build-pre-in', 'p42-validate-bst']),
+      viz: {
+        dfs:       { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        bfs:       { step: 0, speed: 1200, timer: null, data: null },
+        lca:       { step: 0, speed: 1300, timer: null, data: null },
+        serialize: { step: 0, speed: 1300, timer: null, data: null },
+        bst:       { mode: 'A', step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    const VIZ_MODES = {
+      dfs: [{ id: 'A', label: 'Mode A: Inorder DFS' }, { id: 'B', label: 'Mode B: Max Path Sum' }],
+      bst: [{ id: 'A', label: 'Mode A: Validate BST' }, { id: 'B', label: 'Mode B: Delete Node' }]
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.syncId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      stage.innerHTML = renderSvgTree(step.nodes, step.edges, {
+        active: step.active,
+        visited: step.visited,
+        emerald: step.emerald,
+        amber: step.amber,
+        error: step.error,
+        dim: step.dim,
+        badges: step.badges,
+        subs: step.subs
+      });
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 5 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Binary Tree &amp; BST Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              5 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+      const modes = VIZ_MODES[tab];
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive SVG Tree Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Tree Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              ${modes ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                  ${modes.map(m => `
+                    <button data-viz-mode="${tab}:${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                      v.mode === m.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                    }">${m.label}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

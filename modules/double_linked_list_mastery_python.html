@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double Linked List Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f19',
+            card: '#111827',
+            cardAlt: '#0e1422',
+            elevated: '#182234',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-node {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            prev ⇄ next
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Double Linked List Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">2 Patterns • 8 Unique Problems (9 Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 8 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Pills + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 8 unique Double Linked List problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="basic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Basic DLL Operations (6)</button>
+        <button data-tab="merge" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Merge / Sort / Reorder (3)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 8 completed Double Linked List problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Sentinel Head & Tail Dummies',
+        accent: 'text-cyan-400',
+        detail: 'Wire self.head.next = self.tail and self.tail.prev = self.head on init. Every real node always has a non-None prev and next, eliminating all boundary checks in O(1) insert/delete.'
+      },
+      {
+        title: '2. O(1) Unlink & Splice (4-Pointer Rule)',
+        accent: 'text-emerald-400',
+        detail: 'To insert node after prev: save nxt = prev.next, wire node.prev = prev and node.next = nxt FIRST, then set prev.next = node and nxt.prev = node. Unlink is simply node.prev.next, node.next.prev = node.next, node.prev.'
+      },
+      {
+        title: '3. DLL + HashMap = O(1) Cache',
+        accent: 'text-amber-400',
+        detail: 'A HashMap maps key → DNode for O(1) direct access, while the DLL maintains recency order for O(1) promotion to front and O(1) eviction from tail (LRU Cache).'
+      },
+      {
+        title: '4. Bucket / Frequency DLL Pattern',
+        accent: 'text-indigo-400',
+        detail: 'Group keys sharing the same frequency into a bucket node (holding a set of keys or a nested DLL). Moving a key from freq f to f ± 1 only inspects adjacent buckets in O(1) (LFU & All O`one).'
+      },
+      {
+        title: '5. Multilevel Flattening Pointer Hygiene',
+        accent: 'text-rose-400',
+        detail: 'When splicing a child list between curr and nxt, connect curr.next = child, child.prev = curr, tail.next = nxt, and (if nxt) nxt.prev = tail—and NEVER forget curr.child = None!'
+      },
+      {
+        title: '6. Two-Stack vs DLL Tradeoff',
+        accent: 'text-cyan-400',
+        detail: 'A DLL with a cursor node models a Text Editor intuitively, while two stacks (left/right of cursor) achieve the same O(1) edits with better cache locality. For Sorted List → BST, inorder simulation beats find-middle O(n log n) with O(n) time.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Sentinel Doubly Linked List Core',
+        dot: 'bg-cyan-400',
+        code: `class Node:
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None
+
+class SentinelDLL:
+    def __init__(self):
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.size = 0
+
+    def _remove(self, node: Node) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+        self.size -= 1
+
+    def _add_after(self, prev_node: Node, node: Node) -> None:
+        nxt = prev_node.next
+        node.prev, node.next = prev_node, nxt
+        prev_node.next = nxt.prev = node
+        self.size += 1
+
+    def _add_to_front(self, node: Node) -> None:
+        self._add_after(self.head, node)
+
+    def _pop_back(self) -> Node | None:
+        if self.size == 0:
+            return None
+        node = self.tail.prev
+        self._remove(node)
+        return node`
+      },
+      {
+        title: '2. DLL + HashMap Cache Skeleton (LRU)',
+        dot: 'bg-emerald-400',
+        code: `class LRUCacheSkeleton:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = {}  # key -> Node
+        self.dll = SentinelDLL()
+
+    def get(self, key: int) -> int:
+        if key not in self.cache:
+            return -1
+        node = self.cache[key]
+        self.dll._remove(node)
+        self.dll._add_to_front(node)
+        return node.val
+
+    def put(self, key: int, val: int) -> None:
+        if key in self.cache:
+            self.dll._remove(self.cache[key])
+        node = Node(key, val)
+        self.cache[key] = node
+        self.dll._add_to_front(node)
+        if len(self.cache) > self.cap:
+            evicted = self.dll._pop_back()
+            del self.cache[evicted.key]`
+      },
+      {
+        title: '3. Frequency Bucket DLL Skeleton (LFU / All O`one)',
+        dot: 'bg-indigo-400',
+        code: `class Bucket:
+    def __init__(self, count: int):
+        self.count = count
+        self.keys = set()
+        self.prev = self.next = None
+
+# Maintain sorted buckets: head <-> Bucket(1) <-> Bucket(2) <-> tail
+def insert_bucket_after(prev_b: Bucket, new_b: Bucket) -> None:
+    nxt = prev_b.next
+    new_b.prev, new_b.next = prev_b, nxt
+    prev_b.next = nxt.prev = new_b
+
+def remove_bucket(b: Bucket) -> None:
+    b.prev.next, b.next.prev = b.next, b.prev`
+      },
+      {
+        title: '4. Iterative Multilevel Flatten Template',
+        dot: 'bg-amber-400',
+        code: `def flatten_iterative(head):
+    curr = head
+    while curr:
+        if curr.child:
+            nxt = curr.next
+            child = curr.child
+            # Find tail of child list
+            tail = child
+            while tail.next:
+                tail = tail.next
+            # Splice child between curr and nxt
+            curr.next = child
+            child.prev = curr
+            curr.child = None  # Never forget!
+            tail.next = nxt
+            if nxt:
+                nxt.prev = tail
+        curr = curr.next
+    return head`
+      }
+    ];
+
+    const PATTERN_META = {
+      basic: {
+        name: 'Basic DLL Operations',
+        badge: 'Pattern 1 • 6 Problems',
+        desc: 'Maintain prev/next pointers for insert, delete, traversal; pair DLL + HashMap for O(1) cache ops.'
+      },
+      merge: {
+        name: 'Merge / Sort / Reorder',
+        badge: 'Pattern 2 • 3 Problems',
+        desc: 'Use prev/next pointers to merge, sort, reorder, flatten, or check pointer-based conditions.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 9 ROADMAP ENTRIES (8 UNIQUE PROBLEMS, PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: BASIC DLL OPERATIONS (6) ----------------
+      {
+        id: 'p1-browser-history', tab: 'basic', num: 1,
+        title: 'Design Browser History', difficulty: 'Medium',
+        time: 'O(1) visit, O(steps) back/forward', space: 'O(n)',
+        intuition: 'Maintain a Doubly Linked List of visited URLs and a self.curr pointer. On visit(url), attach a new node at curr.next (automatically discarding any forward history) and move curr forward.',
+        tricks: [
+          'Setting curr.next = new_node automatically orphans all old forward nodes for Python\'s garbage collector.',
+          'Loop while steps > 0 and self.curr.prev: (or .next) so requesting more steps than available stops cleanly at the boundary.'
+        ],
+        code: `class PageNode:
+    def __init__(self, url: str, prev=None, next=None):
+        self.url = url
+        self.prev = prev
+        self.next = next
+
+class BrowserHistory:
+    def __init__(self, homepage: str):
+        self.curr = PageNode(homepage)
+
+    def visit(self, url: str) -> None:
+        # Discard forward history by overwriting curr.next
+        new_node = PageNode(url, prev=self.curr)
+        self.curr.next = new_node
+        self.curr = new_node
+
+    def back(self, steps: int) -> str:
+        while steps > 0 and self.curr.prev:
+            self.curr = self.curr.prev
+            steps -= 1
+        return self.curr.url
+
+    def forward(self, steps: int) -> str:
+        while steps > 0 and self.curr.next:
+            self.curr = self.curr.next
+            steps -= 1
+        return self.curr.url`
+      },
+      {
+        id: 'p2-lru-cache', tab: 'basic', num: 2,
+        title: 'LRU Cache', difficulty: 'Medium',
+        time: 'O(1) get & put', space: 'O(capacity)',
+        intuition: 'Pair a HashMap (key → DNode) with a Sentinel Doubly Linked List ordered from Most Recently Used (head.next) to Least Recently Used (tail.prev). Every access removes and re-inserts at head.',
+        tricks: [
+          'Store both key and val on DNode so when evicting self.tail.prev you can delete its key from self.cache in O(1).',
+          'Sentinel head and tail eliminate every None check inside _remove and _insert_front.'
+        ],
+        code: `class DNode:
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = {}
+        self.head, self.tail = DNode(), DNode()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _remove(self, node: DNode) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _insert_front(self, node: DNode) -> None:
+        nxt = self.head.next
+        node.prev, node.next = self.head, nxt
+        self.head.next = nxt.prev = node
+
+    def get(self, key: int) -> int:
+        if key not in self.cache:
+            return -1
+        node = self.cache[key]
+        self._remove(node)
+        self._insert_front(node)
+        return node.val
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            self._remove(self.cache[key])
+        node = DNode(key, value)
+        self.cache[key] = node
+        self._insert_front(node)
+        if len(self.cache) > self.cap:
+            lru = self.tail.prev
+            self._remove(lru)
+            del self.cache[lru.key]`
+      },
+      {
+        id: 'p3-lfu-cache', tab: 'basic', num: 3,
+        title: 'LFU Cache', difficulty: 'Hard',
+        time: 'O(1) get & put', space: 'O(capacity)',
+        intuition: 'Maintain key_to_node (key → Node(key, val, freq)), freq_to_dll (freq → Sentinel DLL ordered by recency), and min_freq. On access, move node from freq to freq + 1; if freq == min_freq becomes empty, increment min_freq.',
+        tricks: [
+          'Handle capacity == 0 upfront in put() so you never try to evict from an empty cache.',
+          'When inserting a brand-new key, always reset self.min_freq = 1.'
+        ],
+        code: `from collections import defaultdict
+
+class LFUNode:
+    def __init__(self, key=0, val=0, freq=1):
+        self.key, self.val, self.freq = key, val, freq
+        self.prev = self.next = None
+
+class DList:
+    def __init__(self):
+        self.head, self.tail = LFUNode(), LFUNode()
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.size = 0
+
+    def add_front(self, node: LFUNode) -> None:
+        nxt = self.head.next
+        node.prev, node.next = self.head, nxt
+        self.head.next = nxt.prev = node
+        self.size += 1
+
+    def remove(self, node: LFUNode) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+        self.size -= 1
+
+    def pop_lru(self) -> LFUNode:
+        node = self.tail.prev
+        self.remove(node)
+        return node
+
+class LFUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.key_to_node = {}
+        self.freq_to_dll = defaultdict(DList)
+        self.min_freq = 0
+
+    def _touch(self, node: LFUNode) -> None:
+        old_freq = node.freq
+        self.freq_to_dll[old_freq].remove(node)
+        if old_freq == self.min_freq and self.freq_to_dll[old_freq].size == 0:
+            self.min_freq += 1
+        node.freq += 1
+        self.freq_to_dll[node.freq].add_front(node)
+
+    def get(self, key: int) -> int:
+        if key not in self.key_to_node:
+            return -1
+        node = self.key_to_node[key]
+        self._touch(node)
+        return node.val
+
+    def put(self, key: int, value: int) -> None:
+        if self.cap == 0:
+            return
+        if key in self.key_to_node:
+            node = self.key_to_node[key]
+            node.val = value
+            self._touch(node)
+            return
+        if len(self.key_to_node) == self.cap:
+            evicted = self.freq_to_dll[self.min_freq].pop_lru()
+            del self.key_to_node[evicted.key]
+        node = LFUNode(key, value, 1)
+        self.key_to_node[key] = node
+        self.freq_to_dll[1].add_front(node)
+        self.min_freq = 1`
+      },
+      {
+        id: 'p4-text-editor', tab: 'basic', num: 4,
+        title: 'Design a Text Editor', difficulty: 'Hard',
+        time: 'O(1) per char edit, O(k) cursor move', space: 'O(n)',
+        intuition: 'Use a Sentinel DLL where self.cursor points to the character immediately to the left of the blinking cursor (starting at self.head). Insertions/deletions splice right next to self.cursor in O(1).',
+        tricks: [
+          'Two-Stack Alternative: Keeping left_stack and right_stack gives identical O(1) edits and O(k) cursor moves with lower Python object overhead.',
+          'For _last_10(), walk backward up to 10 nodes from self.cursor until self.head and reverse the collected chars.'
+        ],
+        code: `class CharNode:
+    def __init__(self, ch=""):
+        self.ch = ch
+        self.prev = self.next = None
+
+class TextEditor:
+    def __init__(self):
+        self.head, self.tail = CharNode(), CharNode()
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.cursor = self.head  # Points to char immediately left of cursor
+
+    def addText(self, text: str) -> None:
+        for ch in text:
+            node = CharNode(ch)
+            nxt = self.cursor.next
+            node.prev, node.next = self.cursor, nxt
+            self.cursor.next = nxt.prev = node
+            self.cursor = node
+
+    def deleteText(self, k: int) -> int:
+        deleted = 0
+        while k > 0 and self.cursor is not self.head:
+            prev_node = self.cursor.prev
+            nxt_node = self.cursor.next
+            prev_node.next, nxt_node.prev = nxt_node, prev_node
+            self.cursor = prev_node
+            deleted += 1
+            k -= 1
+        return deleted
+
+    def _last_10(self) -> str:
+        res = []
+        curr = self.cursor
+        for _ in range(10):
+            if curr is self.head:
+                break
+            res.append(curr.ch)
+            curr = curr.prev
+        return "".join(reversed(res))
+
+    def cursorLeft(self, k: int) -> str:
+        while k > 0 and self.cursor is not self.head:
+            self.cursor = self.cursor.prev
+            k -= 1
+        return self._last_10()
+
+    def cursorRight(self, k: int) -> str:
+        while k > 0 and self.cursor.next is not self.tail:
+            self.cursor = self.cursor.next
+            k -= 1
+        return self._last_10()`
+      },
+      {
+        id: 'p5-circular-deque', tab: 'basic', num: 5,
+        title: 'Design Circular Deque', difficulty: 'Medium',
+        time: 'O(1) all operations', space: 'O(k)',
+        intuition: 'Wrap a Sentinel DLL with self.capacity = k and self.size = 0. Front operations splice after self.head; rear operations splice before self.tail—every method runs in strict O(1).',
+        tricks: [
+          'Always check isFull() before insertFront/insertLast and isEmpty() before deleteFront/deleteLast/getFront/getRear.',
+          'Sentinel head/tail eliminates empty-to-1 and 1-to-empty special cases.'
+        ],
+        code: `class Node:
+    def __init__(self, val=0):
+        self.val = val
+        self.prev = self.next = None
+
+class MyCircularDeque:
+    def __init__(self, k: int):
+        self.cap = k
+        self.size = 0
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _insert_between(self, a: Node, b: Node, val: int) -> None:
+        node = Node(val)
+        node.prev, node.next = a, b
+        a.next = b.prev = node
+        self.size += 1
+
+    def _remove(self, node: Node) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+        self.size -= 1
+
+    def insertFront(self, value: int) -> bool:
+        if self.isFull():
+            return False
+        self._insert_between(self.head, self.head.next, value)
+        return True
+
+    def insertLast(self, value: int) -> bool:
+        if self.isFull():
+            return False
+        self._insert_between(self.tail.prev, self.tail, value)
+        return True
+
+    def deleteFront(self) -> bool:
+        if self.isEmpty():
+            return False
+        self._remove(self.head.next)
+        return True
+
+    def deleteLast(self) -> bool:
+        if self.isEmpty():
+            return False
+        self._remove(self.tail.prev)
+        return True
+
+    def getFront(self) -> int:
+        return -1 if self.isEmpty() else self.head.next.val
+
+    def getRear(self) -> int:
+        return -1 if self.isEmpty() else self.tail.prev.val
+
+    def isEmpty(self) -> bool:
+        return self.size == 0
+
+    def isFull(self) -> bool:
+        return self.size == self.cap`
+      },
+      {
+        id: 'p6-flatten-basic', canonicalId: 'flatten-multilevel-dll', crossRef: 'Also in Merge / Sort / Reorder',
+        tab: 'basic', num: 6,
+        title: 'Flatten a Multilevel Doubly Linked List (Iterative O(1) Space)', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Walk curr forward. Whenever curr.child exists, find the tail of the child list, splice [child .. tail] between curr and curr.next, and clear curr.child = None. Continuing curr = curr.next naturally flattens deeper nested levels too!',
+        tricks: [
+          'NEVER forget curr.child = None—leaving stale child pointers fails the validator.',
+          'Synced with #9 in Merge / Sort / Reorder (which shows the Stack DFS alternative).'
+        ],
+        code: `def flatten(head):
+    curr = head
+    while curr:
+        if curr.child:
+            nxt = curr.next
+            child = curr.child
+
+            # Walk to the tail of the child list
+            tail = child
+            while tail.next:
+                tail = tail.next
+
+            # Splice child list between curr and nxt
+            curr.next = child
+            child.prev = curr
+            curr.child = None
+
+            tail.next = nxt
+            if nxt:
+                nxt.prev = tail
+
+        curr = curr.next
+    return head`
+      },
+
+      // ---------------- TAB 3: MERGE / SORT / REORDER (3) ----------------
+      {
+        id: 'p7-sorted-list-bst', tab: 'merge', num: 7,
+        title: 'Convert Sorted List to Binary Search Tree', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(log n) stack',
+        intuition: 'Simulate an inorder traversal using a single moving pointer self.curr. Count length n once, recursively build left subtree of size mid - left, create root from self.curr and advance self.curr = self.curr.next, then build right subtree.',
+        tricks: [
+          'Why this beats naive find-middle: finding the middle with fast/slow at every recursive level takes O(n log n) time; inorder simulation visits each list node exactly once for true O(n) time!',
+          'Using nonlocal curr (or self.curr) lets the recursive helper advance the list pointer across calls.'
+        ],
+        code: `def sortedListToBST(head):
+    # 1. Compute length in O(n)
+    n = 0
+    node = head
+    while node:
+        n += 1
+        node = node.next
+
+    curr = head
+
+    # 2. Inorder simulation in O(n) time, O(log n) stack
+    def build(left: int, right: int):
+        nonlocal curr
+        if left > right:
+            return None
+        mid = (left + right) // 2
+
+        left_sub = build(left, mid - 1)
+        root = TreeNode(curr.val)
+        curr = curr.next
+        root.left = left_sub
+        root.right = build(mid + 1, right)
+        return root
+
+    return build(0, n - 1)`
+      },
+      {
+        id: 'p8-all-oone', tab: 'merge', num: 8,
+        title: 'All O`one Data Structure', difficulty: 'Hard',
+        time: 'O(1) all operations', space: 'O(n)',
+        intuition: 'Maintain a sorted Doubly Linked List of Bucket(count, keys_set) nodes from smallest count (head.next) to largest count (tail.prev), plus a HashMap key → Bucket. inc/dec moves a key to the adjacent bucket (count ± 1) in O(1), deleting empty buckets.',
+        tricks: [
+          'Use next(iter(bucket.keys)) to retrieve any key from a Python set in O(1) without converting to a list.',
+          'Check if self.head.next is self.tail to return "" when the structure is empty.'
+        ],
+        code: `class Bucket:
+    def __init__(self, count: int):
+        self.count = count
+        self.keys = set()
+        self.prev = self.next = None
+
+class AllOne:
+    def __init__(self):
+        self.head, self.tail = Bucket(0), Bucket(0)
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.key_to_bucket = {}
+
+    def _insert_after(self, prev_b: Bucket, count: int) -> Bucket:
+        b = Bucket(count)
+        nxt = prev_b.next
+        b.prev, b.next = prev_b, nxt
+        prev_b.next = nxt.prev = b
+        return b
+
+    def _remove(self, b: Bucket) -> None:
+        b.prev.next, b.next.prev = b.next, b.prev
+
+    def inc(self, key: str) -> None:
+        if key not in self.key_to_bucket:
+            b = self.head.next
+            if b is self.tail or b.count != 1:
+                b = self._insert_after(self.head, 1)
+            b.keys.add(key)
+            self.key_to_bucket[key] = b
+        else:
+            curr = self.key_to_bucket[key]
+            nxt = curr.next
+            if nxt is self.tail or nxt.count != curr.count + 1:
+                nxt = self._insert_after(curr, curr.count + 1)
+            nxt.keys.add(key)
+            self.key_to_bucket[key] = nxt
+            curr.keys.remove(key)
+            if not curr.keys:
+                self._remove(curr)
+
+    def dec(self, key: str) -> None:
+        curr = self.key_to_bucket[key]
+        curr.keys.remove(key)
+        if curr.count == 1:
+            del self.key_to_bucket[key]
+        else:
+            prev_b = curr.prev
+            if prev_b is self.head or prev_b.count != curr.count - 1:
+                prev_b = self._insert_after(curr.prev, curr.count - 1)
+            prev_b.keys.add(key)
+            self.key_to_bucket[key] = prev_b
+        if not curr.keys:
+            self._remove(curr)
+
+    def getMaxKey(self) -> str:
+        if self.tail.prev is self.head:
+            return ""
+        return next(iter(self.tail.prev.keys))
+
+    def getMinKey(self) -> str:
+        if self.head.next is self.tail:
+            return ""
+        return next(iter(self.head.next.keys))`
+      },
+      {
+        id: 'p9-flatten-merge', canonicalId: 'flatten-multilevel-dll', crossRef: 'Also in Basic DLL Operations',
+        tab: 'merge', num: 9,
+        title: 'Flatten a Multilevel Doubly Linked List (Stack DFS Alternative)', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n) stack',
+        intuition: 'Treat the multilevel DLL as a binary tree (child = left, next = right) and run preorder DFS with a stack: push curr.next first, then curr.child so child is visited before next.',
+        tricks: [
+          'Contrast: Iterative splicing (#6) is O(1) space, whereas Stack DFS (#9) is O(n) space but avoids walking to child tails.',
+          'Always detach dummy.next.prev = None before returning dummy.next!'
+        ],
+        code: `def flatten_dfs(head):
+    if not head:
+        return None
+
+    dummy = Node(0, None, head, None)
+    prev = dummy
+    stack = [head]
+
+    while stack:
+        curr = stack.pop()
+        prev.next = curr
+        curr.prev = prev
+
+        # Push next first so child is processed first (preorder)
+        if curr.next:
+            stack.append(curr.next)
+        if curr.child:
+            stack.append(curr.child)
+            curr.child = None
+
+        prev = curr
+
+    dummy.next.prev = None
+    return dummy.next`
+      }
+    ];
+
+    // =========================================================================
+    // 3. DUAL-MODE INTERACTIVE VISUALIZER GENERATORS
+    // =========================================================================
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: BASIC DLL OPERATIONS ----------------
+      if (tab === 'basic') {
+        if (mode === 'A') {
+          // Mode A: Design Browser History
+          const steps = [
+            {
+              type: 'browser',
+              nodes: ['leetcode.com'], curr: 0, discarded: [],
+              vars: { op: 'visit("leetcode.com")', curr: 'leetcode.com' },
+              msg: 'Start at homepage "leetcode.com". curr points to index 0.'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com'], curr: 1, discarded: [],
+              vars: { op: 'visit("google.com")', curr: 'google.com' },
+              msg: 'visit("google.com"): attach new node after curr and advance curr.'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'facebook.com'], curr: 2, discarded: [],
+              vars: { op: 'visit("facebook.com")', curr: 'facebook.com' },
+              msg: 'visit("facebook.com"): attach after google.com and advance curr.'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'facebook.com'], curr: 1, discarded: [],
+              vars: { op: 'back(1)', return: '"google.com"' },
+              msg: 'back(1): follow curr.prev once → lands on "google.com".'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'facebook.com'], curr: 0, discarded: [],
+              vars: { op: 'back(1)', return: '"leetcode.com"' },
+              msg: 'back(1): follow curr.prev once → lands on "leetcode.com".'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'facebook.com'], curr: 1, discarded: [],
+              vars: { op: 'forward(1)', return: '"google.com"' },
+              msg: 'forward(1): follow curr.next once → lands on "google.com".'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'linkedin.com'], curr: 2, discarded: ['facebook.com'],
+              vars: { op: 'visit("linkedin.com")', discarded: '"facebook.com"', curr: 'linkedin.com' },
+              msg: 'visit("linkedin.com"): overwrites google.com.next, discarding old forward node "facebook.com"!'
+            },
+            {
+              type: 'browser',
+              nodes: ['leetcode.com', 'google.com', 'linkedin.com'], curr: 0, discarded: [],
+              vars: { op: 'back(2)', return: '"leetcode.com"' },
+              msg: 'back(2): step backward twice (linkedin.com → google.com → leetcode.com) → returns "leetcode.com".'
+            }
+          ];
+          return { title: 'Design Browser History (DLL + curr pointer)', subtitle: 'visit → back → forward → visit (clears forward history) → back', steps };
+        } else {
+          // Mode B: LFU Cache (cap = 2)
+          const steps = [
+            {
+              type: 'lfu', op: 'LFUCache(2)', minFreq: 0, keyMap: {}, buckets: {},
+              vars: { capacity: 2, min_freq: 0 },
+              msg: 'Initialize empty key_to_node map and freq_to_dll buckets (capacity = 2).'
+            },
+            {
+              type: 'lfu', op: 'put(1, 1)', minFreq: 1, keyMap: { 1: 'v=1, f=1' }, buckets: { 1: ['1:1'] }, flashKey: '1',
+              vars: { op: 'put(1, 1)', min_freq: 1 },
+              msg: 'Insert key 1 at Freq 1 DLL front. Reset min_freq = 1.'
+            },
+            {
+              type: 'lfu', op: 'put(2, 2)', minFreq: 1, keyMap: { 1: 'v=1, f=1', 2: 'v=2, f=1' }, buckets: { 1: ['2:2', '1:1'] }, flashKey: '2',
+              vars: { op: 'put(2, 2)', min_freq: 1, freq1_order: 'MRU 2 → LRU 1' },
+              msg: 'Insert key 2 at Freq 1 DLL front. Cache is now full (2/2).'
+            },
+            {
+              type: 'lfu', op: 'get(1) → 1', minFreq: 1, keyMap: { 1: 'v=1, f=2', 2: 'v=2, f=1' }, buckets: { 1: ['2:2'], 2: ['1:1'] }, flashKey: '1', hit: true,
+              vars: { op: 'get(1)', return: '1 (HIT)', min_freq: 1 },
+              msg: 'get(1): Promote key 1 from Freq 1 → Freq 2. Freq 1 still has key 2, so min_freq stays 1.'
+            },
+            {
+              type: 'lfu', op: 'put(3, 3) [Evicts 2]', minFreq: 1, keyMap: { 1: 'v=1, f=2', 3: 'v=3, f=1' }, buckets: { 1: ['3:3'], 2: ['1:1'] }, flashKey: '3', evicted: '2',
+              vars: { op: 'put(3, 3)', evicted: 'key 2 (min_freq=1)', min_freq: 1 },
+              msg: 'Cache full! Evict LRU from min_freq=1 (key 2), then insert key 3 at Freq 1.'
+            },
+            {
+              type: 'lfu', op: 'get(2) → -1', minFreq: 1, keyMap: { 1: 'v=1, f=2', 3: 'v=3, f=1' }, buckets: { 1: ['3:3'], 2: ['1:1'] }, miss: true,
+              vars: { op: 'get(2)', return: '-1 (MISS)', min_freq: 1 },
+              msg: 'get(2): Key 2 was evicted → returns -1.'
+            },
+            {
+              type: 'lfu', op: 'get(3) → 3', minFreq: 2, keyMap: { 1: 'v=1, f=2', 3: 'v=3, f=2' }, buckets: { 2: ['3:3', '1:1'] }, flashKey: '3', hit: true,
+              vars: { op: 'get(3)', return: '3 (HIT)', min_freq: '2 (Freq 1 empty!)' },
+              msg: 'get(3): Promote key 3 from Freq 1 → Freq 2. Freq 1 is now empty, so min_freq bumps to 2!'
+            }
+          ];
+          return { title: 'LFU Cache (cap = 2)', subtitle: 'key_map + freq_to_dll buckets + min_freq in O(1)', steps };
+        }
+      }
+
+      // ---------------- TAB 3: MERGE / SORT / REORDER ----------------
+      if (mode === 'A') {
+        // Mode A: Flatten a Multilevel DLL
+        const steps = [
+          {
+            type: 'flatten',
+            l1: [1, 2, 3, 4], l2: [7, 8, 9], l3: [11, 12],
+            curr: 1, highlight: [1],
+            vars: { curr: 1, child: 'None' },
+            msg: 'Start at curr = 1. No child pointer → advance curr = curr.next (2).'
+          },
+          {
+            type: 'flatten',
+            l1: [1, 2, 3, 4], l2: [7, 8, 9], l3: [11, 12],
+            curr: 2, highlight: [2, 7, 9],
+            vars: { curr: 2, child: 7, child_tail: 9, nxt: 3 },
+            msg: 'curr = 2 has child 7! Walk to child tail (9). Prepare to splice [7 ⇄ 8 ⇄ 9] between 2 and 3.'
+          },
+          {
+            type: 'flatten',
+            l1: [1, 2, 7, 8, 9, 3, 4], l2: [], l3: [11, 12],
+            curr: 7, highlight: [2, 7, 9, 3],
+            vars: { rewired: '2⇄7, 9⇄3', cleared: '2.child = None', next_curr: 7 },
+            msg: 'Spliced Level 2 into Level 1 and set 2.child = None! Advance curr → 7 → 8.'
+          },
+          {
+            type: 'flatten',
+            l1: [1, 2, 7, 8, 9, 3, 4], l2: [], l3: [11, 12],
+            curr: 8, highlight: [8, 11, 12],
+            vars: { curr: 8, child: 11, child_tail: 12, nxt: 9 },
+            msg: 'curr = 8 has child 11! Walk to child tail (12). Prepare to splice [11 ⇄ 12] between 8 and 9.'
+          },
+          {
+            type: 'flatten',
+            l1: [1, 2, 7, 8, 11, 12, 9, 3, 4], l2: [], l3: [],
+            curr: 11, highlight: [8, 11, 12, 9],
+            vars: { rewired: '8⇄11, 12⇄9', cleared: '8.child = None' },
+            msg: 'Spliced Level 3 into the main list and cleared 8.child = None!'
+          },
+          {
+            type: 'flatten',
+            l1: [1, 2, 7, 8, 11, 12, 9, 3, 4], l2: [], l3: [],
+            curr: -1, done: true, highlight: [],
+            vars: { result: '1⇄2⇄7⇄8⇄11⇄12⇄9⇄3⇄4', space: 'O(1)' },
+            msg: 'Flattening complete! All 9 nodes form a single valid Doubly Linked List with zero child pointers.'
+          }
+        ];
+        return { title: 'Flatten a Multilevel Doubly Linked List', subtitle: '3-Level DLL → Flat DLL in O(n) time, O(1) space', steps };
+      } else {
+        // Mode B: All O`one Data Structure
+        const steps = [
+          {
+            type: 'allone', op: 'AllOne()', buckets: [], keyMap: {},
+            vars: { status: 'Empty' },
+            msg: 'Initialize sentinel DLL Head ⇄ Tail and empty key_to_bucket HashMap.'
+          },
+          {
+            type: 'allone', op: 'inc("a")', buckets: [{ c: 1, k: ['a'] }], keyMap: { a: 1 }, flashCnt: 1,
+            vars: { op: 'inc("a")', min: 'a (1)', max: 'a (1)' },
+            msg: 'inc("a"): No Bucket(1) exists → insert Bucket(1) after Head and add "a".'
+          },
+          {
+            type: 'allone', op: 'inc("b")', buckets: [{ c: 1, k: ['a', 'b'] }], keyMap: { a: 1, b: 1 }, flashCnt: 1,
+            vars: { op: 'inc("b")', bucket_1: '{a, b}' },
+            msg: 'inc("b"): Bucket(1) already exists → add "b" to Bucket(1).'
+          },
+          {
+            type: 'allone', op: 'inc("b")', buckets: [{ c: 1, k: ['a'] }, { c: 2, k: ['b'] }], keyMap: { a: 1, b: 2 }, flashCnt: 2,
+            vars: { op: 'inc("b")', min: 'a (1)', max: 'b (2)' },
+            msg: 'inc("b"): Create Bucket(2) after Bucket(1), move "b" to Bucket(2).'
+          },
+          {
+            type: 'allone', op: 'getMaxKey() → "b"', buckets: [{ c: 1, k: ['a'] }, { c: 2, k: ['b'] }], keyMap: { a: 1, b: 2 }, flashCnt: 2, hit: true,
+            vars: { op: 'getMaxKey()', return: '"b" (from tail.prev)' },
+            msg: 'getMaxKey(): Peek tail.prev (Bucket 2) in O(1) → returns "b".'
+          },
+          {
+            type: 'allone', op: 'getMinKey() → "a"', buckets: [{ c: 1, k: ['a'] }, { c: 2, k: ['b'] }], keyMap: { a: 1, b: 2 }, flashCnt: 1, hit: true,
+            vars: { op: 'getMinKey()', return: '"a" (from head.next)' },
+            msg: 'getMinKey(): Peek head.next (Bucket 1) in O(1) → returns "a".'
+          },
+          {
+            type: 'allone', op: 'dec("b")', buckets: [{ c: 1, k: ['a', 'b'] }], keyMap: { a: 1, b: 1 }, flashCnt: 1,
+            vars: { op: 'dec("b")', removed_bucket: 'Bucket(2) empty!' },
+            msg: 'dec("b"): Move "b" back to Bucket(1). Bucket(2) is now empty → unlink Bucket(2) in O(1).'
+          },
+          {
+            type: 'allone', op: 'inc("a")', buckets: [{ c: 1, k: ['b'] }, { c: 2, k: ['a'] }], keyMap: { b: 1, a: 2 }, flashCnt: 2,
+            vars: { op: 'inc("a")', min: 'b (1)', max: 'a (2)' },
+            msg: 'inc("a"): Insert Bucket(2) after Bucket(1) and promote "a" to count 2.'
+          },
+          {
+            type: 'allone', op: 'getMaxKey() → "a"', buckets: [{ c: 1, k: ['b'] }, { c: 2, k: ['a'] }], keyMap: { b: 1, a: 2 }, flashCnt: 2, hit: true,
+            vars: { op: 'getMaxKey()', return: '"a" (O(1))' },
+            msg: 'getMaxKey(): Peek tail.prev (Bucket 2) → returns "a" in O(1)!'
+          }
+        ];
+        return { title: 'All O`one Data Structure (Sorted Bucket DLL)', subtitle: 'inc("a") → inc("b") → inc("b") → getMax/Min → dec("b") → inc("a") → getMax', steps };
+      }
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'del', 'self', 'nonlocal'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'int', 'str', 'list', 'dict',
+        'set', 'tuple', 'bool', 'iter', 'next', 'reversed', 'defaultdict',
+        'Node', 'DNode', 'TreeNode', 'Bucket', 'LFUNode', 'PageNode', 'CharNode', 'DList', 'SentinelDLL'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'dll_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.canonicalId || p.id)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p1-browser-history', 'p7-sorted-list-bst']),
+      viz: {
+        basic: { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        merge: { mode: 'A', step: 0, speed: 1200, timer: null, data: null }
+      }
+    };
+
+    const VIZ_MODES = {
+      basic: [{ id: 'A', label: 'Mode A: Browser History' }, { id: 'B', label: 'Mode B: LFU Cache (cap=2)' }],
+      merge: [{ id: 'A', label: 'Mode A: Flatten Multilevel DLL' }, { id: 'B', label: 'Mode B: All O`one Data Structure' }]
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.canonicalId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4">
+                    ${prob.tricks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'browser') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-3 py-2">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nodes.map((url, idx) => `
+                <div class="flex items-center gap-2">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="h-4 flex items-center text-[10px] font-mono font-bold">
+                      ${idx === step.curr ? '<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">curr</span>' : ''}
+                    </div>
+                    <div class="viz-node px-3.5 py-2 rounded-xl border font-mono text-xs sm:text-sm font-semibold ${
+                      idx === step.curr ? 'bg-cyan-500/20 border-cyan-400 text-white scale-105' : 'bg-obsidian border-borderc text-slate-300'
+                    }">${url}</div>
+                  </div>
+                  ${idx < step.nodes.length - 1 ? '<span class="font-mono text-emerald-400 mt-4">⇄</span>' : ''}
+                </div>
+              `).join('')}
+            </div>
+            ${step.discarded.length > 0 ? `
+              <div class="flex items-center gap-2 text-xs font-mono text-rose-400">
+                <span>Discarded forward history:</span>
+                ${step.discarded.map(d => `<span class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-dashed border-rose-500/40 line-through opacity-75">${d}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (step.type === 'lfu') {
+        const kmEntries = Object.entries(step.keyMap);
+        const bEntries = Object.entries(step.buckets);
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="px-3 py-1 rounded-lg font-mono text-xs font-bold border ${
+                step.hit ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                : step.miss || step.evicted ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                : 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+              }">${step.op}</span>
+              <span class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">min_freq = ${step.minFreq}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="rounded-xl bg-obsidian border border-borderc p-4">
+                <div class="text-[11px] font-mono text-indigo-400 mb-2">key_to_node HashMap</div>
+                <div class="flex flex-wrap gap-2">
+                  ${kmEntries.length === 0 ? '<span class="text-xs font-mono text-slate-500">{ }</span>' : kmEntries.map(([k, info]) => `
+                    <span class="px-2.5 py-1 rounded-lg border font-mono text-xs ${
+                      step.flashKey === k ? 'bg-cyan-500/20 border-cyan-400 text-white font-bold' : 'bg-card border-borderc text-slate-300'
+                    }">key ${k} (${info})</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-4 space-y-2">
+                <div class="text-[11px] font-mono text-emerald-400">freq_to_dll Buckets (MRU → LRU)</div>
+                ${bEntries.length === 0 ? '<span class="text-xs font-mono text-slate-500">Empty</span>' : bEntries.map(([freq, items]) => `
+                  <div class="flex items-center gap-2 text-xs font-mono">
+                    <span class="px-2 py-0.5 rounded bg-elevated border border-borderc text-amber-300 shrink-0">Freq ${freq}</span>
+                    <div class="flex flex-wrap items-center gap-1">
+                      ${items.map((it, i) => `
+                        <span class="px-2 py-0.5 rounded bg-card border border-borderc text-white">${it}</span>
+                        ${i < items.length - 1 ? '<span class="text-slate-500">⇄</span>' : ''}
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'flatten') {
+        const renderRow = (label, arr, color) => {
+          if (!arr.length) return '';
+          return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-mono ${color} w-16 shrink-0">${label}</span>
+              ${arr.map((val, idx) => `
+                <div class="viz-node w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                  step.done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100'
+                  : val === step.curr ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                  : step.highlight.includes(val) ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+                  : 'bg-obsidian border-borderc text-slate-200'
+                }">${val}</div>
+                ${idx < arr.length - 1 ? '<span class="font-mono text-slate-500 text-xs">⇄</span>' : ''}
+              `).join('')}
+            </div>
+          `;
+        };
+        stage.innerHTML = `
+          <div class="space-y-3 py-2 flex flex-col items-start sm:items-center">
+            ${renderRow('Level 1:', step.l1, 'text-cyan-400')}
+            ${renderRow('Level 2:', step.l2, 'text-amber-400')}
+            ${renderRow('Level 3:', step.l3, 'text-indigo-400')}
+          </div>
+        `;
+      } else if (step.type === 'allone') {
+        const kmEntries = Object.entries(step.keyMap);
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-lg font-mono text-xs font-bold border ${
+                step.hit ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+              }">${step.op}</span>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-4">
+              <div class="text-[11px] font-mono text-cyan-400 mb-2.5 text-center">Sorted Bucket DLL (Min → Max)</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-xs">
+                <span class="px-2.5 py-1.5 rounded-lg bg-card border border-borderc text-slate-400">HEAD</span>
+                ${step.buckets.map(b => `
+                  <span class="text-slate-500">⇄</span>
+                  <div class="px-3 py-1.5 rounded-xl border transition ${
+                    step.flashCnt === b.c ? 'bg-cyan-500/20 border-cyan-400 text-white scale-105' : 'bg-card border-borderc text-slate-200'
+                  }">
+                    <span class="text-amber-300 font-bold">cnt:${b.c}</span> <span class="text-emerald-300">{${b.k.join(', ')}}</span>
+                  </div>
+                `).join('')}
+                <span class="text-slate-500">⇄</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-card border border-borderc text-slate-400">TAIL</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+              <span class="text-slate-500">key_to_bucket:</span>
+              ${kmEntries.length === 0 ? '<span class="text-slate-500">{ }</span>' : kmEntries.map(([k, c]) => `<span class="px-2 py-0.5 rounded bg-card border border-borderc text-indigo-300">"${k}" → cnt:${c}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.tricks.some(t => t.toLowerCase().includes(q));
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across both patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 DLL Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Concepts</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+      const modes = VIZ_MODES[tab];
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Dual-Mode Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                ${modes.map(m => `
+                  <button data-viz-mode="${tab}:${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                    v.mode === m.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                  }">${m.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

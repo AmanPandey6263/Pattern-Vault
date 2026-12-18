@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Array Patterns Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#111114',
+              850: '#16161a',
+              800: '#1c1c21',
+              700: '#27272a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+    /* Python Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #71717a; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-surface-950/90 backdrop-blur-md border-b border-surface-700">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" class="p-2 -ml-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 transition" aria-label="Toggle Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+        <span class="font-semibold tracking-tight text-sm text-white">Array Patterns (Python)</span>
+      </div>
+    </div>
+    <span id="mobileProgressBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-surface-800 border border-surface-700 text-cyan-400">0/25</span>
+  </header>
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 max-w-[88vw] bg-surface-900 border-r border-surface-700 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-surface-700">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-bold text-sm">
+              py
+            </div>
+            <div>
+              <h1 class="font-bold text-sm text-white tracking-tight leading-none">Array Patterns Mastery</h1>
+              <p class="text-[11px] text-zinc-400 mt-0.5 font-mono">Python 3 • 4 Patterns • 25 Problems</p>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800" aria-label="Close Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="bg-surface-950 rounded-xl p-3 border border-surface-700/80">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-zinc-400 font-medium">Solved Progress</span>
+            <span id="overallProgressText" class="font-mono text-cyan-400 font-semibold">0 / 25 (0%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-surface-800 rounded-full overflow-hidden">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Search & Difficulty Filter -->
+        <div class="mt-3 space-y-2">
+          <div class="relative">
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="searchInput" type="text" placeholder="Search 25 problems..." class="w-full pl-9 pr-3 py-1.5 text-xs bg-surface-950 border border-surface-700 rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          </div>
+          <div class="grid grid-cols-4 gap-1" id="difficultyFilters">
+            <button data-diff="All" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md bg-surface-800 text-white border border-surface-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-surface-800/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-zinc-400 hover:text-amber-400 hover:bg-surface-800/60 border border-transparent transition">Med</button>
+            <button data-diff="Hard" class="diff-btn px-2 py-1 text-[11px] font-medium rounded-md text-zinc-400 hover:text-rose-400 hover:bg-surface-800/60 border border-transparent transition">Hard</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-4"></nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-surface-700 bg-surface-950/60 flex items-center justify-between text-[11px] text-zinc-500">
+        <span>Saved in localStorage</span>
+        <button id="resetProgressBtn" class="text-zinc-400 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Utility Bar (Desktop) -->
+      <div class="sticky top-0 z-20 hidden lg:flex items-center justify-between px-8 py-3 bg-surface-950/85 backdrop-blur-md border-b border-surface-700/80">
+        <div id="breadcrumb" class="flex items-center gap-2 text-xs text-zinc-400 font-mono"></div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-900 border border-surface-700 text-xs font-mono text-cyan-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            Python 3 Only
+          </span>
+        </div>
+      </div>
+
+      <!-- Dynamic Content Container -->
+      <div id="mainContent" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"></div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-surface-800 border border-cyan-500/40 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">Copied Python code!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-surface-900 border border-surface-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-zinc-400 mt-1.5">This will uncheck all 25 completed problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-surface-800 text-zinc-300 hover:bg-surface-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ACCENT STYLES PER PATTERN
+    // =========================================================================
+    const ACCENTS = {
+      cyan: {
+        text: 'text-cyan-400',
+        bgSoft: 'bg-cyan-500/10',
+        border: 'border-cyan-500/30',
+        dot: 'bg-cyan-400',
+        ring: 'ring-cyan-500/40',
+        btn: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/25',
+      },
+      emerald: {
+        text: 'text-emerald-400',
+        bgSoft: 'bg-emerald-500/10',
+        border: 'border-emerald-500/30',
+        dot: 'bg-emerald-400',
+        ring: 'ring-emerald-500/40',
+        btn: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25',
+      },
+      violet: {
+        text: 'text-violet-400',
+        bgSoft: 'bg-violet-500/10',
+        border: 'border-violet-500/30',
+        dot: 'bg-violet-400',
+        ring: 'ring-violet-500/40',
+        btn: 'bg-violet-500/15 text-violet-300 border-violet-500/40 hover:bg-violet-500/25',
+      },
+      amber: {
+        text: 'text-amber-400',
+        bgSoft: 'bg-amber-500/10',
+        border: 'border-amber-500/30',
+        dot: 'bg-amber-400',
+        ring: 'ring-amber-500/40',
+        btn: 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25',
+      }
+    };
+
+    // =========================================================================
+    // 2. DATA: 4 CORE PATTERNS (PYTHON ONLY)
+    // =========================================================================
+    const PATTERNS = [
+      {
+        id: 'two-pointer',
+        name: 'Two-Pointer',
+        accent: 'cyan',
+        tagline: 'Move two indices toward or away from each other to cut redundant comparisons.',
+        description: 'The Two-Pointer technique uses two indices (Left & Right converging, or Slow & Fast moving in the same direction) to traverse an array in a single pass. By exploiting sorted order or structural invariants, it eliminates nested O(n²) loops and reduces time to O(n) with O(1) extra space.',
+        signals: [
+          'Input array is sorted (or can be sorted) and you need pairs/triplets matching a target.',
+          'In-place partitioning, deduplication, or Dutch National Flag sorting (0s, 1s, 2s).',
+          'Computing areas or trapped water from both ends inward.'
+        ],
+        template: `def two_pointer_template(nums: list[int], target: int) -> list[int]:
+    left, right = 0, len(nums) - 1
+    while left < right:
+        curr = nums[left] + nums[right]
+        if curr == target:
+            return [left, right]
+        elif curr < target:
+            left += 1   # Sum too small -> move left rightward
+        else:
+            right -= 1  # Sum too large -> move right leftward
+    return [-1, -1]`
+      },
+      {
+        id: 'sliding-window',
+        name: 'Sliding Window',
+        accent: 'emerald',
+        tagline: 'Maintain a fixed or elastic window to satisfy a running condition.',
+        description: 'Sliding Window tracks a contiguous subarray or substring [left..right]. Instead of recomputing from scratch for every starting index, you expand the right boundary to include new elements and shrink the left boundary whenever the window violates (or satisfies) a constraint.',
+        signals: [
+          'Contiguous subarray or substring problems (longest, shortest, max/min average).',
+          'Fixed-size window k: add nums[right], remove nums[right - k].',
+          'Elastic window: expand right, while invalid shrink left, update best answer.'
+        ],
+        template: `def sliding_window_template(nums: list[int]) -> int:
+    left = 0
+    window_state = 0
+    best = 0
+
+    for right in range(len(nums)):
+        window_state += nums[right]          # 1. Expand window
+        while condition_violated(window_state):
+            window_state -= nums[left]       # 2. Shrink window
+            left += 1
+        best = max(best, right - left + 1)   # 3. Update answer
+    return best`
+      },
+      {
+        id: 'prefix-sum',
+        name: 'Prefix Sum',
+        accent: 'violet',
+        tagline: 'Precompute cumulative sums so any range sum answers in O(1).',
+        description: 'Prefix Sum precomputes an array P where P[i+1] stores the sum of elements from index 0 to i. Any subarray sum from L to R is then P[R+1] - P[L] in O(1) time. Combined with a Python dict (HashMap), it solves subarray-sum-equals-K and modulo-divisibility problems in O(n) even with negative numbers!',
+        signals: [
+          'Multiple range sum queries on an immutable array.',
+          'Subarray sum equals K or divisible by K (especially with negative numbers, where Sliding Window fails).',
+          'Equilibrium / Pivot index or prefix-suffix product computations.'
+        ],
+        template: `def prefix_sum_hashmap_template(nums: list[int], k: int) -> int:
+    count = 0
+    prefix_sum = 0
+    seen = {0: 1}  # Base case: empty prefix has sum 0
+
+    for x in nums:
+        prefix_sum += x
+        # If (prefix_sum - k) was seen before, those subarrays sum to k
+        count += seen.get(prefix_sum - k, 0)
+        seen[prefix_sum] = seen.get(prefix_sum, 0) + 1
+    return count`
+      },
+      {
+        id: 'kadane',
+        name: "Kadane's Algorithm",
+        accent: 'amber',
+        tagline: 'Track the best subarray sum ending at each index and update the global max.',
+        description: "Kadane's Algorithm is a 1D Dynamic Programming technique. At each index i, you make a local optimal choice: either extend the previous subarray (curr_sum + nums[i]) or start a fresh subarray at nums[i]. Because you only need the previous state, space collapses from O(n) to O(1).",
+        signals: [
+          'Maximum or minimum sum contiguous subarray.',
+          'Maximum product subarray (track both running max and running min for sign flips).',
+          'Linear 1D DP where dp[i] depends only on dp[i-1] (or dp[i-2]).'
+        ],
+        template: `def kadane_template(nums: list[int]) -> int:
+    curr_sum = best_sum = nums[0]
+    for x in nums[1:]:
+        # Either extend the current subarray or start fresh at x
+        curr_sum = max(x, curr_sum + x)
+        best_sum = max(best_sum, curr_sum)
+    return best_sum`
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA: ALL 25 PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TWO-POINTER (6) ----------------
+      {
+        id: 'two-sum-ii',
+        patternId: 'two-pointer',
+        title: 'Two Sum II - Input Array Is Sorted',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given a 1-indexed sorted array of integers, find two numbers that add up to a specific target and return their 1-based indices.',
+        intuition: 'Because the array is sorted, comparing nums[left] + nums[right] to target deterministically eliminates either the leftmost or rightmost element at every step.',
+        trick: 'Remember the problem asks for 1-indexed positions, so return [left + 1, right + 1].',
+        code: `def twoSum(numbers: list[int], target: int) -> list[int]:
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        curr = numbers[left] + numbers[right]
+        if curr == target:
+            return [left + 1, right + 1]  # 1-indexed result
+        elif curr < target:
+            left += 1
+        else:
+            right -= 1
+    return []`
+      },
+      {
+        id: 'container-with-most-water',
+        patternId: 'two-pointer',
+        title: 'Container With Most Water',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given n vertical lines where line i has height height[i], find two lines that together with the x-axis form a container holding the most water.',
+        intuition: 'Area = width * min(height[left], height[right]). Starting at maximum width, moving the taller line inward can never increase the height bottleneck, so always move the shorter line inward.',
+        trick: 'Moving the shorter pointer is a greedy choice that never misses the global optimum.',
+        code: `def maxArea(height: list[int]) -> int:
+    left, right = 0, len(height) - 1
+    best = 0
+    while left < right:
+        width = right - left
+        h = min(height[left], height[right])
+        best = max(best, width * h)
+
+        # Always advance the shorter side
+        if height[left] < height[right]:
+            left += 1
+        else:
+            right -= 1
+    return best`
+      },
+      {
+        id: '3sum',
+        patternId: 'two-pointer',
+        title: '3Sum',
+        difficulty: 'Medium',
+        time: 'O(n²)',
+        space: 'O(1) aux',
+        summary: 'Find all unique triplets [nums[i], nums[j], nums[k]] in the array that sum to 0 without duplicate triplets.',
+        intuition: 'Sort the array first. Fix each element nums[i] and run Two-Pointer on the remaining subarray [i+1 .. n-1] to find pairs summing to -nums[i].',
+        trick: 'Skip duplicates for BOTH the outer index i and the inner left pointer after finding a valid triplet. Break early if nums[i] > 0.',
+        code: `def threeSum(nums: list[int]) -> list[list[int]]:
+    nums.sort()
+    res = []
+    n = len(nums)
+
+    for i in range(n - 2):
+        if nums[i] > 0:
+            break  # Remaining numbers are all positive
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue  # Skip duplicate anchor
+
+        left, right = i + 1, n - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if total == 0:
+                res.append([nums[i], nums[left], nums[right]])
+                left += 1
+                right -= 1
+                while left < right and nums[left] == nums[left - 1]:
+                    left += 1  # Skip duplicate left values
+            elif total < 0:
+                left += 1
+            else:
+                right -= 1
+    return res`
+      },
+      {
+        id: 'sort-colors',
+        patternId: 'two-pointer',
+        title: 'Sort Colors',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Sort an array containing only 0s, 1s, and 2s in-place in a single pass (Dutch National Flag algorithm).',
+        intuition: 'Maintain three pointers: low (boundary for 0s), mid (current element), and high (boundary for 2s). Swap 0s to low and 2s to high.',
+        trick: 'When swapping mid with high (for a 2), do NOT increment mid! The swapped-in element from high has not been inspected yet.',
+        code: `def sortColors(nums: list[int]) -> None:
+    low, mid, high = 0, 0, len(nums) - 1
+
+    while mid <= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 1:
+            mid += 1
+        else:  # nums[mid] == 2
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1  # Re-check swapped element at mid`
+      },
+      {
+        id: 'trapping-rain-water',
+        patternId: 'two-pointer',
+        title: 'Trapping Rain Water',
+        difficulty: 'Hard',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given an elevation map representing bar heights, compute how much rainwater can be trapped after raining.',
+        intuition: 'Water at index i is min(max_left, max_right) - height[i]. With two pointers, if left_max < right_max, the left side is guaranteed to be the bottleneck regardless of what is in between.',
+        trick: 'Updating left_max/right_max before subtracting height guarantees trapped water is always >= 0.',
+        code: `def trap(height: list[int]) -> int:
+    if not height:
+        return 0
+
+    left, right = 0, len(height) - 1
+    left_max, right_max = height[left], height[right]
+    water = 0
+
+    while left < right:
+        if left_max < right_max:
+            left += 1
+            left_max = max(left_max, height[left])
+            water += left_max - height[left]
+        else:
+            right -= 1
+            right_max = max(right_max, height[right])
+            water += right_max - height[right]
+    return water`
+      },
+      {
+        id: 'remove-duplicates-sorted-array',
+        patternId: 'two-pointer',
+        title: 'Remove Duplicates from Sorted Array',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Remove duplicates in-place from a sorted array so each unique element appears once, and return the count k of unique elements.',
+        intuition: 'Use a slow write pointer and a fast read pointer. Whenever fast finds a value different from nums[slow - 1], write it at nums[slow] and advance slow.',
+        trick: 'Starting both slow and fast at index 1 cleanly handles single-element arrays.',
+        code: `def removeDuplicates(nums: list[int]) -> int:
+    if not nums:
+        return 0
+
+    slow = 1  # Next write position for a unique value
+    for fast in range(1, len(nums)):
+        if nums[fast] != nums[slow - 1]:
+            nums[slow] = nums[fast]
+            slow += 1
+    return slow`
+      },
+
+      // ---------------- SLIDING WINDOW (8) ----------------
+      {
+        id: 'max-average-subarray-i',
+        patternId: 'sliding-window',
+        title: 'Maximum Average Subarray I',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Find a contiguous subarray of length k that has the maximum average value and return this value.',
+        intuition: 'Classic fixed-size sliding window. Compute the sum of the first k elements, then slide by adding nums[i] and subtracting nums[i - k].',
+        trick: 'Track max_sum as an integer inside the loop and only divide by k once at the end to avoid repeated float division.',
+        code: `def findMaxAverage(nums: list[int], k: int) -> float:
+    window_sum = sum(nums[:k])
+    max_sum = window_sum
+
+    for i in range(k, len(nums)):
+        window_sum += nums[i] - nums[i - k]
+        if window_sum > max_sum:
+            max_sum = window_sum
+
+    return max_sum / k`
+      },
+      {
+        id: 'longest-substring-no-repeat',
+        patternId: 'sliding-window',
+        title: 'Longest Substring Without Repeating Characters',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(min(n, m))',
+        summary: 'Given a string s, find the length of the longest substring without duplicate characters.',
+        intuition: 'Store the last seen index of each character in a dict. When s[right] was already seen inside the current window (>= left), jump left directly to last_seen[ch] + 1.',
+        trick: 'Using a dict of last indices lets left jump in O(1) instead of shrinking one character at a time.',
+        code: `def lengthOfLongestSubstring(s: str) -> int:
+    last_seen = {}
+    left = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        if ch in last_seen and last_seen[ch] >= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best`
+      },
+      {
+        id: 'min-size-subarray-sum',
+        patternId: 'sliding-window',
+        title: 'Minimum Size Subarray Sum',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given an array of positive integers and a target, return the minimal length of a contiguous subarray whose sum >= target (or 0 if none).',
+        intuition: 'Because all numbers are positive, expanding right increases the sum and shrinking left decreases it. Whenever window_sum >= target, record the length and shrink from the left.',
+        trick: 'Initialize best = float("inf") and return 0 if it was never updated.',
+        code: `def minSubArrayLen(target: int, nums: list[int]) -> int:
+    left = 0
+    window_sum = 0
+    best = float('inf')
+
+    for right, x in enumerate(nums):
+        window_sum += x
+        while window_sum >= target:
+            best = min(best, right - left + 1)
+            window_sum -= nums[left]
+            left += 1
+
+    return 0 if best == float('inf') else best`
+      },
+      {
+        id: 'longest-repeating-char-replacement',
+        patternId: 'sliding-window',
+        title: 'Longest Repeating Character Replacement',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'You can replace at most k characters in string s with any uppercase letter. Return the length of the longest substring containing the same letter.',
+        intuition: 'A window of length L is valid if L - max_freq <= k (we replace all characters other than the most frequent one). If invalid, shrink left by 1.',
+        trick: 'You never need to decrease max_freq when shrinking left—a smaller max_freq can never produce a longer valid window than we already found.',
+        code: `def characterReplacement(s: str, k: int) -> int:
+    counts = {}
+    left = 0
+    max_freq = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        counts[ch] = counts.get(ch, 0) + 1
+        max_freq = max(max_freq, counts[ch])
+
+        # Window needs more than k replacements -> shrink
+        if (right - left + 1) - max_freq > k:
+            counts[s[left]] -= 1
+            left += 1
+
+        best = max(best, right - left + 1)
+    return best`
+      },
+      {
+        id: 'permutation-in-string',
+        patternId: 'sliding-window',
+        title: 'Permutation in String',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given two strings s1 and s2, return True if s2 contains a permutation of s1 as a substring.',
+        intuition: 'Use a fixed-size sliding window of length len(s1) over s2 and compare 26-element character frequency arrays.',
+        trick: 'In Python, comparing two 26-element lists (need == window) is O(26) = O(1) and super clean to read.',
+        code: `def checkInclusion(s1: str, s2: str) -> bool:
+    if len(s1) > len(s2):
+        return False
+
+    need = [0] * 26
+    window = [0] * 26
+    for i in range(len(s1)):
+        need[ord(s1[i]) - ord('a')] += 1
+        window[ord(s2[i]) - ord('a')] += 1
+
+    if need == window:
+        return True
+
+    for i in range(len(s1), len(s2)):
+        window[ord(s2[i]) - ord('a')] += 1
+        window[ord(s2[i - len(s1)]) - ord('a')] -= 1
+        if need == window:
+            return True
+    return False`
+      },
+      {
+        id: 'sliding-window-maximum',
+        patternId: 'sliding-window',
+        title: 'Sliding Window Maximum',
+        difficulty: 'Hard',
+        time: 'O(n)',
+        space: 'O(k)',
+        summary: 'Return the maximum value in every sliding window of size k as it moves from left to right across nums.',
+        intuition: 'Use a monotonic decreasing deque storing indices. Pop smaller elements from the back (they can never be the max), and pop out-of-window indices from the front. The front is always the window max.',
+        trick: 'collections.deque gives O(1) popleft() and pop() in Python. Each element enters and leaves the deque at most once.',
+        code: `from collections import deque
+
+def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
+    dq = deque()  # Stores indices in decreasing order of nums[idx]
+    res = []
+
+    for right, val in enumerate(nums):
+        # Remove smaller elements from the back
+        while dq and nums[dq[-1]] <= val:
+            dq.pop()
+        dq.append(right)
+
+        # Remove front if it fell outside the window [right - k + 1, right]
+        if dq[0] <= right - k:
+            dq.popleft()
+
+        # Record window max once we have at least k elements
+        if right >= k - 1:
+            res.append(nums[dq[0]])
+    return res`
+      },
+      {
+        id: 'fruit-into-baskets',
+        patternId: 'sliding-window',
+        title: 'Fruit Into Baskets',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given an array of fruit types, pick the longest contiguous subarray containing at most 2 distinct fruit types.',
+        intuition: 'This is "Longest Substring with At Most K Distinct Characters" with K = 2. Track fruit counts in a dict; while len(counts) > 2, decrement left and delete keys reaching 0.',
+        trick: 'Always delete the key from the dict when its count hits 0 so len(counts) accurately reflects distinct types.',
+        code: `def totalFruit(fruits: list[int]) -> int:
+    counts = {}
+    left = 0
+    best = 0
+
+    for right, fruit in enumerate(fruits):
+        counts[fruit] = counts.get(fruit, 0) + 1
+
+        while len(counts) > 2:
+            left_fruit = fruits[left]
+            counts[left_fruit] -= 1
+            if counts[left_fruit] == 0:
+                del counts[left_fruit]
+            left += 1
+
+        best = max(best, right - left + 1)
+    return best`
+      },
+      {
+        id: 'minimum-window-substring',
+        patternId: 'sliding-window',
+        title: 'Minimum Window Substring',
+        difficulty: 'Hard',
+        time: 'O(n + m)',
+        space: 'O(m)',
+        summary: 'Given strings s and t, return the minimum window substring of s such that every character in t (including duplicates) is included.',
+        intuition: 'Expand right until all required character counts in t are satisfied (formed == required). Then shrink left as much as possible while staying valid, updating the shortest window.',
+        trick: 'Use collections.Counter(t) and track how many unique characters have met their exact required frequency.',
+        code: `from collections import Counter
+
+def minWindow(s: str, t: str) -> str:
+    if not t or not s:
+        return ""
+
+    need = Counter(t)
+    window = {}
+    required = len(need)
+    formed = 0
+
+    left = 0
+    best_len = float('inf')
+    best_range = (0, 0)
+
+    for right, ch in enumerate(s):
+        window[ch] = window.get(ch, 0) + 1
+        if ch in need and window[ch] == need[ch]:
+            formed += 1
+
+        while formed == required:
+            if right - left + 1 < best_len:
+                best_len = right - left + 1
+                best_range = (left, right)
+
+            left_ch = s[left]
+            window[left_ch] -= 1
+            if left_ch in need and window[left_ch] < need[left_ch]:
+                formed -= 1
+            left += 1
+
+    l, r = best_range
+    return "" if best_len == float('inf') else s[l:r + 1]`
+      },
+
+      // ---------------- PREFIX SUM (6) ----------------
+      {
+        id: 'range-sum-query-immutable',
+        patternId: 'prefix-sum',
+        title: 'Range Sum Query - Immutable',
+        difficulty: 'Easy',
+        time: 'O(1) query',
+        space: 'O(n)',
+        summary: 'Design a NumArray class that supports sumRange(left, right) returning the sum of elements between indices left and right inclusive.',
+        intuition: 'Build a prefix array of length n + 1 with prefix[0] = 0. Then sumRange(left, right) is simply prefix[right + 1] - prefix[left].',
+        trick: 'The extra leading 0 eliminates all if left == 0 boundary checks.',
+        code: `class NumArray:
+    def __init__(self, nums: list[int]):
+        self.prefix = [0]
+        for x in nums:
+            self.prefix.append(self.prefix[-1] + x)
+
+    def sumRange(self, left: int, right: int) -> int:
+        return self.prefix[right + 1] - self.prefix[left]`
+      },
+      {
+        id: 'find-pivot-index',
+        patternId: 'prefix-sum',
+        title: 'Find Pivot Index',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Find the leftmost index where the sum of all numbers strictly to its left equals the sum of all numbers strictly to its right.',
+        intuition: 'Precompute total = sum(nums). As you scan left-to-right maintaining left_sum, the right sum is total - left_sum - nums[i].',
+        trick: 'No extra prefix array needed—just a running left_sum variable gives O(1) space.',
+        code: `def pivotIndex(nums: list[int]) -> int:
+    total = sum(nums)
+    left_sum = 0
+
+    for i, x in enumerate(nums):
+        if left_sum == total - left_sum - x:
+            return i
+        left_sum += x
+    return -1`
+      },
+      {
+        id: 'subarray-sum-equals-k',
+        patternId: 'prefix-sum',
+        title: 'Subarray Sum Equals K',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        summary: 'Given an array of integers (which may include negatives) and an integer k, return the total number of contiguous subarrays whose sum equals k.',
+        intuition: 'A subarray (i..j] sums to k iff prefix[j] - prefix[i] == k, meaning prefix[i] == prefix[j] - k. Count how many times prefix_sum - k has occurred so far.',
+        trick: 'Always seed counts = {0: 1} to account for subarrays starting from index 0.',
+        code: `def subarraySum(nums: list[int], k: int) -> int:
+    count = 0
+    prefix_sum = 0
+    seen = {0: 1}
+
+    for x in nums:
+        prefix_sum += x
+        count += seen.get(prefix_sum - k, 0)
+        seen[prefix_sum] = seen.get(prefix_sum, 0) + 1
+    return count`
+      },
+      {
+        id: 'product-of-array-except-self',
+        patternId: 'prefix-sum',
+        title: 'Product of Array Except Self',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1) aux',
+        summary: 'Return an array answer where answer[i] is the product of all elements of nums except nums[i], without using division.',
+        intuition: 'Each position needs (product of everything to its left) * (product of everything to its right). Do one left-to-right pass for prefix products, then one right-to-left pass multiplying by a running suffix product.',
+        trick: 'Store prefix products directly in the output array res to achieve O(1) extra space.',
+        code: `def productExceptSelf(nums: list[int]) -> list[int]:
+    n = len(nums)
+    res = [1] * n
+
+    # Pass 1: Prefix products
+    prefix = 1
+    for i in range(n):
+        res[i] = prefix
+        prefix *= nums[i]
+
+    # Pass 2: Multiply by suffix products
+    suffix = 1
+    for i in range(n - 1, -1, -1):
+        res[i] *= suffix
+        suffix *= nums[i]
+
+    return res`
+      },
+      {
+        id: 'continuous-subarray-sum',
+        patternId: 'prefix-sum',
+        title: 'Continuous Subarray Sum',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(min(n, k))',
+        summary: 'Return True if nums has a contiguous subarray of length at least 2 whose sum is a multiple of k.',
+        intuition: 'If two prefix sums have the same remainder modulo k, their difference (the subarray between them) is divisible by k. Store the EARLIEST index of each remainder.',
+        trick: 'Seed rem_index = {0: -1} so a valid subarray starting at index 0 of length >= 2 satisfies i - (-1) >= 2.',
+        code: `def checkSubarraySum(nums: list[int], k: int) -> bool:
+    rem_index = {0: -1}  # remainder -> earliest index
+    prefix_sum = 0
+
+    for i, x in enumerate(nums):
+        prefix_sum += x
+        rem = prefix_sum % k
+        if rem in rem_index:
+            if i - rem_index[rem] >= 2:
+                return True
+        else:
+            rem_index[rem] = i
+    return False`
+      },
+      {
+        id: 'contiguous-array',
+        patternId: 'prefix-sum',
+        title: 'Contiguous Array',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n)',
+        summary: 'Given a binary array nums (0s and 1s), return the maximum length of a contiguous subarray with an equal number of 0 and 1.',
+        intuition: 'Treat every 0 as -1 and every 1 as +1. Now an equal number of 0s and 1s means a subarray with sum 0—so whenever the same running balance appears again, the subarray in between has sum 0!',
+        trick: 'Only store the FIRST index where each balance is seen so i - first_seen[balance] is maximized.',
+        code: `def findMaxLength(nums: list[int]) -> int:
+    first_seen = {0: -1}
+    balance = 0
+    best = 0
+
+    for i, x in enumerate(nums):
+        balance += 1 if x == 1 else -1
+        if balance in first_seen:
+            best = max(best, i - first_seen[balance])
+        else:
+            first_seen[balance] = i
+    return best`
+      },
+
+      // ---------------- KADANE'S ALGORITHM (5) ----------------
+      {
+        id: 'maximum-subarray',
+        patternId: 'kadane',
+        title: 'Maximum Subarray',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given an integer array nums, find the contiguous subarray with the largest sum and return its sum.',
+        intuition: "Classic Kadane's Algorithm. If the running sum before nums[i] is negative, carrying it forward only hurts—so reset curr_sum to nums[i].",
+        trick: 'Initialize both curr_sum and best_sum to nums[0] (not 0!) so arrays with all negative numbers work properly.',
+        code: `def maxSubArray(nums: list[int]) -> int:
+    curr_sum = best_sum = nums[0]
+
+    for x in nums[1:]:
+        curr_sum = max(x, curr_sum + x)
+        best_sum = max(best_sum, curr_sum)
+
+    return best_sum`
+      },
+      {
+        id: 'maximum-product-subarray',
+        patternId: 'kadane',
+        title: 'Maximum Product Subarray',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Find a contiguous subarray that has the largest product and return the product.',
+        intuition: 'A negative number flips the sign: the smallest (most negative) product can suddenly become the largest! Track both curr_max and curr_min at every index.',
+        trick: 'Use Python tuple unpacking (curr_max, curr_min = ...) so both use the previous step values simultaneously.',
+        code: `def maxProduct(nums: list[int]) -> int:
+    curr_max = curr_min = best = nums[0]
+
+    for x in nums[1:]:
+        candidates = (x, curr_max * x, curr_min * x)
+        curr_max = max(candidates)
+        curr_min = min(candidates)
+        best = max(best, curr_max)
+
+    return best`
+      },
+      {
+        id: 'best-time-buy-sell-stock',
+        patternId: 'kadane',
+        title: 'Best Time to Buy and Sell Stock',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given stock prices where prices[i] is the price on day i, maximize profit by choosing a single day to buy and a future day to sell.',
+        intuition: 'Track the lowest price seen so far (min_price). At each day, check if selling today (price - min_price) beats our best profit. (Equivalently, Kadane on daily price differences!)',
+        trick: 'Initialize min_price = float("inf") and max_profit = 0.',
+        code: `def maxProfit(prices: list[int]) -> int:
+    min_price = float('inf')
+    max_profit = 0
+
+    for price in prices:
+        if price < min_price:
+            min_price = price
+        elif price - min_price > max_profit:
+            max_profit = price - min_price
+
+    return max_profit`
+      },
+      {
+        id: 'max-absolute-sum-subarray',
+        patternId: 'kadane',
+        title: 'Max Absolute Sum of Any Subarray',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Return the maximum absolute sum abs(sum) of any contiguous subarray (possibly empty).',
+        intuition: "Run Kadane's twice in a single pass: once tracking the maximum subarray sum (max_sum) and once tracking the minimum subarray sum (min_sum). The answer is max(max_sum, abs(min_sum)).",
+        trick: 'Notice that max_prefix - min_prefix also solves this in one pass, but dual-Kadane is super intuitive.',
+        code: `def maxAbsoluteSum(nums: list[int]) -> int:
+    curr_max = max_sum = 0
+    curr_min = min_sum = 0
+
+    for x in nums:
+        curr_max = max(x, curr_max + x)
+        max_sum = max(max_sum, curr_max)
+
+        curr_min = min(x, curr_min + x)
+        min_sum = min(min_sum, curr_min)
+
+    return max(max_sum, abs(min_sum))`
+      },
+      {
+        id: 'house-robber',
+        patternId: 'kadane',
+        title: 'House Robber',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(1)',
+        summary: 'Given non-negative integers representing money in each house, return the maximum amount you can rob without robbing two adjacent houses.',
+        intuition: 'Like Kadane, this is O(1)-space 1D DP. At each house, choose max(skip this house -> prev1, rob this house -> prev2 + money).',
+        trick: 'Python tuple assignment prev2, prev1 = prev1, max(prev1, prev2 + money) keeps the transition crystal clear.',
+        code: `def rob(nums: list[int]) -> int:
+    prev2, prev1 = 0, 0
+
+    for money in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + money)
+
+    return prev1`
+      }
+    ];
+
+    // =========================================================================
+    // 4. INTERACTIVE STEP-BY-STEP VISUALIZER GENERATORS (4 PATTERNS)
+    // =========================================================================
+    function buildVisualizerSteps(patternId) {
+      if (patternId === 'two-pointer') {
+        const arr = [2, 7, 11, 15, 20];
+        const target = 18;
+        const steps = [];
+        let l = 0, r = arr.length - 1;
+        steps.push({
+          arr,
+          pointers: { L: l, R: r },
+          highlight: [l, r],
+          vars: { target, left: l, right: r, curr_sum: `${arr[l]} + ${arr[r]} = ${arr[l] + arr[r]}` },
+          msg: `Start with left=0 (val ${arr[l]}) and right=${r} (val ${arr[r]}). Target is ${target}.`
+        });
+        while (l < r) {
+          const s = arr[l] + arr[r];
+          if (s === target) {
+            steps.push({
+              arr,
+              pointers: { L: l, R: r },
+              found: [l, r],
+              vars: { target, left: l, right: r, curr_sum: s, result: `[${l + 1}, ${r + 1}]` },
+              msg: `Found! ${arr[l]} + ${arr[r]} == ${target}. Return 1-indexed [${l + 1}, ${r + 1}].`
+            });
+            break;
+          } else if (s < target) {
+            l++;
+            steps.push({
+              arr,
+              pointers: { L: l, R: r },
+              highlight: [l, r],
+              vars: { target, left: l, right: r, curr_sum: `${arr[l]} + ${arr[r]} = ${arr[l] + arr[r]}` },
+              msg: `Previous sum (${s}) < ${target}, so move left rightward to index ${l} (val ${arr[l]}).`
+            });
+          } else {
+            r--;
+            steps.push({
+              arr,
+              pointers: { L: l, R: r },
+              highlight: [l, r],
+              vars: { target, left: l, right: r, curr_sum: `${arr[l]} + ${arr[r]} = ${arr[l] + arr[r]}` },
+              msg: `Previous sum (${s}) > ${target}, so move right leftward to index ${r} (val ${arr[r]}).`
+            });
+          }
+        }
+        return { title: 'Two Sum II (Sorted Array)', subtitle: 'Array = [2, 7, 11, 15, 20], target = 18', steps };
+      }
+
+      if (patternId === 'sliding-window') {
+        const chars = 'abcabcbb'.split('');
+        const steps = [];
+        let left = 0, best = 0;
+        const seen = new Set();
+        steps.push({
+          arr: chars,
+          window: [0, -1],
+          pointers: { L: 0 },
+          vars: { left: 0, right: '-', window_set: '{}', best: 0 },
+          msg: 'Initialize empty window. Expand right pointer to include characters.'
+        });
+        for (let right = 0; right < chars.length; right++) {
+          const ch = chars[right];
+          while (seen.has(ch)) {
+            seen.delete(chars[left]);
+            steps.push({
+              arr: chars,
+              window: [left + 1, right - 1],
+              pointers: { L: left + 1, R: right },
+              conflict: right,
+              vars: { left: left + 1, right, duplicate: `'${ch}'`, window_set: `{${[...seen].join(', ')}}`, best },
+              msg: `Duplicate '${ch}' detected! Remove '${chars[left]}' and shrink left to ${left + 1}.`
+            });
+            left++;
+          }
+          seen.add(ch);
+          best = Math.max(best, right - left + 1);
+          steps.push({
+            arr: chars,
+            window: [left, right],
+            pointers: { L: left, R: right },
+            vars: { left, right, added: `'${ch}'`, window_set: `{${[...seen].join(', ')}}`, best },
+            msg: `Add '${ch}'. Valid window [${left}..${right}] has length ${right - left + 1}. Best = ${best}.`
+          });
+        }
+        return { title: 'Longest Substring Without Repeating Characters', subtitle: 's = "abcabcbb"', steps };
+      }
+
+      if (patternId === 'prefix-sum') {
+        const arr = [1, 2, 3, -2, 5];
+        const k = 3;
+        const steps = [];
+        let prefix = 0, count = 0;
+        const seen = { 0: 1 };
+        const seenIndices = { 0: [-1] };
+
+        steps.push({
+          arr,
+          pointers: {},
+          vars: { k, prefix_sum: 0, count: 0, seen: '{0: 1}' },
+          msg: 'Seed seen = {0: 1} for empty prefix. We look for (prefix_sum - k) at each step.'
+        });
+
+        for (let i = 0; i < arr.length; i++) {
+          prefix += arr[i];
+          const need = prefix - k;
+          const matches = seen[need] || 0;
+          count += matches;
+
+          let matchedRange = null;
+          if (matches > 0 && seenIndices[need]) {
+            const startIdx = seenIndices[need][seenIndices[need].length - 1] + 1;
+            matchedRange = [startIdx, i];
+          }
+
+          seen[prefix] = (seen[prefix] || 0) + 1;
+          seenIndices[prefix] = seenIndices[prefix] || [];
+          seenIndices[prefix].push(i);
+
+          const seenStr = '{' + Object.entries(seen).map(([key, v]) => `${key}:${v}`).join(', ') + '}';
+          steps.push({
+            arr,
+            pointers: { i },
+            window: matchedRange,
+            found: matchedRange ? [i] : [],
+            vars: { k, i, prefix_sum: prefix, need: `${prefix}-${k}=${need}`, matches, count, seen: seenStr },
+            msg: matches > 0
+              ? `Index ${i} (val ${arr[i]}): prefix_sum=${prefix}. Found need=${need} in seen (${matches}x)! Total count = ${count}.`
+              : `Index ${i} (val ${arr[i]}): prefix_sum=${prefix}. need=${need} not in seen. Record ${prefix} in seen.`
+          });
+        }
+        return { title: 'Subarray Sum Equals K', subtitle: 'nums = [1, 2, 3, -2, 5], k = 3', steps };
+      }
+
+      // Kadane's Algorithm
+      const arr = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+      const steps = [];
+      let curr = arr[0], best = arr[0];
+      let currStart = 0, bestRange = [0, 0];
+
+      steps.push({
+        arr,
+        pointers: { i: 0 },
+        window: [0, 0],
+        bestWindow: [0, 0],
+        vars: { i: 0, curr_sum: curr, best_sum: best, action: 'Init at index 0' },
+        msg: `Initialize curr_sum = best_sum = nums[0] (${arr[0]}).`
+      });
+
+      for (let i = 1; i < arr.length; i++) {
+        let action;
+        if (arr[i] > curr + arr[i]) {
+          curr = arr[i];
+          currStart = i;
+          action = `Start fresh at ${arr[i]}`;
+        } else {
+          curr = curr + arr[i];
+          action = `Extend (${curr - arr[i]} + ${arr[i]})`;
+        }
+        if (curr > best) {
+          best = curr;
+          bestRange = [currStart, i];
+        }
+        steps.push({
+          arr,
+          pointers: { i },
+          window: [currStart, i],
+          bestWindow: [...bestRange],
+          vars: { i, val: arr[i], curr_sum: curr, best_sum: best, action },
+          msg: `Index ${i} (val ${arr[i]}): ${action} -> curr_sum=${curr}. Global best_sum=${best} (subarray [${bestRange[0]}..${bestRange[1]}]).`
+        });
+      }
+      return { title: "Maximum Subarray (Kadane's Algorithm)", subtitle: 'nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]', steps };
+    }
+
+    // =========================================================================
+    // 5. PYTHON SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'del', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'enumerate', 'ord', 'Counter', 'deque'
+      ]);
+
+      // Tokenize comments, strings, words, numbers in a single pass
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escapeHtml(code).replace(tokenRegex, (match, cmt, str, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 6. APPLICATION STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'array_patterns_python_solved_v1';
+
+    let state = {
+      view: 'pattern',           // 'pattern' | 'problem'
+      activePatternId: 'two-pointer',
+      activeProblemId: null,
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      vizStep: 0,
+      vizTimer: null,
+      vizData: null
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopVizTimer() {
+      if (state.vizTimer) {
+        clearInterval(state.vizTimer);
+        state.vizTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 7. UTILITIES (TOAST & CLIPBOARD)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2200);
+    }
+
+    function copyText(text, label = 'Copied Python code!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadgeClass(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    // =========================================================================
+    // 8. RENDER SIDEBAR & PROGRESS
+    // =========================================================================
+    function updateProgressUI() {
+      const solvedCount = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((solvedCount / total) * 100);
+      document.getElementById('overallProgressText').textContent = `${solvedCount} / ${total} (${pct}%)`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('mobileProgressBadge').textContent = `${solvedCount}/${total}`;
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      const q = state.searchQuery.trim().toLowerCase();
+      const diff = state.difficultyFilter;
+
+      let html = '';
+      for (const pattern of PATTERNS) {
+        const acc = ACCENTS[pattern.accent];
+        const patternProblems = PROBLEMS.filter(p => p.patternId === pattern.id);
+        const filtered = patternProblems.filter(p => {
+          const matchesQuery = !q || p.title.toLowerCase().includes(q) || pattern.name.toLowerCase().includes(q);
+          const matchesDiff = diff === 'All' || p.difficulty === diff;
+          return matchesQuery && matchesDiff;
+        });
+
+        const solvedInPattern = patternProblems.filter(p => state.solved.has(p.id)).length;
+        const isPatternActive = state.view === 'pattern' && state.activePatternId === pattern.id;
+
+        if (q && filtered.length === 0) continue;
+
+        html += `
+          <div class="space-y-1">
+            <button data-pattern-overview="${pattern.id}" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left transition ${isPatternActive ? `${acc.bgSoft} ${acc.border} border text-white` : 'hover:bg-surface-800/80 text-zinc-300 border border-transparent'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full ${acc.dot} shrink-0"></span>
+                <span class="text-xs font-semibold tracking-tight truncate">${pattern.name}</span>
+              </div>
+              <span class="text-[10px] font-mono ${acc.text} shrink-0">${solvedInPattern}/${patternProblems.length}</span>
+            </button>
+
+            <div class="pl-2 space-y-0.5 border-l border-surface-700/70 ml-3">
+              ${filtered.map(prob => {
+                const isSolved = state.solved.has(prob.id);
+                const isActive = state.view === 'problem' && state.activeProblemId === prob.id;
+                return `
+                  <div class="group flex items-center gap-2 px-2 py-1.5 rounded-lg transition ${isActive ? 'bg-surface-800 text-white' : 'hover:bg-surface-800/50 text-zinc-400 hover:text-zinc-200'}">
+                    <button data-toggle-solved="${prob.id}" class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${isSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'border-zinc-600 hover:border-zinc-400'}" aria-label="Mark solved">
+                      ${isSolved ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </button>
+                    <button data-open-problem="${prob.id}" class="flex-1 text-left text-xs truncate ${isSolved ? 'line-through text-zinc-500' : ''}">
+                      ${prob.title}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = `<div class="text-center py-8 text-xs text-zinc-500">No matching problems found.</div>`;
+      }
+      nav.innerHTML = html;
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // 9. RENDER PATTERN OVERVIEW + INTERACTIVE VISUALIZER
+    // =========================================================================
+    function renderPatternView(patternId) {
+      stopVizTimer();
+      const pattern = PATTERNS.find(p => p.id === patternId);
+      const acc = ACCENTS[pattern.accent];
+      const patternProblems = PROBLEMS.filter(p => p.patternId === patternId);
+
+      state.vizData = buildVisualizerSteps(patternId);
+      state.vizStep = 0;
+
+      document.getElementById('breadcrumb').innerHTML = `
+        <span class="text-zinc-500">Array</span>
+        <span class="text-zinc-600">/</span>
+        <span class="${acc.text} font-semibold">${pattern.name}</span>
+        <span class="text-zinc-600">/</span>
+        <span class="text-zinc-300">Concept &amp; Visualizer</span>
+      `;
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Card -->
+          <section class="rounded-2xl bg-surface-900 border border-surface-700 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono ${acc.bgSoft} ${acc.text} ${acc.border} border">
+                <span class="w-1.5 h-1.5 rounded-full ${acc.dot}"></span>
+                Core Array Pattern
+              </span>
+              <span class="text-xs font-mono text-zinc-400">${patternProblems.length} Roadmap Problems</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">${pattern.name}</h2>
+            <p class="text-sm sm:text-base ${acc.text} mt-1 font-medium">${pattern.tagline}</p>
+            <p class="text-sm text-zinc-300 leading-relaxed mt-3">${pattern.description}</p>
+
+            <!-- When to use -->
+            <div class="mt-5 pt-5 border-t border-surface-700/80">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2.5">When to Use / Problem Signals</h3>
+              <ul class="space-y-2">
+                ${pattern.signals.map(s => `
+                  <li class="flex items-start gap-2.5 text-sm text-zinc-300">
+                    <span class="w-1.5 h-1.5 rounded-full ${acc.dot} mt-2 shrink-0"></span>
+                    <span>${s}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </section>
+
+          <!-- Interactive Step-by-Step Visualizer -->
+          <section class="rounded-2xl bg-surface-900 border border-surface-700 overflow-hidden">
+            <div class="px-5 py-4 border-b border-surface-700 flex flex-wrap items-center justify-between gap-3 bg-surface-950/60">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider ${acc.text}">Interactive Visualizer</span>
+                  <span id="vizStepCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-800 text-zinc-400 border border-surface-700">Step 1 / ${state.vizData.steps.length}</span>
+                </div>
+                <h3 class="text-sm font-semibold text-white mt-0.5">${state.vizData.title}</h3>
+                <p class="text-xs font-mono text-zinc-400">${state.vizData.subtitle}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="vizReset" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-800 text-zinc-300 hover:bg-surface-700 border border-surface-700 transition">Reset</button>
+                <button id="vizPrev" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-800 text-zinc-300 hover:bg-surface-700 border border-surface-700 transition">← Back</button>
+                <button id="vizPlay" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${acc.btn}">▶ Play</button>
+                <button id="vizNext" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-800 text-zinc-300 hover:bg-surface-700 border border-surface-700 transition">Next →</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <!-- Array Cells -->
+              <div id="vizArrayContainer" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-3"></div>
+
+              <!-- Live Variables -->
+              <div id="vizVarsContainer" class="flex flex-wrap gap-2 justify-center"></div>
+
+              <!-- Step Explanation -->
+              <div id="vizExplanation" class="rounded-xl bg-surface-950 border border-surface-700 px-4 py-3 text-sm text-zinc-200 text-center font-medium"></div>
+            </div>
+          </section>
+
+          <!-- Reusable Python 3 Template -->
+          <section class="rounded-2xl bg-surface-900 border border-surface-700 overflow-hidden">
+            <div class="px-5 py-3 border-b border-surface-700 flex items-center justify-between bg-surface-950/60">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                <span class="ml-2 text-xs font-mono text-zinc-400">template_${pattern.id.replace('-', '_')}.py</span>
+              </div>
+              <button id="copyTemplateBtn" class="px-3 py-1 rounded-lg text-xs font-medium bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-surface-700 transition">
+                Copy Python
+              </button>
+            </div>
+            <pre class="p-5 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-zinc-200"><code>${highlightPython(pattern.template)}</code></pre>
+          </section>
+
+          <!-- Problems in this Pattern -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Practice Problems in ${pattern.name}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${patternProblems.map(prob => {
+                const isSolved = state.solved.has(prob.id);
+                return `
+                  <div class="rounded-xl bg-surface-900 border border-surface-700 hover:border-zinc-500 p-4 flex items-start justify-between gap-3 transition">
+                    <div class="min-w-0">
+                      <button data-open-problem="${prob.id}" class="text-left font-medium text-sm text-white hover:${acc.text} transition block truncate">
+                        ${prob.title}
+                      </button>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${diffBadgeClass(prob.difficulty)}">${prob.difficulty}</span>
+                        <span class="text-[11px] font-mono text-zinc-500">${prob.time} • ${prob.space}</span>
+                      </div>
+                    </div>
+                    <button data-toggle-solved="${prob.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-mono border shrink-0 transition ${isSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'bg-surface-800 border-surface-700 text-zinc-400 hover:text-white'}">
+                      ${isSolved ? '✓ Done' : 'Mark'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+
+      // Bind Template Copy
+      document.getElementById('copyTemplateBtn').addEventListener('click', () => {
+        copyText(pattern.template, 'Copied Python template!');
+      });
+
+      // Bind Visualizer Controls
+      document.getElementById('vizPrev').addEventListener('click', () => {
+        stopVizTimer();
+        if (state.vizStep > 0) {
+          state.vizStep--;
+          renderVisualizerFrame(pattern.accent);
+        }
+      });
+      document.getElementById('vizNext').addEventListener('click', () => {
+        stopVizTimer();
+        if (state.vizStep < state.vizData.steps.length - 1) {
+          state.vizStep++;
+          renderVisualizerFrame(pattern.accent);
+        }
+      });
+      document.getElementById('vizReset').addEventListener('click', () => {
+        stopVizTimer();
+        state.vizStep = 0;
+        renderVisualizerFrame(pattern.accent);
+      });
+      document.getElementById('vizPlay').addEventListener('click', () => {
+        const btn = document.getElementById('vizPlay');
+        if (state.vizTimer) {
+          stopVizTimer();
+          btn.textContent = '▶ Play';
+          return;
+        }
+        if (state.vizStep >= state.vizData.steps.length - 1) {
+          state.vizStep = 0;
+          renderVisualizerFrame(pattern.accent);
+        }
+        btn.textContent = '⏸ Pause';
+        state.vizTimer = setInterval(() => {
+          if (state.vizStep < state.vizData.steps.length - 1) {
+            state.vizStep++;
+            renderVisualizerFrame(pattern.accent);
+          } else {
+            stopVizTimer();
+            const b = document.getElementById('vizPlay');
+            if (b) b.textContent = '▶ Play';
+          }
+        }, 1200);
+      });
+
+      renderVisualizerFrame(pattern.accent);
+    }
+
+    function renderVisualizerFrame(accentKey) {
+      const acc = ACCENTS[accentKey];
+      const step = state.vizData.steps[state.vizStep];
+      const total = state.vizData.steps.length;
+
+      document.getElementById('vizStepCounter').textContent = `Step ${state.vizStep + 1} / ${total}`;
+      document.getElementById('vizExplanation').textContent = step.msg;
+
+      // Render array cells
+      const arrEl = document.getElementById('vizArrayContainer');
+      arrEl.innerHTML = step.arr.map((val, idx) => {
+        const inWindow = step.window && idx >= step.window[0] && idx <= step.window[1];
+        const inBest = step.bestWindow && idx >= step.bestWindow[0] && idx <= step.bestWindow[1];
+        const isFound = step.found && step.found.includes(idx);
+        const isHighlight = step.highlight && step.highlight.includes(idx);
+        const isConflict = step.conflict === idx;
+
+        let cellStyle = 'bg-surface-950 border-surface-700 text-zinc-200';
+        if (isFound) cellStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 scale-105 shadow-lg';
+        else if (isConflict) cellStyle = 'bg-rose-500/20 border-rose-400 text-rose-200 scale-105';
+        else if (isHighlight || inWindow) cellStyle = `${acc.bgSoft} ${acc.border} text-white ring-1 ${acc.ring}`;
+
+        // Pointer badges
+        const labels = [];
+        if (step.pointers) {
+          for (const [k, v] of Object.entries(step.pointers)) {
+            if (v === idx) labels.push(k);
+          }
+        }
+
+        return `
+          <div class="flex flex-col items-center gap-1">
+            <div class="h-4 flex items-center gap-1">
+              ${labels.map(lbl => `<span class="text-[10px] font-mono font-bold px-1.5 rounded ${acc.bgSoft} ${acc.text}">${lbl}</span>`).join('')}
+            </div>
+            <div class="viz-cell w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center font-mono text-sm sm:text-base font-semibold ${cellStyle}">
+              ${val}
+            </div>
+            <div class="text-[10px] font-mono ${inBest ? 'text-amber-400 font-bold' : 'text-zinc-500'}">
+              ${inBest ? `★${idx}` : idx}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render live variables
+      const varsEl = document.getElementById('vizVarsContainer');
+      varsEl.innerHTML = Object.entries(step.vars).map(([k, v]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-surface-950 border border-surface-700 text-xs font-mono">
+          <span class="text-zinc-500">${k}:</span> <span class="${acc.text} font-semibold">${v}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. RENDER PROBLEM DETAIL VIEW (PYTHON 3 ONLY)
+    // =========================================================================
+    function renderProblemView(problemId) {
+      stopVizTimer();
+      const idx = PROBLEMS.findIndex(p => p.id === problemId);
+      const prob = PROBLEMS[idx];
+      const pattern = PATTERNS.find(p => p.id === prob.patternId);
+      const acc = ACCENTS[pattern.accent];
+      const isSolved = state.solved.has(prob.id);
+
+      const prevProb = idx > 0 ? PROBLEMS[idx - 1] : null;
+      const nextProb = idx < PROBLEMS.length - 1 ? PROBLEMS[idx + 1] : null;
+
+      document.getElementById('breadcrumb').innerHTML = `
+        <button data-pattern-overview="${pattern.id}" class="hover:text-white transition">${pattern.name}</button>
+        <span class="text-zinc-600">/</span>
+        <span class="text-zinc-200 font-semibold">${prob.title}</span>
+      `;
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Problem Header -->
+          <section class="rounded-2xl bg-surface-900 border border-surface-700 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button data-pattern-overview="${pattern.id}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono ${acc.bgSoft} ${acc.text} ${acc.border} border hover:opacity-90 transition">
+                  <span class="w-1.5 h-1.5 rounded-full ${acc.dot}"></span>
+                  ${pattern.name}
+                </button>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full border ${diffBadgeClass(prob.difficulty)}">${prob.difficulty}</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-surface-950 border border-surface-700 text-zinc-300">Time: ${prob.time}</span>
+                <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-surface-950 border border-surface-700 text-zinc-300">Space: ${prob.space}</span>
+              </div>
+
+              <button data-toggle-solved="${prob.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${isSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'bg-surface-800 border-surface-700 text-zinc-200 hover:bg-surface-700'}">
+                <span>${isSolved ? '✓ Completed' : 'Mark as Solved'}</span>
+              </button>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white tracking-tight">${prob.title}</h2>
+            <p class="text-sm text-zinc-300 leading-relaxed mt-2.5">${prob.summary}</p>
+          </section>
+
+          <!-- Intuition & Python Trick -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-surface-900 border border-surface-700 p-5">
+              <h3 class="text-xs font-mono uppercase tracking-wider ${acc.text} mb-2">Intuition &amp; Approach</h3>
+              <p class="text-sm text-zinc-300 leading-relaxed">${prob.intuition}</p>
+            </div>
+            <div class="rounded-2xl bg-surface-900 border border-surface-700 p-5">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Key Python Trick / Gotcha</h3>
+              <p class="text-sm text-zinc-300 leading-relaxed">${prob.trick}</p>
+            </div>
+          </div>
+
+          <!-- Python 3 Solution Code Block -->
+          <section class="rounded-2xl bg-surface-900 border border-surface-700 overflow-hidden">
+            <div class="px-5 py-3 border-b border-surface-700 flex items-center justify-between bg-surface-950/60">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                <span class="ml-2 text-xs font-mono text-zinc-400">solution.py — Python 3</span>
+              </div>
+              <button id="copySolutionBtn" class="px-3 py-1 rounded-lg text-xs font-medium bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-surface-700 transition">
+                Copy Python
+              </button>
+            </div>
+            <pre class="p-5 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-zinc-200"><code>${highlightPython(prob.code)}</code></pre>
+          </section>
+
+          <!-- Prev / Next Navigation -->
+          <div class="flex items-center justify-between pt-2">
+            ${prevProb ? `
+              <button data-open-problem="${prevProb.id}" class="px-4 py-2.5 rounded-xl bg-surface-900 border border-surface-700 hover:border-zinc-500 text-xs sm:text-sm text-zinc-300 hover:text-white transition">
+                ← ${prevProb.title}
+              </button>
+            ` : '<div></div>'}
+            ${nextProb ? `
+              <button data-open-problem="${nextProb.id}" class="px-4 py-2.5 rounded-xl bg-surface-900 border border-surface-700 hover:border-zinc-500 text-xs sm:text-sm text-zinc-300 hover:text-white transition">
+                ${nextProb.title} →
+              </button>
+            ` : '<div></div>'}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('copySolutionBtn').addEventListener('click', () => {
+        copyText(prob.code, 'Copied Python solution!');
+      });
+    }
+
+    // =========================================================================
+    // 11. NAVIGATION & EVENT DELEGATION
+    // =========================================================================
+    function renderCurrentView() {
+      if (state.view === 'pattern') {
+        renderPatternView(state.activePatternId);
+      } else {
+        renderProblemView(state.activeProblemId);
+      }
+      renderSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const patternBtn = e.target.closest('[data-pattern-overview]');
+      if (patternBtn) {
+        state.view = 'pattern';
+        state.activePatternId = patternBtn.dataset.patternOverview;
+        state.activeProblemId = null;
+        renderCurrentView();
+        closeMobileSidebar();
+        return;
+      }
+
+      const probBtn = e.target.closest('[data-open-problem]');
+      if (probBtn) {
+        state.view = 'problem';
+        state.activeProblemId = probBtn.dataset.openProblem;
+        const prob = PROBLEMS.find(p => p.id === state.activeProblemId);
+        if (prob) state.activePatternId = prob.patternId;
+        renderCurrentView();
+        closeMobileSidebar();
+        return;
+      }
+
+      const solvedBtn = e.target.closest('[data-toggle-solved]');
+      if (solvedBtn) {
+        const id = solvedBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) {
+          state.solved.delete(id);
+        } else {
+          state.solved.add(id);
+        }
+        saveSolved();
+        renderSidebar();
+        if (state.view === 'problem' && state.activeProblemId === id) {
+          renderProblemView(id);
+        } else if (state.view === 'pattern') {
+          // Update button text in pattern grid without resetting visualizer
+          const isNowSolved = state.solved.has(id);
+          const p = PROBLEMS.find(x => x.id === id);
+          const pat = PATTERNS.find(x => x.id === p.patternId);
+          const acc = ACCENTS[pat.accent];
+          solvedBtn.textContent = isNowSolved ? '✓ Done' : 'Mark';
+          solvedBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-mono border shrink-0 transition ${isNowSolved ? `${acc.bgSoft} ${acc.border} ${acc.text}` : 'bg-surface-800 border-surface-700 text-zinc-400 hover:text-white'}`;
+        }
+        return;
+      }
+    });
+
+    // Search & Difficulty Filter
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderSidebar();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-surface-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-surface-700', active);
+        b.classList.toggle('text-zinc-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderSidebar();
+    });
+
+    // Mobile Menu
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    // Reset Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderCurrentView();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderCurrentView();
+  </script>
+</body>
+</html>

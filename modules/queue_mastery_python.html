@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            card: '#111827',
+            cardAlt: '#0e1422',
+            elevated: '#182234',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            FIFO
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Queue Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">3 Patterns • 14 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 14 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Pills + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 14 Queue problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="basic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Basic Queue Operations (4)</button>
+        <button data-tab="monotonic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Monotonic Deque (5)</button>
+        <button data-tab="bfs" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Multi-source BFS (5)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 14 completed Queue problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 3 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. collections.deque vs list',
+        accent: 'text-cyan-400',
+        detail: 'Always use collections.deque for queues in Python: append() and popleft() are O(1), whereas list.pop(0) shifts every remaining element and degrades BFS/sliding-window loops to O(n²).'
+      },
+      {
+        title: '2. Circular Buffer Arithmetic',
+        accent: 'text-emerald-400',
+        detail: 'Track head, count, and capacity in a fixed array [0] * cap. Next write index is (head + count) % cap, rear index is (head + count - 1) % cap, and advancing head is (head + 1) % cap—no wasted slot!'
+      },
+      {
+        title: '3. Monotonic Deque Invariant',
+        accent: 'text-amber-400',
+        detail: 'Store indices (not raw values) in the deque. Before pushing i: (1) pop expired indices from the left (dq[0] <= i - k), and (2) pop dominated elements from the right so dq[0] is always the optimal candidate.'
+      },
+      {
+        title: '4. DP + Monotonic Deque Optimization',
+        accent: 'text-purple-400',
+        detail: 'Whenever dp[i] = nums[i] + max(dp[i-k .. i-1]), a decreasing monotonic deque maintains the sliding window maximum of dp values in O(1) amortized, reducing O(n·k) DP to O(n) (Jump Game VI & Constrained Subsequence Sum).'
+      },
+      {
+        title: '5. Multi-source BFS Seeding',
+        accent: 'text-rose-400',
+        detail: 'When finding shortest distance to the nearest source (rotten orange, 0-cell, gate, land), enqueue ALL starting sources at t = 0 simultaneously before popping. Waves expand outward in lockstep.'
+      },
+      {
+        title: '6. Mark Visited on ENQUEUE',
+        accent: 'text-cyan-400',
+        detail: 'Always mark a cell as visited (or update its distance/state) the moment you ENQUEUE it—never when you dequeue it. Marking on dequeue lets multiple neighbors enqueue the same cell repeatedly.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Sliding Window / Stream with collections.deque',
+        dot: 'bg-cyan-400',
+        code: `from collections import deque
+
+class StreamWindow:
+    def __init__(self, k: int):
+        self.k = k
+        self.q = deque()
+        self.window_sum = 0
+
+    def add(self, val: int) -> float:
+        self.q.append(val)
+        self.window_sum += val
+        if len(self.q) > self.k:
+            self.window_sum -= self.q.popleft()
+        return self.window_sum / len(self.q)`
+      },
+      {
+        title: '2. Monotonic Decreasing Deque (Window Max / DP)',
+        dot: 'bg-amber-400',
+        code: `from collections import deque
+
+def sliding_window_max(nums: list[int], k: int) -> list[int]:
+    dq = deque()  # Indices in strictly decreasing order of nums[idx]
+    res = []
+    for i, x in enumerate(nums):
+        # 1. Evict expired index from left
+        if dq and dq[0] <= i - k:
+            dq.popleft()
+        # 2. Pop dominated (smaller) elements from right
+        while dq and nums[dq[-1]] <= x:
+            dq.pop()
+        dq.append(i)
+        # 3. Record front once window reaches size k
+        if i >= k - 1:
+            res.append(nums[dq[0]])
+    return res`
+      },
+      {
+        title: '3. Multi-Source 2D Grid BFS',
+        dot: 'bg-emerald-400',
+        code: `from collections import deque
+
+def multi_source_bfs(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    q = deque()
+
+    # 1. Seed ALL starting sources at t = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                q.append((r, c))
+
+    steps = 0
+    while q:
+        for _ in range(len(q)):  # Process one full wave
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2      # Mark visited ON ENQUEUE
+                    q.append((nr, nc))
+        steps += 1
+    return steps`
+      }
+    ];
+
+    const PATTERN_META = {
+      basic: {
+        name: 'Basic Queue Operations',
+        badge: 'Pattern 1 • 4 Problems',
+        desc: 'Enqueue/dequeue mechanics, circular buffers, two-stack lazy transfer, and fixed/time-based sliding streams.'
+      },
+      monotonic: {
+        name: 'Monotonic Deque',
+        badge: 'Pattern 2 • 5 Problems',
+        desc: 'Maintain a deque of indices in increasing or decreasing order to answer sliding window queries and optimize O(n·k) DP to O(n).'
+      },
+      bfs: {
+        name: 'Multi-source BFS with Queue',
+        badge: 'Pattern 3 • 5 Problems',
+        desc: 'Seed the queue with all starting sources simultaneously at t = 0, then expand level by level to find shortest grid distances.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 14 QUEUE PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- SECTION 1: BASIC QUEUE OPERATIONS (4) ----------------
+      {
+        id: 'p1-queue-stacks', tab: 'basic', num: 1,
+        title: 'Implement Queue using Stacks', difficulty: 'Easy',
+        time: 'O(1) amortized', space: 'O(n)',
+        intuition: 'Use two stacks: in_stack receives pushes, out_stack serves pops/peeks. Only pour in_stack into out_stack when out_stack is empty—reversing LIFO into FIFO.',
+        tricks: [
+          'Each element is pushed to in_stack once, moved to out_stack once, and popped once → true O(1) amortized.',
+          'Helper _shift() avoids duplicating the transfer loop in pop() and peek().'
+        ],
+        code: `class MyQueue:
+    def __init__(self):
+        self.in_stack = []
+        self.out_stack = []
+
+    def push(self, x: int) -> None:
+        self.in_stack.append(x)
+
+    def _shift(self) -> None:
+        if not self.out_stack:
+            while self.in_stack:
+                self.out_stack.append(self.in_stack.pop())
+
+    def pop(self) -> int:
+        self._shift()
+        return self.out_stack.pop()
+
+    def peek(self) -> int:
+        self._shift()
+        return self.out_stack[-1]
+
+    def empty(self) -> bool:
+        return not self.in_stack and not self.out_stack`
+      },
+      {
+        id: 'p2-circular-queue', tab: 'basic', num: 2,
+        title: 'Design Circular Queue', difficulty: 'Medium',
+        time: 'O(1) all ops', space: 'O(k)',
+        intuition: 'Allocate a fixed-size list of length k and track head and count (instead of head and tail). Write at (head + count) % k, read rear at (head + count - 1) % k, and advance head = (head + 1) % k.',
+        tricks: [
+          'Tracking count instead of tail avoids the classic empty-vs-full ambiguity without wasting an extra array slot.',
+          'Always check isFull() / isEmpty() before modifying head or count.'
+        ],
+        code: `class MyCircularQueue:
+    def __init__(self, k: int):
+        self.buf = [0] * k
+        self.cap = k
+        self.head = 0
+        self.count = 0
+
+    def enQueue(self, value: int) -> bool:
+        if self.isFull():
+            return False
+        tail_idx = (self.head + self.count) % self.cap
+        self.buf[tail_idx] = value
+        self.count += 1
+        return True
+
+    def deQueue(self) -> bool:
+        if self.isEmpty():
+            return False
+        self.head = (self.head + 1) % self.cap
+        self.count -= 1
+        return True
+
+    def Front(self) -> int:
+        return -1 if self.isEmpty() else self.buf[self.head]
+
+    def Rear(self) -> int:
+        if self.isEmpty():
+            return -1
+        return self.buf[(self.head + self.count - 1) % self.cap]
+
+    def isEmpty(self) -> bool:
+        return self.count == 0
+
+    def isFull(self) -> bool:
+        return self.count == self.cap`
+      },
+      {
+        id: 'p3-moving-average', tab: 'basic', num: 3,
+        title: 'Moving Average from Data Stream', difficulty: 'Easy',
+        time: 'O(1) per next()', space: 'O(size)',
+        intuition: 'Keep a collections.deque of at most size elements plus a running window_sum. On next(val), append val, add to window_sum, and if len(q) > size popleft() and subtract it.',
+        tricks: [
+          'Maintaining window_sum avoids calling sum(self.q) which would be O(size) per call.',
+          'Divide by len(self.q) (not self.size) so the initial partial window averages correctly.'
+        ],
+        code: `from collections import deque
+
+class MovingAverage:
+    def __init__(self, size: int):
+        self.size = size
+        self.q = deque()
+        self.window_sum = 0
+
+    def next(self, val: int) -> float:
+        self.q.append(val)
+        self.window_sum += val
+        if len(self.q) > self.size:
+            self.window_sum -= self.q.popleft()
+        return self.window_sum / len(self.q)`
+      },
+      {
+        id: 'p4-recent-calls', tab: 'basic', num: 4,
+        title: 'Number of Recent Calls', difficulty: 'Easy',
+        time: 'O(1) amortized', space: 'O(W) (<= 3001)',
+        intuition: 'Since ping(t) arrives in strictly increasing timestamp order, append t to a deque and popleft() all timestamps strictly less than t - 3000. Return len(q).',
+        tricks: [
+          'The valid range is inclusive [t - 3000, t], so evict while self.q[0] < t - 3000 (strict <).',
+          'Each timestamp is enqueued once and evicted at most once.'
+        ],
+        code: `from collections import deque
+
+class RecentCounter:
+    def __init__(self):
+        self.q = deque()
+
+    def ping(self, t: int) -> int:
+        self.q.append(t)
+        while self.q[0] < t - 3000:
+            self.q.popleft()
+        return len(self.q)`
+      },
+
+      // ---------------- SECTION 2: MONOTONIC DEQUE (5) ----------------
+      {
+        id: 'p5-sliding-window-max', tab: 'monotonic', num: 5,
+        title: 'Sliding Window Maximum', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(k)',
+        intuition: 'Maintain a decreasing monotonic deque of indices. Evict dq[0] when it falls out of [i - k + 1, i], and pop from the right whenever nums[dq[-1]] <= nums[i]. The front dq[0] is always the window max.',
+        tricks: [
+          'Each index enters and leaves the deque at most once → strict O(n) time.',
+          'Only start appending to res once i >= k - 1.'
+        ],
+        code: `from collections import deque
+
+def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
+    dq = deque()
+    res = []
+    for i, x in enumerate(nums):
+        if dq and dq[0] <= i - k:
+            dq.popleft()
+        while dq and nums[dq[-1]] <= x:
+            dq.pop()
+        dq.append(i)
+        if i >= k - 1:
+            res.append(nums[dq[0]])
+    return res`
+      },
+      {
+        id: 'p6-first-negative-k', tab: 'monotonic', num: 6,
+        title: 'First Negative Number in Every Window of Size K', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(k)',
+        intuition: 'Store only the indices of negative numbers in a deque. For each window ending at i, evict dq[0] if it is outside the window; the front dq[0] is the first negative (or 0 if dq is empty).',
+        tricks: [
+          'Positive numbers and zeros never need to enter the deque at all.',
+          'Check if dq and dq[0] <= i - k: dq.popleft() before reading nums[dq[0]].'
+        ],
+        code: `from collections import deque
+
+def firstNegativeInWindow(nums: list[int], k: int) -> list[int]:
+    dq = deque()  # Stores indices of negative numbers only
+    res = []
+    for i, x in enumerate(nums):
+        if x < 0:
+            dq.append(i)
+        if dq and dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            res.append(nums[dq[0]] if dq else 0)
+    return res`
+      },
+      {
+        id: 'p7-shortest-subarray-k', tab: 'monotonic', num: 7,
+        title: 'Shortest Subarray with Sum at Least K', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Sliding window fails with negative numbers! Build prefix sums P and keep an INCREASING monotonic deque of indices. Pop from left while P[i] - P[dq[0]] >= k (recording shortest length); pop from right while P[dq[-1]] >= P[i].',
+        tricks: [
+          'Why popleft when valid? Any future j > i paired with dq[0] would only be LONGER than i - dq[0].',
+          'Why pop right when P[dq[-1]] >= P[i]? Index i is both further right AND has a smaller/equal prefix sum, strictly dominating dq[-1].'
+        ],
+        code: `from collections import deque
+
+def shortestSubarray(nums: list[int], k: int) -> int:
+    n = len(nums)
+    prefix = [0] * (n + 1)
+    for i, x in enumerate(nums):
+        prefix[i + 1] = prefix[i] + x
+
+    dq = deque()
+    best = n + 1
+
+    for i, p in enumerate(prefix):
+        # 1. Shrink from left while subarray sum >= k
+        while dq and p - prefix[dq[0]] >= k:
+            best = min(best, i - dq.popleft())
+        # 2. Maintain strictly increasing prefix sums in deque
+        while dq and prefix[dq[-1]] >= p:
+            dq.pop()
+        dq.append(i)
+
+    return -1 if best == n + 1 else best`
+      },
+      {
+        id: 'p8-jump-game-vi', tab: 'monotonic', num: 8,
+        title: 'Jump Game VI', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'dp[i] = nums[i] + max(dp[i-k .. i-1]). Use a decreasing monotonic deque of indices to fetch the max dp value in the last k indices in O(1) time.',
+        tricks: [
+          'Seed dp[0] = nums[0] and dq = deque([0]) before looping i from 1 to n - 1.',
+          'Returns dp[-1] in O(n) instead of O(n·k) TLE.'
+        ],
+        code: `from collections import deque
+
+def maxResult(nums: list[int], k: int) -> int:
+    n = len(nums)
+    dp = [0] * n
+    dp[0] = nums[0]
+    dq = deque([0])
+
+    for i in range(1, n):
+        if dq[0] < i - k:
+            dq.popleft()
+        dp[i] = nums[i] + dp[dq[0]]
+        while dq and dp[dq[-1]] <= dp[i]:
+            dq.pop()
+        dq.append(i)
+
+    return dp[-1]`
+      },
+      {
+        id: 'p9-constrained-subseq', tab: 'monotonic', num: 9,
+        title: 'Constrained Subsequence Sum', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'dp[i] = nums[i] + max(0, max(dp[i-k .. i-1])). Just like Jump Game VI, maintain a decreasing monotonic deque of dp indices, but allow starting a fresh subsequence at nums[i] when dp[dq[0]] < 0.',
+        tricks: [
+          'The max(0, dp[dq[0]]) reset is the key difference from Jump Game VI.',
+          'Return max(dp) (the subsequence can end at any index, not necessarily n - 1).'
+        ],
+        code: `from collections import deque
+
+def constrainedSubsetSum(nums: list[int], k: int) -> int:
+    n = len(nums)
+    dp = [0] * n
+    dq = deque()
+
+    for i, x in enumerate(nums):
+        if dq and dq[0] < i - k:
+            dq.popleft()
+        best_prev = max(0, dp[dq[0]]) if dq else 0
+        dp[i] = x + best_prev
+        while dq and dp[dq[-1]] <= dp[i]:
+            dq.pop()
+        dq.append(i)
+
+    return max(dp)`
+      },
+
+      // ---------------- SECTION 3: MULTI-SOURCE BFS (5) ----------------
+      {
+        id: 'p10-rotting-oranges', tab: 'bfs', num: 10,
+        title: 'Rotting Oranges', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Enqueue all initially rotten oranges (2s) and count all fresh oranges (1s). Run level-by-level BFS; each wave increments minutes by 1 and rots adjacent fresh oranges.',
+        tricks: [
+          'Loop while q and fresh > 0: so you don\'t increment minutes on the final empty wave after all oranges are already rotten.',
+          'Return minutes if fresh == 0 else -1.'
+        ],
+        code: `from collections import deque
+
+def orangesRotting(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    q = deque()
+    fresh = 0
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                q.append((r, c))
+            elif grid[r][c] == 1:
+                fresh += 1
+
+    minutes = 0
+    while q and fresh > 0:
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    q.append((nr, nc))
+        minutes += 1
+
+    return minutes if fresh == 0 else -1`
+      },
+      {
+        id: 'p11-01-matrix', tab: 'bfs', num: 11,
+        title: '01 Matrix', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Instead of running BFS from every 1, invert the perspective: seed the queue with ALL 0s at distance 0, mark 1s as -1 (unvisited), and expand outward filling dist[nr][nc] = dist[r][c] + 1.',
+        tricks: [
+          'Because BFS visits cells in non-decreasing distance order, the first time a -1 cell is reached is guaranteed to be its shortest distance to any 0.',
+          'No separate visited set needed—checking mat[nr][nc] == -1 serves as both visited check and distance storage.'
+        ],
+        code: `from collections import deque
+
+def updateMatrix(mat: list[list[int]]) -> list[list[int]]:
+    rows, cols = len(mat), len(mat[0])
+    q = deque()
+
+    for r in range(rows):
+        for c in range(cols):
+            if mat[r][c] == 0:
+                q.append((r, c))
+            else:
+                mat[r][c] = -1  # Mark unvisited
+
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and mat[nr][nc] == -1:
+                mat[nr][nc] = mat[r][c] + 1
+                q.append((nr, nc))
+
+    return mat`
+      },
+      {
+        id: 'p12-walls-and-gates', tab: 'bfs', num: 12,
+        title: 'Walls and Gates', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Seed the queue with all gates (0s). Expand outward; whenever an adjacent cell equals INF (2147483647), set rooms[nr][nc] = rooms[r][c] + 1 and enqueue it.',
+        tricks: [
+          'Walls (-1) and already-filled rooms (< INF) are automatically skipped by the rooms[nr][nc] == INF condition.',
+          'Modifies rooms in-place in O(m · n) time.'
+        ],
+        code: `from collections import deque
+
+def wallsAndGates(rooms: list[list[int]]) -> None:
+    INF = 2147483647
+    rows, cols = len(rooms), len(rooms[0])
+    q = deque()
+
+    for r in range(rows):
+        for c in range(cols):
+            if rooms[r][c] == 0:
+                q.append((r, c))
+
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and rooms[nr][nc] == INF:
+                rooms[nr][nc] = rooms[r][c] + 1
+                q.append((nr, nc))`
+      },
+      {
+        id: 'p13-shortest-bridge', tab: 'bfs', num: 13,
+        title: 'Shortest Bridge', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: 'Phase 1: Find the first land cell (1) and run DFS to mark the entire first island as 2 while enqueuing all its cells. Phase 2: Run multi-source BFS from island 1 until you hit any cell of island 2 (value 1).',
+        tricks: [
+          'Marking island 1 as 2 in-place avoids a separate visited set.',
+          'Return flips immediately when grid[nr][nc] == 1.'
+        ],
+        code: `from collections import deque
+
+def shortestBridge(grid: list[list[int]]) -> int:
+    n = len(grid)
+    q = deque()
+
+    def dfs(r: int, c: int) -> None:
+        if not (0 <= r < n and 0 <= c < n) or grid[r][c] != 1:
+            return
+        grid[r][c] = 2
+        q.append((r, c))
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            dfs(r + dr, c + dc)
+
+    # Phase 1: Find & mark island 1
+    found = False
+    for r in range(n):
+        if found:
+            break
+        for c in range(n):
+            if grid[r][c] == 1:
+                dfs(r, c)
+                found = True
+                break
+
+    # Phase 2: Multi-source BFS to reach island 2
+    flips = 0
+    while q:
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < n and 0 <= nc < n:
+                    if grid[nr][nc] == 1:
+                        return flips
+                    if grid[nr][nc] == 0:
+                        grid[nr][nc] = 2
+                        q.append((nr, nc))
+        flips += 1
+    return -1`
+      },
+      {
+        id: 'p14-as-far-from-land', tab: 'bfs', num: 14,
+        title: 'As Far from Land as Possible', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: 'Enqueue all land cells (1s) at once. Expand outward level by level into water cells (0s), marking them as 1 on enqueue. The number of waves minus 1 is the maximum Manhattan distance.',
+        tricks: [
+          'If len(q) == 0 (all water) or len(q) == n * n (all land), immediately return -1.',
+          'Initialize dist = -1 so the final wave that finds no new water returns the exact max distance.'
+        ],
+        code: `from collections import deque
+
+def maxDistance(grid: list[list[int]]) -> int:
+    n = len(grid)
+    q = deque()
+
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] == 1:
+                q.append((r, c))
+
+    if len(q) == 0 or len(q) == n * n:
+        return -1
+
+    dist = -1
+    while q:
+        dist += 1
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:
+                    grid[nr][nc] = 1
+                    q.append((nr, nc))
+    return dist`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: BASIC QUEUE OPERATIONS (DUAL-MODE) ----------------
+      if (tab === 'basic') {
+        if (mode === 'A') {
+          const steps = [
+            { type: 'circ', buf: [null, null, null, null], head: 0, count: 0, op: 'MyCircularQueue(4)', vars: { cap: 4, head: 0, count: 0 }, msg: 'Initialize fixed buffer of size 4 with head = 0, count = 0.' },
+            { type: 'circ', buf: [10, null, null, null], head: 0, count: 1, writeIdx: 0, op: 'enQueue(10) → True', vars: { tail_idx: '(0+0)%4 = 0', head: 0, count: 1 }, msg: 'enQueue(10): write at (0 + 0) % 4 = index 0. count becomes 1.' },
+            { type: 'circ', buf: [10, 20, null, null], head: 0, count: 2, writeIdx: 1, op: 'enQueue(20) → True', vars: { tail_idx: '(0+1)%4 = 1', head: 0, count: 2 }, msg: 'enQueue(20): write at (0 + 1) % 4 = index 1. count becomes 2.' },
+            { type: 'circ', buf: [10, 20, 30, null], head: 0, count: 3, writeIdx: 2, op: 'enQueue(30) → True', vars: { tail_idx: '(0+2)%4 = 2', head: 0, count: 3 }, msg: 'enQueue(30): write at (0 + 2) % 4 = index 2. count becomes 3.' },
+            { type: 'circ', buf: [10, 20, 30, 40], head: 0, count: 4, writeIdx: 3, op: 'enQueue(40) → True [FULL]', vars: { tail_idx: '(0+3)%4 = 3', head: 0, count: '4 (FULL)' }, msg: 'enQueue(40): write at index 3. Buffer is now FULL (count == 4)!' },
+            { type: 'circ', buf: [null, 20, 30, 40], head: 1, count: 3, op: 'deQueue() → True', vars: { head: '(0+1)%4 = 1', count: 3, front: 20 }, msg: 'deQueue(): advance head = (0 + 1) % 4 = 1. Slot 0 is now free.' },
+            { type: 'circ', buf: [null, null, 30, 40], head: 2, count: 2, op: 'deQueue() → True', vars: { head: '(1+1)%4 = 2', count: 2, front: 30 }, msg: 'deQueue(): advance head = (1 + 1) % 4 = 2. Slots 0 & 1 are free.' },
+            { type: 'circ', buf: [50, null, 30, 40], head: 2, count: 3, writeIdx: 0, wrap: true, op: 'enQueue(50) → Wraps to idx 0!', vars: { tail_idx: '(2+2)%4 = 0', head: 2, count: 3 }, msg: 'WRAP-AROUND! enQueue(50) writes to (2 + 2) % 4 = index 0!' },
+            { type: 'circ', buf: [50, 60, 30, 40], head: 2, count: 4, writeIdx: 1, wrap: true, op: 'enQueue(60) → Wraps to idx 1!', vars: { tail_idx: '(2+3)%4 = 1', head: 2, rear: 'idx 1 (60)', count: '4 (FULL)' }, msg: 'WRAP-AROUND! enQueue(60) writes to (2 + 3) % 4 = index 1. Full again!' }
+          ];
+          return { title: 'Design Circular Queue (k = 4)', subtitle: 'Wrap-around arithmetic: tail_idx = (head + count) % cap', steps };
+        } else {
+          const pings = [1, 100, 3001, 3002, 6000];
+          const steps = [];
+          const q = [];
+          steps.push({ type: 'recent', pings, i: -1, q: [], evicted: [], vars: { window: '[t-3000, t]', count: 0 }, msg: 'Start with empty deque. On each ping(t), append t and popleft() timestamps < t - 3000.' });
+          for (let i = 0; i < pings.length; i++) {
+            const t = pings[i];
+            q.push(t);
+            const ev = [];
+            while (q.length && q[0] < t - 3000) ev.push(q.shift());
+            steps.push({
+              type: 'recent', pings, i, q: [...q], evicted: ev,
+              vars: { t, valid_range: `[${t - 3000}, ${t}]`, evicted: ev.length ? ev.join(', ') : 'None', return_len: q.length },
+              msg: ev.length
+                ? `ping(${t}): Push ${t}, evict [${ev.join(', ')}] (< ${t - 3000}) from left → return ${q.length}.`
+                : `ping(${t}): Push ${t}. All timestamps >= ${t - 3000} → return ${q.length}.`
+            });
+          }
+          return { title: 'Number of Recent Calls', subtitle: 'pings = [1, 100, 3001, 3002, 6000] • 3000ms sliding window', steps };
+        }
+      }
+
+      // ---------------- TAB 3: MONOTONIC DEQUE (SLIDING WINDOW MAX) ----------------
+      if (tab === 'monotonic') {
+        const nums = [1, 3, -1, -3, 5, 3, 6, 7];
+        const k = 3;
+        const dq = [];
+        const out = [];
+        const steps = [];
+        steps.push({
+          type: 'swm', nums, k, i: -1, dq: [], out: [],
+          vars: { k: 3, deque: '[]', output: '[]' },
+          msg: 'Initialize empty decreasing deque of indices. Window size k = 3.'
+        });
+        for (let i = 0; i < nums.length; i++) {
+          const x = nums[i];
+          let poppedLeft = null;
+          const poppedRight = [];
+          if (dq.length && dq[0] <= i - k) {
+            poppedLeft = dq.shift();
+          }
+          while (dq.length && nums[dq[dq.length - 1]] <= x) {
+            poppedRight.push(dq.pop());
+          }
+          dq.push(i);
+          if (i >= k - 1) out.push(nums[dq[0]]);
+
+          const events = [];
+          if (poppedLeft !== null) events.push(`popleft idx ${poppedLeft} (expired)`);
+          if (poppedRight.length) events.push(`pop right [${poppedRight.map(idx => `${idx}:${nums[idx]}`).join(', ')}] (<= ${x})`);
+
+          steps.push({
+            type: 'swm', nums, k, i, dq: [...dq], out: [...out],
+            poppedLeft, poppedRight,
+            vars: {
+              i, val: x,
+              window: i >= k - 1 ? `[${i - k + 1}..${i}]` : `[0..${i}] (filling)`,
+              window_max: i >= k - 1 ? nums[dq[0]] : '-'
+            },
+            msg: `i=${i} (val ${x}): ${events.length ? events.join('; ') + '. ' : ''}Push (${i}:${x}).${i >= k - 1 ? ` Window max = nums[${dq[0]}] = ${nums[dq[0]]}.` : ''}`
+          });
+        }
+        return { title: 'Sliding Window Maximum (Monotonic Decreasing Deque)', subtitle: 'nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3', steps };
+      }
+
+      // ---------------- TAB 4: MULTI-SOURCE BFS (ROTTING ORANGES) ----------------
+      const initGrid = [
+        [2, 1, 1, 0],
+        [1, 1, 0, 1],
+        [0, 1, 1, 2]
+      ];
+      const grid = initGrid.map(r => [...r]);
+      const q = [];
+      let fresh = 0;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (grid[r][c] === 2) q.push([r, c]);
+          else if (grid[r][c] === 1) fresh++;
+        }
+      }
+      const steps = [];
+      steps.push({
+        type: 'rotten',
+        grid: grid.map(r => [...r]),
+        newlyRotten: [],
+        queue: q.map(x => [...x]),
+        minute: 0,
+        fresh,
+        vars: { minute: 0, fresh_left: fresh, queue_size: q.length },
+        msg: 't = 0: Seed queue simultaneously with BOTH rotten oranges (0,0) and (2,3). 7 fresh oranges remain.'
+      });
+
+      let minute = 0;
+      while (q.length && fresh > 0) {
+        minute++;
+        const newly = [];
+        const sz = q.length;
+        for (let s = 0; s < sz; s++) {
+          const [r, c] = q.shift();
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 4 && grid[nr][nc] === 1) {
+              grid[nr][nc] = 2;
+              fresh--;
+              newly.push(`${nr},${nc}`);
+              q.push([nr, nc]);
+            }
+          }
+        }
+        steps.push({
+          type: 'rotten',
+          grid: grid.map(r => [...r]),
+          newlyRotten: newly,
+          queue: q.map(x => [...x]),
+          minute,
+          fresh,
+          vars: { minute, fresh_left: fresh, newly_rotted: newly.length, queue_size: q.length },
+          msg: fresh === 0
+            ? `Minute ${minute}: Both waves meet and rot the last ${newly.length} orange(s)! fresh == 0 → return ${minute}.`
+            : `Minute ${minute}: Multi-source wave rots ${newly.length} adjacent fresh oranges and enqueues them. ${fresh} fresh left.`
+        });
+      }
+      return { title: 'Rotting Oranges (Simultaneous Multi-Source BFS)', subtitle: '3×4 Grid with 2 initial sources at (0,0) and (2,3)', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'int', 'float', 'str', 'list',
+        'dict', 'set', 'tuple', 'bool', 'enumerate', 'deque'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'queue_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p2-circular-queue', 'p5-sliding-window-max', 'p10-rotting-oranges']),
+      viz: {
+        basic:     { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        monotonic: { step: 0, speed: 1200, timer: null, data: null },
+        bfs:       { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4">
+                    ${prob.tricks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'circ') {
+        const rearIdx = step.count > 0 ? (step.head + step.count - 1) % 4 : -1;
+        stage.innerHTML = `
+          <div class="space-y-4 py-1 flex flex-col items-center">
+            <span class="px-3 py-1 rounded-lg font-mono text-xs font-bold border ${
+              step.wrap ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+            }">${step.op}</span>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              ${step.buf.map((val, idx) => {
+                const tags = [];
+                if (step.count > 0 && idx === step.head) tags.push('<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">head</span>');
+                if (step.count > 0 && idx === rearIdx) tags.push('<span class="px-1.5 rounded bg-purple-500/20 text-purple-300">rear</span>');
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="h-4 flex items-center gap-1 text-[10px] font-mono font-bold">${tags.join('')}</div>
+                    <div class="viz-cell w-14 h-14 rounded-xl border flex items-center justify-center font-mono text-base font-bold ${
+                      idx === step.writeIdx ? (step.wrap ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105' : 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105')
+                      : val !== null ? 'bg-obsidian border-borderc text-white'
+                      : 'bg-obsidian/40 border-dashed border-slate-700 text-slate-600'
+                    }">${val !== null ? val : '∅'}</div>
+                    <span class="text-[10px] font-mono text-slate-500">idx ${idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'recent') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.pings.map((t, idx) => `
+                <div class="viz-cell px-3 py-1.5 rounded-xl border font-mono text-xs font-bold ${
+                  idx === step.i ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                  : idx < step.i ? 'bg-obsidian/40 border-borderc/40 text-slate-500'
+                  : 'bg-obsidian border-borderc text-slate-300'
+                }">t=${t}</div>
+              `).join('')}
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">Active Deque (left=oldest → right=newest)</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${step.q.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>' : step.q.map(t => `
+                  <span class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 font-mono text-xs font-bold">${t}</span>
+                `).join('')}
+              </div>
+              ${step.evicted.length > 0 ? `<div class="mt-2 text-xs font-mono text-rose-400">popleft() evicted: [${step.evicted.join(', ')}]</div>` : ''}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'swm') {
+        const winL = Math.max(0, step.i - step.k + 1);
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nums.map((val, idx) => {
+                const inWin = step.i >= 0 && idx >= winL && idx <= step.i;
+                const isMax = step.dq.length > 0 && step.dq[0] === idx;
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="viz-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                      isMax ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                      : inWin ? 'bg-cyan-500/15 border-cyan-400 text-white'
+                      : 'bg-obsidian border-borderc text-slate-500 opacity-55'
+                    }">${val}</div>
+                    <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-amber-400 mb-2">Monotonic Deque (idx : val)</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.dq.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>' : step.dq.map((idx, pos) => `
+                    <span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold ${
+                      pos === 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-card border-borderc text-slate-200'
+                    }">${idx} : ${step.nums[idx]}</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-cyan-400 mb-2">Output Array</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.out.length === 0 ? '<span class="text-xs font-mono text-slate-500">[ ]</span>' : step.out.map(v => `
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 font-mono text-xs font-bold">${v}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'rotten') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center py-1">
+            <div class="flex flex-col items-center gap-2">
+              <div class="grid grid-cols-4 gap-2">
+                ${step.grid.map((row, r) => row.map((cell, c) => {
+                  const key = `${r},${c}`;
+                  const isNew = step.newlyRotten.includes(key);
+                  let cls = 'bg-obsidian/50 border-dashed border-slate-800 text-slate-600';
+                  let icon = '·';
+                  if (cell === 1) {
+                    cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+                    icon = '🍊';
+                  } else if (cell === 2) {
+                    cls = isNew
+                      ? 'bg-amber-500/25 border-amber-400 text-amber-200 scale-105 shadow-lg'
+                      : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
+                    icon = '🤢';
+                  }
+                  return `
+                    <div class="viz-cell w-12 h-12 sm:w-14 sm:h-14 rounded-xl border flex flex-col items-center justify-center ${cls}">
+                      <span class="text-base leading-none">${icon}</span>
+                      <span class="text-[9px] font-mono mt-0.5 opacity-75">(${r},${c})</span>
+                    </div>
+                  `;
+                }).join('')).join('')}
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+                <span>🍊 Fresh</span>
+                <span>🤢 Rotten</span>
+                <span class="text-amber-300">■ Newly Rotted</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-obsidian border border-borderc p-4 text-center space-y-2">
+              <div class="text-[11px] font-mono text-cyan-400">Live BFS Queue (Front → Back)</div>
+              <div class="flex flex-wrap justify-center gap-1.5 min-h-[36px] items-center">
+                ${step.queue.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">[ empty ]</span>'
+                  : step.queue.map(([r, c]) => `<span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 font-mono text-xs">(${r}, ${c})</span>`).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.tricks.some(t => t.toLowerCase().includes(q));
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 3 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Queue Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Concepts</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              3 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              ${tab === 'basic' ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                  <button data-viz-mode="basic:A" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'A' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Mode A: Circular Queue</button>
+                  <button data-viz-mode="basic:B" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'B' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Mode B: Recent Calls</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

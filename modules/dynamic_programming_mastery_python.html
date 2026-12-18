@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Programming Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b1120',
+            card: '#111827',
+            cardAlt: '#151e30',
+            elevated: '#1e293b',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-dec { color: #f472b6; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-el, .svg-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            dp[i][j]
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Dynamic Programming Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">7 Patterns • 43 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 43 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 43 Dynamic Programming problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs (8 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="dp1d" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">1D / Linear DP (3)</button>
+        <button data-tab="grid" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">2D / Grid DP (8)</button>
+        <button data-tab="strings" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DP on Strings (10)</button>
+        <button data-tab="intervals" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DP on Intervals (6)</button>
+        <button data-tab="trees" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DP on Trees / DAGs (2)</button>
+        <button data-tab="knapsack" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Knapsack / Subset Sum (8)</button>
+        <button data-tab="stocks" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DP on Stocks (6)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 43 completed Dynamic Programming problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 6 REUSABLE PYTHON 3 DP TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Top-Down (@lru_cache) vs Bottom-Up',
+        accent: 'text-cyan-400',
+        detail: 'Top-down memoization (@lru_cache(None)) only visits reachable states and is fast to write. Bottom-up tabulation (dp[]) eliminates recursion overhead and unlocks O(1) or 1D rolling-row space optimization.'
+      },
+      {
+        title: '2. State, Recurrence & Base Cases',
+        accent: 'text-emerald-400',
+        detail: 'Always define dp[i] (or dp[i][j]) in one plain English sentence first. Derive the transition from smaller subproblems, and carefully initialize boundary rows/cols (e.g., dp[0] = 1 for counting, inf for min).'
+      },
+      {
+        title: '3. Space Optimization (2D → 1D → O(1))',
+        accent: 'text-amber-400',
+        detail: 'If dp[i] only reads dp[i-1] and dp[i-2], collapse to two variables (prev2, prev1). If dp[r][c] only reads row r-1, collapse 2D grid/string tables to a single 1D rolling row.'
+      },
+      {
+        title: '4. 0/1 vs Unbounded & Combos vs Perms',
+        accent: 'text-violet-400',
+        detail: '0/1 Knapsack iterates capacity BACKWARD (target → w) so each item is used once. Unbounded iterates FORWARD (w → target). Outer loop items = Combinations; outer loop target = Permutations!'
+      },
+      {
+        title: '5. Interval DP (Iterate by Length)',
+        accent: 'text-rose-400',
+        detail: 'For subarrays [l..r], loop length from small to large and try every split point k inside (l, r). In Burst Balloons, thinking of k as the LAST balloon burst decouples left and right subproblems.'
+      },
+      {
+        title: '6. State-Machine DP for Stocks',
+        accent: 'text-cyan-400',
+        detail: 'Model finite states explicitly: hold (owning a stock), sold (just sold today), and rest (cooldown/free). Update all states simultaneously with tuple unpacking so each day reads only yesterday\'s values.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. 1D Space-Optimized DP (O(1) Space)',
+        dot: 'bg-cyan-400',
+        code: `def linear_dp_o1(nums: list[int]) -> int:
+    prev2, prev1 = 0, 0
+    for x in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1`
+      },
+      {
+        title: '2. 2D Grid / String DP Table',
+        dot: 'bg-emerald-400',
+        code: `def lcs_2d(s1: str, s2: str) -> int:
+    m, n = len(s1), len(s2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if s1[i - 1] == s2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[m][n]`
+      },
+      {
+        title: '3. Interval DP (Bottom-Up by Length)',
+        dot: 'bg-amber-400',
+        code: `def interval_dp(nums: list[int]) -> int:
+    n = len(nums)
+    dp = [[0] * n for _ in range(n)]
+    for length in range(2, n):
+        for l in range(0, n - length):
+            r = l + length
+            for k in range(l + 1, r):
+                dp[l][r] = max(dp[l][r], dp[l][k] + dp[k][r] + cost(l, k, r))
+    return dp[0][n - 1]`
+      },
+      {
+        title: '4. Tree Post-Order DP (Return State Tuple)',
+        dot: 'bg-violet-400',
+        code: `def tree_dp(root) -> int:
+    def dfs(node) -> tuple[int, int]:
+        if not node:
+            return (0, 0)  # (take_node, skip_node)
+        l_take, l_skip = dfs(node.left)
+        r_take, r_skip = dfs(node.right)
+        return (
+            node.val + l_skip + r_skip,
+            max(l_take, l_skip) + max(r_take, r_skip)
+        )
+    return max(dfs(root))`
+      },
+      {
+        title: '5. 0/1 Knapsack (Backward) & Unbounded (Forward)',
+        dot: 'bg-rose-400',
+        code: `# 0/1 Knapsack (each item used AT MOST once -> reverse loop)
+def zero_one_knapsack(nums: list[int], target: int) -> bool:
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for x in nums:
+        for s in range(target, x - 1, -1):
+            dp[s] = dp[s] or dp[s - x]
+    return dp[target]
+
+# Unbounded Knapsack (unlimited reuse -> forward loop)
+def unbounded_min_coins(coins: list[int], amount: int) -> int:
+    dp = [amount + 1] * (amount + 1)
+    dp[0] = 0
+    for c in coins:
+        for a in range(c, amount + 1):
+            dp[a] = min(dp[a], dp[a - c] + 1)
+    return -1 if dp[amount] > amount else dp[amount]`
+      },
+      {
+        title: '6. Stock State-Machine DP (hold / sold / rest)',
+        dot: 'bg-cyan-400',
+        code: `def stock_cooldown(prices: list[int]) -> int:
+    hold, sold, rest = float('-inf'), 0, 0
+    for p in prices:
+        hold, sold, rest = (
+            max(hold, rest - p),   # Keep holding or buy from rest
+            hold + p,              # Sell today
+            max(rest, sold)        # Stay resting or finish cooldown
+        )
+    return max(sold, rest)`
+      }
+    ];
+
+    const PATTERN_META = {
+      dp1d:      { name: '1D / Linear DP', badge: 'Pattern 1 • 3 Problems', desc: 'Track optimal solutions over linear sequences, counts, or sums using 1D arrays or O(1) rolling variables.' },
+      grid:      { name: '2D / Grid DP', badge: 'Pattern 2 • 8 Problems', desc: 'Use 2D tables or rolling rows to track path counts, min/max sums, squares, and multi-agent grid states.' },
+      strings:   { name: 'DP on Strings', badge: 'Pattern 3 • 10 Problems', desc: 'Use 2D DP where (i, j) represents prefixes or substrings—LCS, Edit Distance, Palindromes, and Pattern Matching.' },
+      intervals: { name: 'DP on Intervals', badge: 'Pattern 4 • 6 Problems', desc: 'Solve optimal subarray/interval problems by growing interval length and splitting at intermediate point k.' },
+      trees:     { name: 'DP on Trees / DAGs', badge: 'Pattern 5 • 2 Problems', desc: 'Combine post-order DFS with state tuples or global best updates to compute optimal tree paths.' },
+      knapsack:  { name: 'Knapsack / Subset Sum', badge: 'Pattern 6 • 8 Problems', desc: 'Track states by weight/value/capacity—covering 0/1, unbounded, 2D-cost, combination, and permutation variants.' },
+      stocks:    { name: 'DP on Stocks', badge: 'Pattern 7 • 6 Problems', desc: 'State-machine DP tracking holding vs. not-holding states across transaction limits, cooldowns, and fees.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 43 DYNAMIC PROGRAMMING PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- 1. 1D / LINEAR DP (3) ----------------
+      {
+        id: 'dp1-climbing-stairs', tab: 'dp1d', num: 1, title: 'Climbing Stairs', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Recurrence: dp[i] = dp[i - 1] + dp[i - 2]. Each step is reached from 1 step below or 2 steps below—collapse to O(1) space with two rolling variables.',
+        trick: 'Base cases: ways(1) = 1, ways(2) = 2.',
+        code: `def climbStairs(n: int) -> int:
+    if n <= 2:
+        return n
+    prev2, prev1 = 1, 2
+    for _ in range(3, n + 1):
+        prev2, prev1 = prev1, prev1 + prev2
+    return prev1`
+      },
+      {
+        id: 'dp2-house-robber', tab: 'dp1d', num: 2, title: 'House Robber', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Recurrence: dp[i] = max(dp[i - 1], dp[i - 2] + nums[i]). Either skip house i (keep prev1) or rob house i (add nums[i] to prev2).',
+        trick: 'Tuple unpacking prev2, prev1 = prev1, max(prev1, prev2 + x) avoids temporary variables.',
+        code: `def rob(nums: list[int]) -> int:
+    prev2, prev1 = 0, 0
+    for x in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1`
+      },
+      {
+        id: 'dp3-decode-ways', tab: 'dp1d', num: 3, title: 'Decode Ways', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Recurrence: dp[i] = (dp[i-1] if s[i-1] != "0") + (dp[i-2] if "10" <= s[i-2:i] <= "26"). Roll prev2 and prev1 in O(1) space.',
+        trick: 'If s[0] == "0", immediately return 0. String comparison "10" <= two <= "26" avoids int() casting.',
+        code: `def numDecodings(s: str) -> int:
+    if not s or s[0] == '0':
+        return 0
+    prev2, prev1 = 1, 1  # dp[0], dp[1]
+    for i in range(1, len(s)):
+        curr = 0
+        if s[i] != '0':
+            curr += prev1
+        if "10" <= s[i - 1:i + 1] <= "26":
+            curr += prev2
+        prev2, prev1 = prev1, curr
+    return prev1`
+      },
+
+      // ---------------- 2. 2D / GRID DP (8) ----------------
+      {
+        id: 'dp4-unique-paths', tab: 'grid', num: 4, title: 'Unique Paths', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Recurrence: dp[r][c] = dp[r - 1][c] + dp[r][c - 1]. Since each row only depends on the row above and left cell, compress to a 1D row of size n initialized to 1s.',
+        trick: 'dp[c] += dp[c - 1] updates in-place left-to-right.',
+        code: `def uniquePaths(m: int, n: int) -> int:
+    dp = [1] * n
+    for _ in range(1, m):
+        for c in range(1, n):
+            dp[c] += dp[c - 1]
+    return dp[-1]`
+      },
+      {
+        id: 'dp5-unique-paths-ii', tab: 'grid', num: 5, title: 'Unique Paths II', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Same 1D rolling row as Unique Paths, except whenever obstacleGrid[r][c] == 1, reset dp[c] = 0.',
+        trick: 'Seed dp[0] = 1 and start from row 0 so obstacles in the first row or column are handled uniformly.',
+        code: `def uniquePathsWithObstacles(grid: list[list[int]]) -> int:
+    n = len(grid[0])
+    dp = [0] * n
+    dp[0] = 1
+    for row in grid:
+        for c in range(n):
+            if row[c] == 1:
+                dp[c] = 0
+            elif c > 0:
+                dp[c] += dp[c - 1]
+    return dp[-1]`
+      },
+      {
+        id: 'dp6-min-path-sum', tab: 'grid', num: 6, title: 'Minimum Path Sum', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Recurrence: dp[r][c] = grid[r][c] + min(dp[r - 1][c], dp[r][c - 1]). Roll a 1D array of size n.',
+        trick: 'Initialize dp with float("inf") and dp[0] = 0 so the first row computes prefix sums cleanly.',
+        code: `def minPathSum(grid: list[list[int]]) -> int:
+    n = len(grid[0])
+    dp = [float('inf')] * n
+    dp[0] = 0
+    for row in grid:
+        dp[0] += row[0]
+        for c in range(1, n):
+            dp[c] = row[c] + min(dp[c], dp[c - 1])
+    return dp[-1]`
+      },
+      {
+        id: 'dp7-dungeon-game', tab: 'grid', num: 7, title: 'Dungeon Game', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Work BACKWARD from bottom-right (princess) to top-left! Recurrence: dp[r][c] = max(1, min(dp[r+1][c], dp[r][c+1]) - dungeon[r][c]) is the minimum HP needed upon entering (r, c).',
+        trick: 'Forward DP fails because you need to track both current HP and min HP ever dipped; backward DP needs only 1 value per cell!',
+        code: `def calculateMinimumHP(dungeon: list[list[int]]) -> int:
+    m, n = len(dungeon), len(dungeon[0])
+    dp = [float('inf')] * (n + 1)
+    dp[n - 1] = 1  # Need at least 1 HP after reaching princess
+
+    for r in range(m - 1, -1, -1):
+        for c in range(n - 1, -1, -1):
+            need = min(dp[c], dp[c + 1]) - dungeon[r][c]
+            dp[c] = max(1, need)
+    return dp[0]`
+      },
+      {
+        id: 'dp8-cherry-pickup', tab: 'grid', num: 8, title: 'Cherry Pickup', difficulty: 'Hard',
+        time: 'O(n³)', space: 'O(n³)',
+        intuition: 'Instead of going (0,0)→(n-1,n-1) and back, send TWO people simultaneously from (0,0) to (n-1,n-1)! Since both take the same step t = r1 + c1 = r2 + c2, c2 = r1 + c1 - r2 reduces 4D state to 3D (r1, c1, r2).',
+        trick: 'If both people land on the same cell (r1 == r2), count grid[r1][c1] only once!',
+        code: `from functools import lru_cache
+
+def cherryPickup(grid: list[list[int]]) -> int:
+    n = len(grid)
+
+    @lru_cache(None)
+    def dfs(r1: int, c1: int, r2: int) -> int:
+        c2 = r1 + c1 - r2
+        if r1 >= n or c1 >= n or r2 >= n or c2 >= n or grid[r1][c1] == -1 or grid[r2][c2] == -1:
+            return float('-inf')
+        if r1 == n - 1 and c1 == n - 1:
+            return grid[r1][c1]
+
+        cherries = grid[r1][c1] if r1 == r2 else grid[r1][c1] + grid[r2][c2]
+        best_next = max(
+            dfs(r1 + 1, c1, r2 + 1),
+            dfs(r1 + 1, c1, r2),
+            dfs(r1, c1 + 1, r2 + 1),
+            dfs(r1, c1 + 1, r2)
+        )
+        return cherries + best_next
+
+    return max(0, dfs(0, 0, 0))`
+      },
+      {
+        id: 'dp9-triangle', tab: 'grid', num: 9, title: 'Triangle', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n)',
+        intuition: 'Bottom-up from the last row to row 0: dp[c] = triangle[r][c] + min(dp[c], dp[c + 1]).',
+        trick: 'Going bottom-up eliminates all boundary checks and leaves the answer at dp[0].',
+        code: `def minimumTotal(triangle: list[list[int]]) -> int:
+    dp = triangle[-1][:]
+    for r in range(len(triangle) - 2, -1, -1):
+        for c in range(r + 1):
+            dp[c] = triangle[r][c] + min(dp[c], dp[c + 1])
+    return dp[0]`
+      },
+      {
+        id: 'dp10-maximal-square', tab: 'grid', num: 10, title: 'Maximal Square', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Recurrence: if matrix[r][c] == "1", dp[r][c] = 1 + min(top, left, top_left) gives the side length of the largest square ending at (r, c). Return max_side ** 2.',
+        trick: 'Track prev_diag (top-left) when compressing to a 1D row so you don\'t overwrite it before reading.',
+        code: `def maximalSquare(matrix: list[list[str]]) -> int:
+    n = len(matrix[0])
+    dp = [0] * (n + 1)
+    max_side = 0
+
+    for row in matrix:
+        prev_diag = 0
+        for c in range(1, n + 1):
+            temp = dp[c]
+            if row[c - 1] == '1':
+                dp[c] = 1 + min(dp[c], dp[c - 1], prev_diag)
+                max_side = max(max_side, dp[c])
+            else:
+                dp[c] = 0
+            prev_diag = temp
+    return max_side * max_side`
+      },
+      {
+        id: 'dp11-out-of-boundary', tab: 'grid', num: 11, title: 'Out of Boundary Paths', difficulty: 'Medium',
+        time: 'O(m · n · maxMove)', space: 'O(m · n · maxMove)',
+        intuition: 'Memoized DFS(r, c, rem): if out of bounds, return 1; if rem == 0, return 0; else sum 4 neighbors mod 10⁹ + 7.',
+        trick: 'Always check out-of-bounds BEFORE checking rem == 0.',
+        code: `from functools import lru_cache
+
+def findPaths(m: int, n: int, maxMove: int, startRow: int, startColumn: int) -> int:
+    MOD = 10**9 + 7
+
+    @lru_cache(None)
+    def dfs(r: int, c: int, rem: int) -> int:
+        if r < 0 or r >= m or c < 0 or c >= n:
+            return 1
+        if rem == 0:
+            return 0
+        return (
+            dfs(r + 1, c, rem - 1) + dfs(r - 1, c, rem - 1) +
+            dfs(r, c + 1, rem - 1) + dfs(r, c - 1, rem - 1)
+        ) % MOD
+
+    return dfs(startRow, startColumn, maxMove)`
+      },
+
+      // ---------------- 3. DP ON STRINGS (10) ----------------
+      {
+        id: 'dp12-lcs', tab: 'strings', num: 12, title: 'Longest Common Subsequence', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'Recurrence: if text1[i-1] == text2[j-1], dp[i][j] = dp[i-1][j-1] + 1; else max(dp[i-1][j], dp[i][j-1]).',
+        trick: 'Rolling 1D row reduces space from O(m · n) to O(n).',
+        code: `def longestCommonSubsequence(text1: str, text2: str) -> int:
+    n = len(text2)
+    dp = [0] * (n + 1)
+    for c1 in text1:
+        prev_diag = 0
+        for j, c2 in enumerate(text2, 1):
+            temp = dp[j]
+            if c1 == c2:
+                dp[j] = prev_diag + 1
+            else:
+                dp[j] = max(dp[j], dp[j - 1])
+            prev_diag = temp
+    return dp[n]`
+      },
+      {
+        id: 'dp13-edit-distance', tab: 'strings', num: 13, title: 'Edit Distance', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'If word1[i-1] == word2[j-1], cost is dp[i-1][j-1]. Else 1 + min(delete dp[i-1][j], insert dp[i][j-1], replace dp[i-1][j-1]).',
+        trick: 'Base row dp = list(range(n + 1)) represents converting "" to word2[:j] via j insertions.',
+        code: `def minDistance(word1: str, word2: str) -> int:
+    m, n = len(word1), len(word2)
+    dp = list(range(n + 1))
+    for i in range(1, m + 1):
+        prev_diag = dp[0]
+        dp[0] = i
+        for j in range(1, n + 1):
+            temp = dp[j]
+            if word1[i - 1] == word2[j - 1]:
+                dp[j] = prev_diag
+            else:
+                dp[j] = 1 + min(dp[j], dp[j - 1], prev_diag)
+            prev_diag = temp
+    return dp[n]`
+      },
+      {
+        id: 'dp14-longest-pal-sub', tab: 'strings', num: 14, title: 'Longest Palindromic Substring', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: 'dp[i][j] = True iff s[i] == s[j] and (j - i <= 2 or dp[i+1][j-1]). Iterate i backward from n-1 down to 0 so dp[i+1][j-1] is already computed.',
+        trick: 'Track only (best_l, best_r) indices and slice once at the end.',
+        code: `def longestPalindrome(s: str) -> str:
+    n = len(s)
+    dp = [[False] * n for _ in range(n)]
+    best_l = best_r = 0
+
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            if s[i] == s[j] and (j - i <= 2 or dp[i + 1][j - 1]):
+                dp[i][j] = True
+                if j - i > best_r - best_l:
+                    best_l, best_r = i, j
+    return s[best_l:best_r + 1]`
+      },
+      {
+        id: 'dp15-pal-substrings', tab: 'strings', num: 15, title: 'Palindromic Substrings', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: 'Same DP recurrence as Longest Palindromic Substring: increment count every time dp[i][j] becomes True.',
+        trick: 'Single characters (i == j) are automatically counted because j - i == 0 <= 2.',
+        code: `def countSubstrings(s: str) -> int:
+    n = len(s)
+    dp = [[False] * n for _ in range(n)]
+    count = 0
+    for i in range(n - 1, -1, -1):
+        for j in range(i, n):
+            if s[i] == s[j] and (j - i <= 2 or dp[i + 1][j - 1]):
+                dp[i][j] = True
+                count += 1
+    return count`
+      },
+      {
+        id: 'dp16-distinct-subseq', tab: 'strings', num: 16, title: 'Distinct Subsequences', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'dp[j] = ways to form t[:j] from current prefix of s. For each char in s, iterate j BACKWARD from n down to 1: if s_ch == t[j-1], dp[j] += dp[j - 1].',
+        trick: 'Iterating j backward turns 2D DP into a 1D array with zero extra variables!',
+        code: `def numDistinct(s: str, t: str) -> int:
+    n = len(t)
+    dp = [0] * (n + 1)
+    dp[0] = 1  # Empty string t="" has 1 subsequence in any s
+    for ch in s:
+        for j in range(n, 0, -1):
+            if ch == t[j - 1]:
+                dp[j] += dp[j - 1]
+    return dp[n]`
+      },
+      {
+        id: 'dp17-interleaving-str', tab: 'strings', num: 17, title: 'Interleaving String', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(n)',
+        intuition: 'dp[i][j] = True if s3[:i+j] can be formed by interleaving s1[:i] and s2[:j]. Check if s1[i-1] matches s3[i+j-1] (from top) OR s2[j-1] matches s3[i+j-1] (from left).',
+        trick: 'Immediately return False if len(s1) + len(s2) != len(s3).',
+        code: `def isInterleave(s1: str, s2: str, s3: str) -> bool:
+    m, n = len(s1), len(s2)
+    if m + n != len(s3):
+        return False
+    dp = [False] * (n + 1)
+    dp[0] = True
+    for j in range(1, n + 1):
+        dp[j] = dp[j - 1] and s2[j - 1] == s3[j - 1]
+    for i in range(1, m + 1):
+        dp[0] = dp[0] and s1[i - 1] == s3[i - 1]
+        for j in range(1, n + 1):
+            dp[j] = (dp[j] and s1[i - 1] == s3[i + j - 1]) or (dp[j - 1] and s2[j - 1] == s3[i + j - 1])
+    return dp[n]`
+      },
+      {
+        id: 'dp18-wildcard-match', tab: 'strings', num: 18, title: 'Wildcard Matching', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'dp[i][j] = s[:i] matches p[:j]. If p[j-1] == "*", it matches 0 chars (dp[i][j-1]) OR >=1 chars (dp[i-1][j]). If p[j-1] == "?" or matches s[i-1], take dp[i-1][j-1].',
+        trick: 'Initialize row 0: dp[0][j] = dp[0][j-1] for leading "*"s in pattern p.',
+        code: `def isMatch(s: str, p: str) -> bool:
+    m, n = len(s), len(p)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+    for j in range(1, n + 1):
+        if p[j - 1] == '*':
+            dp[0][j] = dp[0][j - 1]
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if p[j - 1] == '*':
+                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]
+            elif p[j - 1] in ('?', s[i - 1]):
+                dp[i][j] = dp[i - 1][j - 1]
+    return dp[m][n]`
+      },
+      {
+        id: 'dp19-regex-match', tab: 'strings', num: 19, title: 'Regular Expression Matching', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Unlike wildcard "*", regex "x*" binds to the preceding char p[j-2]: either match 0 occurrences (dp[i][j-2]) or, if p[j-2] matches s[i-1], consume one char (dp[i-1][j]).',
+        trick: 'Memoized DFS(i, j) is super clean and avoids off-by-one table headaches.',
+        code: `from functools import lru_cache
+
+def isMatch(s: str, p: str) -> bool:
+    m, n = len(s), len(p)
+
+    @lru_cache(None)
+    def dfs(i: int, j: int) -> bool:
+        if j == n:
+            return i == m
+        first_match = i < m and p[j] in (s[i], '.')
+        if j + 1 < n and p[j + 1] == '*':
+            return dfs(i, j + 2) or (first_match and dfs(i + 1, j))
+        return first_match and dfs(i + 1, j + 1)
+
+    return dfs(0, 0)`
+      },
+      {
+        id: 'dp20-scs', tab: 'strings', num: 20, title: 'Shortest Common Supersequence', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'First fill the 2D LCS table. Then backtrack from (m, n) to (0, 0): on a match append the char once and move diagonally; otherwise step toward the larger of top/left and append the skipped char.',
+        trick: 'Don\'t forget to append any remaining prefix of str1 or str2 after the main while loop, then reverse!',
+        code: `def shortestCommonSupersequence(str1: str, str2: str) -> str:
+    m, n = len(str1), len(str2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if str1[i - 1] == str2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1] + 1
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+
+    res = []
+    i, j = m, n
+    while i > 0 and j > 0:
+        if str1[i - 1] == str2[j - 1]:
+            res.append(str1[i - 1])
+            i -= 1; j -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            res.append(str1[i - 1]); i -= 1
+        else:
+            res.append(str2[j - 1]); j -= 1
+
+    res.extend(reversed(str1[:i]))
+    res.extend(reversed(str2[:j]))
+    return "".join(reversed(res))`
+      },
+      {
+        id: 'dp21-lps', tab: 'strings', num: 21, title: 'Longest Palindromic Subsequence', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n)',
+        intuition: 'LPS(s) is simply LCS(s, s[::-1])! Or directly: if s[i] == s[j], dp[i][j] = dp[i+1][j-1] + 2; else max(dp[i+1][j], dp[i][j-1]).',
+        trick: 'Reducing to LCS(s, s[::-1]) reuses the exact O(n)-space rolling-row LCS template.',
+        code: `def longestPalindromeSubseq(s: str) -> int:
+    rev = s[::-1]
+    n = len(s)
+    dp = [0] * (n + 1)
+    for c1 in s:
+        prev_diag = 0
+        for j, c2 in enumerate(rev, 1):
+            temp = dp[j]
+            dp[j] = prev_diag + 1 if c1 == c2 else max(dp[j], dp[j - 1])
+            prev_diag = temp
+    return dp[n]`
+      },
+
+      // ---------------- 4. DP ON INTERVALS (6) ----------------
+      {
+        id: 'dp22-burst-balloons', tab: 'intervals', num: 22, title: 'Burst Balloons', difficulty: 'Hard',
+        time: 'O(n³)', space: 'O(n²)',
+        intuition: 'Pad nums with 1 on both ends. Let dp[l][r] = max coins from bursting all balloons strictly inside (l, r). Pick k as the LAST balloon burst in (l, r): coins = arr[l]*arr[k]*arr[r] + dp[l][k] + dp[k][r].',
+        trick: 'Choosing k as the LAST balloon burst ensures arr[l] and arr[r] are its exact adjacent neighbors!',
+        code: `def maxCoins(nums: list[int]) -> int:
+    arr = [1] + nums + [1]
+    n = len(arr)
+    dp = [[0] * n for _ in range(n)]
+
+    for length in range(2, n):
+        for l in range(0, n - length):
+            r = l + length
+            best = 0
+            lr = arr[l] * arr[r]
+            for k in range(l + 1, r):
+                best = max(best, dp[l][k] + dp[k][r] + lr * arr[k])
+            dp[l][r] = best
+    return dp[0][n - 1]`
+      },
+      {
+        id: 'dp23-mcm', tab: 'intervals', num: 23, title: 'Matrix Chain Multiplication', difficulty: 'Hard',
+        time: 'O(n³)', space: 'O(n²)',
+        intuition: 'Given dimensions dims of length n (matrix i has shape dims[i-1] × dims[i]), dp[l][r] = min multiplications for matrices l..r. Split at k: dp[l][k] + dp[k+1][r] + dims[l-1]*dims[k]*dims[r].',
+        trick: 'Iterate chain length from 2 to n - 1.',
+        code: `def matrixChainOrder(dims: list[int]) -> int:
+    n = len(dims) - 1  # Number of matrices
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+
+    for length in range(2, n + 1):
+        for l in range(1, n - length + 2):
+            r = l + length - 1
+            best = float('inf')
+            for k in range(l, r):
+                cost = dp[l][k] + dp[k + 1][r] + dims[l - 1] * dims[k] * dims[r]
+                if cost < best:
+                    best = cost
+            dp[l][r] = best
+    return dp[1][n]`
+      },
+      {
+        id: 'dp24-merge-stones', tab: 'intervals', num: 24, title: 'Minimum Cost to Merge Stones', difficulty: 'Hard',
+        time: 'O(n³ / k)', space: 'O(n²)',
+        intuition: 'Each merge reduces pile count by (k - 1), so merging n piles into 1 is possible iff (n - 1) % (k - 1) == 0. Step split point m by (k - 1), and add prefix[r+1] - prefix[l] whenever (r - l) % (k - 1) == 0.',
+        trick: 'Stepping m by k - 1 guarantees the left interval [l..m] always reduces to 1 pile!',
+        code: `def mergeStones(stones: list[int], k: int) -> int:
+    n = len(stones)
+    if (n - 1) % (k - 1) != 0:
+        return -1
+
+    prefix = [0] * (n + 1)
+    for i, x in enumerate(stones):
+        prefix[i + 1] = prefix[i] + x
+
+    dp = [[0] * n for _ in range(n)]
+    for length in range(k, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            dp[l][r] = min(dp[l][m] + dp[m + 1][r] for m in range(l, r, k - 1))
+            if (r - l) % (k - 1) == 0:
+                dp[l][r] += prefix[r + 1] - prefix[l]
+    return dp[0][n - 1]`
+      },
+      {
+        id: 'dp25-pal-part-ii', tab: 'intervals', num: 25, title: 'Palindrome Partitioning II', difficulty: 'Hard',
+        time: 'O(n²)', space: 'O(n)',
+        intuition: 'Let cuts[i] = min cuts for s[:i]. Expand around every odd and even palindrome center (l, r): whenever s[l..r] is a palindrome, update cuts[r + 1] = min(cuts[r + 1], cuts[l] + 1).',
+        trick: 'Initializing cuts[0] = -1 makes a palindrome starting at index 0 cost -1 + 1 = 0 cuts!',
+        code: `def minCut(s: str) -> int:
+    n = len(s)
+    cuts = list(range(-1, n))  # cuts[0] = -1, cuts[i] = i - 1
+
+    for center in range(n):
+        for l, r in ((center, center), (center, center + 1)):
+            while l >= 0 and r < n and s[l] == s[r]:
+                cuts[r + 1] = min(cuts[r + 1], cuts[l] + 1)
+                l -= 1
+                r += 1
+    return cuts[n]`
+      },
+      {
+        id: 'dp26-strange-printer', tab: 'intervals', num: 26, title: 'Strange Printer', difficulty: 'Hard',
+        time: 'O(n³)', space: 'O(n²)',
+        intuition: 'Compress consecutive duplicate chars first. For interval [l..r], worst case is 1 + dp[l+1][r]; for every k in (l..r] where s[k] == s[l], we can print s[l] and s[k] in the same turn: dp[l][k-1] + dp[k+1][r].',
+        trick: 'Compressing "aaabbb" to "ab" shrinks n dramatically before running O(n³) DP.',
+        code: `from functools import lru_cache
+
+def strangePrinter(s: str) -> int:
+    # Compress consecutive duplicates
+    s = "".join(ch for i, ch in enumerate(s) if i == 0 or ch != s[i - 1])
+
+    @lru_cache(None)
+    def dp(l: int, r: int) -> int:
+        if l > r:
+            return 0
+        ans = 1 + dp(l + 1, r)
+        for k in range(l + 1, r + 1):
+            if s[k] == s[l]:
+                ans = min(ans, dp(l, k - 1) + dp(k + 1, r))
+        return ans
+
+    return dp(0, len(s) - 1)`
+      },
+      {
+        id: 'dp27-remove-boxes', tab: 'intervals', num: 27, title: 'Remove Boxes', difficulty: 'Hard',
+        time: 'O(n⁴)', space: 'O(n³)',
+        intuition: '3D Interval DP: dp(l, r, k) = max points for boxes[l..r] with k boxes of the same color as boxes[l] already attached to its left. Either remove them now ((k+1)² + dp(l+1, r, 0)) or merge with a later boxes[m] == boxes[l] (dp(l+1, m-1, 0) + dp(m, r, k+1)).',
+        trick: 'Pre-advance l while l < r and boxes[l] == boxes[l + 1] to group contiguous identical boxes immediately!',
+        code: `from functools import lru_cache
+
+def removeBoxes(boxes: list[int]) -> int:
+    @lru_cache(None)
+    def dp(l: int, r: int, k: int) -> int:
+        if l > r:
+            return 0
+        while l < r and boxes[l] == boxes[l + 1]:
+            l += 1
+            k += 1
+        # Option 1: Remove the (k + 1) grouped boxes now
+        best = (k + 1) * (k + 1) + dp(l + 1, r, 0)
+        # Option 2: Wait and merge with a later matching box m
+        for m in range(l + 1, r + 1):
+            if boxes[m] == boxes[l]:
+                best = max(best, dp(l + 1, m - 1, 0) + dp(m, r, k + 1))
+        return best
+
+    return dp(0, len(boxes) - 1, 0)`
+      },
+
+      // ---------------- 5. DP ON TREES / DAGS (2) ----------------
+      {
+        id: 'dp28-house-robber-iii', tab: 'trees', num: 28, title: 'House Robber III', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Post-order Tree DP returning (rob_node, skip_node). Robbing node forces skipping both children; skipping node allows taking max(rob, skip) from each child.',
+        trick: 'Returning a 2-tuple avoids any memoization dict overhead.',
+        code: `def rob(root) -> int:
+    def dfs(node) -> tuple[int, int]:
+        if not node:
+            return (0, 0)  # (rob, skip)
+        l_rob, l_skip = dfs(node.left)
+        r_rob, r_skip = dfs(node.right)
+        return (
+            node.val + l_skip + r_skip,
+            max(l_rob, l_skip) + max(r_rob, r_skip)
+        )
+    return max(dfs(root))`
+      },
+      {
+        id: 'dp29-bt-max-path-sum', tab: 'trees', num: 29, title: 'Binary Tree Maximum Path Sum', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(h)',
+        intuition: 'Post-order DFS: compute left_gain = max(dfs(left), 0) and right_gain = max(dfs(right), 0). Update global best with node.val + left_gain + right_gain, and return node.val + max(left_gain, right_gain) upward.',
+        trick: 'Initialize best = float("-inf") so all-negative trees return the largest single node.',
+        code: `def maxPathSum(root) -> int:
+    best = float('-inf')
+
+    def dfs(node) -> int:
+        nonlocal best
+        if not node:
+            return 0
+        l_gain = max(dfs(node.left), 0)
+        r_gain = max(dfs(node.right), 0)
+        best = max(best, node.val + l_gain + r_gain)
+        return node.val + max(l_gain, r_gain)
+
+    dfs(root)
+    return best`
+      },
+
+      // ---------------- 6. KNAPSACK / SUBSET SUM (8) ----------------
+      {
+        id: 'dp30-partition-equal', tab: 'knapsack', num: 30, title: 'Partition Equal Subset Sum', difficulty: 'Medium',
+        time: 'O(n · sum)', space: 'O(sum)',
+        intuition: 'If total sum is odd, return False. Otherwise, classic 0/1 Subset Sum for target = total // 2 with backward capacity loop.',
+        trick: 'Python bitset trick: bits = 1; for x in nums: bits |= bits << x; return bool(bits & (1 << target)) runs in C speed!',
+        code: `def canPartition(nums: list[int]) -> bool:
+    total = sum(nums)
+    if total % 2 == 1:
+        return False
+    target = total // 2
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for x in nums:
+        for s in range(target, x - 1, -1):
+            if dp[s - x]:
+                dp[s] = True
+    return dp[target]`
+      },
+      {
+        id: 'dp31-target-sum', tab: 'knapsack', num: 31, title: 'Target Sum', difficulty: 'Medium',
+        time: 'O(n · sum)', space: 'O(sum)',
+        intuition: 'Let P be the sum of "+" numbers and N be "-" numbers: P - N = target and P + N = total ⇒ P = (total + target) // 2. Count 0/1 subsets summing to P!',
+        trick: 'Check if abs(target) > total or (total + target) % 2 == 1 upfront to return 0.',
+        code: `def findTargetSumWays(nums: list[int], target: int) -> int:
+    total = sum(nums)
+    if abs(target) > total or (total + target) % 2 == 1:
+        return 0
+    pos_sum = (total + target) // 2
+    dp = [0] * (pos_sum + 1)
+    dp[0] = 1
+    for x in nums:
+        for s in range(pos_sum, x - 1, -1):
+            dp[s] += dp[s - x]
+    return dp[pos_sum]`
+      },
+      {
+        id: 'dp32-coin-change', tab: 'knapsack', num: 32, title: 'Coin Change', difficulty: 'Medium',
+        time: 'O(n · amount)', space: 'O(amount)',
+        intuition: 'Unbounded Knapsack (minimum items): dp[a] = min(dp[a], dp[a - c] + 1) iterating forward from c to amount.',
+        trick: 'Use amount + 1 as infinity sentinel to avoid float comparisons.',
+        code: `def coinChange(coins: list[int], amount: int) -> int:
+    dp = [amount + 1] * (amount + 1)
+    dp[0] = 0
+    for c in coins:
+        for a in range(c, amount + 1):
+            if dp[a - c] + 1 < dp[a]:
+                dp[a] = dp[a - c] + 1
+    return -1 if dp[amount] > amount else dp[amount]`
+      },
+      {
+        id: 'dp33-coin-change-ii', tab: 'knapsack', num: 33, title: 'Coin Change II', difficulty: 'Medium',
+        time: 'O(n · amount)', space: 'O(amount)',
+        intuition: 'Unbounded Knapsack COMBINATIONS: put coins in the OUTER loop and amount in the INNER forward loop so [1, 2] and [2, 1] are counted as 1 combination.',
+        trick: 'Swapping the two loops would count permutations (Combination Sum IV) instead!',
+        code: `def change(amount: int, coins: list[int]) -> int:
+    dp = [0] * (amount + 1)
+    dp[0] = 1
+    for c in coins:
+        for a in range(c, amount + 1):
+            dp[a] += dp[a - c]
+    return dp[amount]`
+      },
+      {
+        id: 'dp34-ones-zeroes', tab: 'knapsack', num: 34, title: 'Ones and Zeroes', difficulty: 'Medium',
+        time: 'O(L · m · n)', space: 'O(m · n)',
+        intuition: '2D 0/1 Knapsack where each string costs (zeros, ones) and has value 1. Iterate BOTH capacities backward (m → z, n → o).',
+        trick: 'Count zeros = s.count("0") and ones = len(s) - zeros.',
+        code: `def findMaxForm(strs: list[str], m: int, n: int) -> int:
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for s in strs:
+        z = s.count('0')
+        o = len(s) - z
+        for i in range(m, z - 1, -1):
+            for j in range(n, o - 1, -1):
+                if dp[i - z][j - o] + 1 > dp[i][j]:
+                    dp[i][j] = dp[i - z][j - o] + 1
+    return dp[m][n]`
+      },
+      {
+        id: 'dp35-last-stone-ii', tab: 'knapsack', num: 35, title: 'Last Stone Weight II', difficulty: 'Medium',
+        time: 'O(n · sum)', space: 'O(sum)',
+        intuition: 'Partition stones into two groups to minimize |S1 - S2|. Find the largest subset sum s <= total // 2 using 0/1 Knapsack; answer is total - 2 * s.',
+        trick: 'Identical DP core to Partition Equal Subset Sum.',
+        code: `def lastStoneWeightII(stones: list[int]) -> int:
+    total = sum(stones)
+    half = total // 2
+    dp = [False] * (half + 1)
+    dp[0] = True
+    for w in stones:
+        for s in range(half, w - 1, -1):
+            if dp[s - w]:
+                dp[s] = True
+    for s in range(half, -1, -1):
+        if dp[s]:
+            return total - 2 * s
+    return 0`
+      },
+      {
+        id: 'dp36-comb-sum-iv', tab: 'knapsack', num: 36, title: 'Combination Sum IV', difficulty: 'Medium',
+        time: 'O(n · target)', space: 'O(target)',
+        intuition: 'Unbounded Knapsack PERMUTATIONS: put target t in the OUTER loop and nums in the INNER loop so different orders ([1, 2] vs [2, 1]) are counted separately.',
+        trick: 'Compare directly with Coin Change II (#33)—only the loop order flips!',
+        code: `def combinationSum4(nums: list[int], target: int) -> int:
+    dp = [0] * (target + 1)
+    dp[0] = 1
+    for t in range(1, target + 1):
+        for x in nums:
+            if t >= x:
+                dp[t] += dp[t - x]
+    return dp[target]`
+      },
+      {
+        id: 'dp37-perfect-squares', tab: 'knapsack', num: 37, title: 'Perfect Squares', difficulty: 'Medium',
+        time: 'O(n · √n)', space: 'O(n)',
+        intuition: 'Coin Change where the coins are perfect squares 1, 4, 9, ... <= n. Find minimum coins summing to n.',
+        trick: 'Precomputing squares = [i*i for i in range(1, int(n**0.5) + 1)] keeps the inner loop tight.',
+        code: `def numSquares(n: int) -> int:
+    squares = [i * i for i in range(1, int(n**0.5) + 1)]
+    dp = [n] * (n + 1)
+    dp[0] = 0
+    for sq in squares:
+        for i in range(sq, n + 1):
+            if dp[i - sq] + 1 < dp[i]:
+                dp[i] = dp[i - sq] + 1
+    return dp[n]`
+      },
+
+      // ---------------- 7. DP ON STOCKS (6) ----------------
+      {
+        id: 'dp38-stock-i', tab: 'stocks', num: 38, title: 'Best Time to Buy and Sell Stock', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(1)',
+        intuition: '1 transaction allowed: track min_price seen so far and maximize price - min_price.',
+        trick: 'Equivalent to 2-state DP: hold = max(hold, -p), sold = max(sold, hold + p).',
+        code: `def maxProfit(prices: list[int]) -> int:
+    min_price = float('inf')
+    best = 0
+    for p in prices:
+        if p < min_price:
+            min_price = p
+        elif p - min_price > best:
+            best = p - min_price
+    return best`
+      },
+      {
+        id: 'dp39-stock-ii', tab: 'stocks', num: 39, title: 'Best Time to Buy and Sell Stock II', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Unlimited transactions: state-machine hold = max(hold, cash - p), cash = max(cash, hold + p) (which simplifies to summing every positive daily rise).',
+        trick: 'State-machine form generalizes immediately to Cooldown and Transaction Fee.',
+        code: `def maxProfit(prices: list[int]) -> int:
+    hold, cash = float('-inf'), 0
+    for p in prices:
+        hold, cash = max(hold, cash - p), max(cash, hold + p)
+    return cash`
+      },
+      {
+        id: 'dp40-stock-iii', tab: 'stocks', num: 40, title: 'Best Time to Buy and Sell Stock III', difficulty: 'Hard',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'At most 2 transactions: track 4 O(1) states—buy1, sell1, buy2, sell2—updating in order on each price p.',
+        trick: 'buy2 = max(buy2, sell1 - p) chains the profit from transaction 1 into transaction 2.',
+        code: `def maxProfit(prices: list[int]) -> int:
+    buy1 = buy2 = float('-inf')
+    sell1 = sell2 = 0
+    for p in prices:
+        buy1 = max(buy1, -p)
+        sell1 = max(sell1, buy1 + p)
+        buy2 = max(buy2, sell1 - p)
+        sell2 = max(sell2, buy2 + p)
+    return sell2`
+      },
+      {
+        id: 'dp41-stock-iv', tab: 'stocks', num: 41, title: 'Best Time to Buy and Sell Stock IV', difficulty: 'Hard',
+        time: 'O(n · k)', space: 'O(k)',
+        intuition: 'Generalizes Stock III to at most k transactions using arrays buy[k+1] and sell[k+1]. If k >= n // 2, reduce to unlimited transactions (Stock II) in O(n).',
+        trick: 'The k >= n // 2 fast path prevents TLE when k is huge (e.g., k = 10⁹).',
+        code: `def maxProfit(k: int, prices: list[int]) -> int:
+    n = len(prices)
+    if k >= n // 2:
+        return sum(max(0, prices[i] - prices[i - 1]) for i in range(1, n))
+
+    buy = [float('-inf')] * (k + 1)
+    sell = [0] * (k + 1)
+    for p in prices:
+        for t in range(1, k + 1):
+            buy[t] = max(buy[t], sell[t - 1] - p)
+            sell[t] = max(sell[t], buy[t] + p)
+    return sell[k]`
+      },
+      {
+        id: 'dp42-stock-cooldown', tab: 'stocks', num: 42, title: 'Best Time to Buy and Sell Stock with Cooldown', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: '3-state machine: hold = max(hold, rest - p), sold = hold + p, rest = max(rest, sold). Buying is only allowed from rest (not directly from sold).',
+        trick: 'Update all 3 states simultaneously via Python tuple assignment.',
+        code: `def maxProfit(prices: list[int]) -> int:
+    hold, sold, rest = float('-inf'), 0, 0
+    for p in prices:
+        hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
+    return max(sold, rest)`
+      },
+      {
+        id: 'dp43-stock-fee', tab: 'stocks', num: 43, title: 'Best Time to Buy and Sell Stock with Transaction Fee', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'Unlimited transactions with a fee paid once per completed trade (subtract fee when selling): cash = max(cash, hold + p - fee).',
+        trick: 'Subtracting fee only on sell (not on buy) ensures you pay it exactly once per transaction.',
+        code: `def maxProfit(prices: list[int], fee: int) -> int:
+    hold, cash = float('-inf'), 0
+    for p in prices:
+        hold, cash = max(hold, cash - p), max(cash, hold + p - fee)
+    return cash`
+      }
+    ];
+
+    // =========================================================================
+    // 3. 7 INTERACTIVE VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function buildVisualizerData(tab) {
+      // 1. 1D / LINEAR DP: House Robber [2, 7, 9, 3, 1] -> 12
+      if (tab === 'dp1d') {
+        const nums = [2, 7, 9, 3, 1];
+        const steps = [
+          { type: 'rob', nums, i: 0, dp: [2, null, null, null, null], choice: 'init', formula: 'dp[0] = nums[0] = 2', msg: 'Base case: House 0 has value 2, so dp[0] = 2.' },
+          { type: 'rob', nums, i: 1, dp: [2, 7, null, null, null], choice: 'rob', formula: 'dp[1] = max(nums[0], nums[1]) = max(2, 7) = 7', msg: 'Base case: House 1 → max(2, 7) = 7.' },
+          { type: 'rob', nums, i: 2, dp: [2, 7, 11, null, null], skipIdx: 1, robIdx: 0, choice: 'rob', formula: 'dp[2] = max(skip=7, rob=2+9=11) = 11', msg: 'House 2 (val 9): Robbing (dp[0]+9 = 11) beats skipping (dp[1] = 7) → dp[2] = 11!' },
+          { type: 'rob', nums, i: 3, dp: [2, 7, 11, 11, null], skipIdx: 2, robIdx: 1, choice: 'skip', formula: 'dp[3] = max(skip=11, rob=7+3=10) = 11', msg: 'House 3 (val 3): Skipping (dp[2] = 11) beats robbing (dp[1]+3 = 10) → dp[3] = 11.' },
+          { type: 'rob', nums, i: 4, dp: [2, 7, 11, 11, 12], skipIdx: 3, robIdx: 2, choice: 'rob', done: true, formula: 'dp[4] = max(skip=11, rob=11+1=12) = 12', msg: 'House 4 (val 1): Robbing (dp[2]+1 = 12) beats skipping (11) → Final answer = 12!' }
+        ];
+        return { title: 'House Robber (1D Linear DP)', subtitle: 'nums = [2, 7, 9, 3, 1]  =>  12 (houses 0, 2, 4)', steps };
+      }
+
+      // 2. 2D / GRID DP: Minimum Path Sum on [[1,3,1],[1,5,1],[4,2,1]] -> 7
+      if (tab === 'grid') {
+        const g = [[1,3,1],[1,5,1],[4,2,1]];
+        const dp = [[null,null,null],[null,null,null],[null,null,null]];
+        const steps = [];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const top = r > 0 ? dp[r-1][c] : Infinity;
+            const left = c > 0 ? dp[r][c-1] : Infinity;
+            dp[r][c] = g[r][c] + (r === 0 && c === 0 ? 0 : Math.min(top, left));
+            const deps = [];
+            if (r > 0) deps.push(`${r-1},${c}`);
+            if (c > 0) deps.push(`${r},${c-1}`);
+            steps.push({
+              type: 'grid', g, dp: dp.map(row => [...row]), r, c, deps,
+              formula: r===0 && c===0 ? `dp[0][0] = ${g[0][0]}` : `dp[${r}][${c}] = ${g[r][c]} + min(${r>0?top:'∞'}, ${c>0?left:'∞'}) = ${dp[r][c]}`,
+              msg: `Cell (${r}, ${c}) val=${g[r][c]}: best sum = ${dp[r][c]}.`
+            });
+          }
+        }
+        steps.push({
+          type: 'grid', g, dp: dp.map(row => [...row]), r: 2, c: 2, deps: [],
+          optPath: ['0,0','0,1','0,2','1,2','2,2'], done: true,
+          formula: 'Optimal Path: 1 → 3 → 1 → 1 → 1 = 7',
+          msg: 'Complete! Minimum Path Sum = dp[2][2] = 7 along path (0,0)→(0,1)→(0,2)→(1,2)→(2,2).'
+        });
+        return { title: 'Minimum Path Sum (2D Grid DP)', subtitle: '3×3 grid • Highlighting top & left dependencies', steps };
+      }
+
+      // 3. DP ON STRINGS: LCS on "abcde" & "ace" -> 3 ("ace")
+      if (tab === 'strings') {
+        const s1 = 'abcde', s2 = 'ace';
+        const m = 5, n = 3;
+        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        const steps = [
+          { type: 'lcs', s1, s2, dp: dp.map(r => [...r]), i: 0, j: 0, match: false, formula: 'Base: dp[0][*] = 0, dp[*][0] = 0', msg: 'Initialize (6×4) LCS table with 0s for empty-string base cases.' }
+        ];
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const match = s1[i - 1] === s2[j - 1];
+            dp[i][j] = match ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+            steps.push({
+              type: 'lcs', s1, s2, dp: dp.map(r => [...r]), i, j, match,
+              formula: match
+                ? `'${s1[i-1]}' == '${s2[j-1]}' → dp[${i}][${j}] = dp[${i-1}][${j-1}] + 1 = ${dp[i][j]}`
+                : `'${s1[i-1]}' != '${s2[j-1]}' → dp[${i}][${j}] = max(${dp[i-1][j]}, ${dp[i][j-1]}) = ${dp[i][j]}`,
+              msg: match
+                ? `MATCH '${s1[i-1]}' at (${i}, ${j})! Take diagonal + 1 = ${dp[i][j]}.`
+                : `Mismatch '${s1[i-1]}' vs '${s2[j-1]}' at (${i}, ${j}): take max(top=${dp[i-1][j]}, left=${dp[i][j-1]}) = ${dp[i][j]}.`
+            });
+          }
+        }
+        return { title: 'Longest Common Subsequence (2D String DP)', subtitle: 'text1 = "abcde", text2 = "ace"  =>  LCS = 3 ("ace")', steps };
+      }
+
+      // 4. DP ON INTERVALS: Burst Balloons [3, 1, 5, 8] -> 167
+      if (tab === 'intervals') {
+        const arr = [1, 3, 1, 5, 8, 1];
+        const n = 6;
+        const dp = Array.from({ length: n }, () => Array(n).fill(0));
+        const steps = [
+          { type: 'burst', arr, dp: dp.map(r => [...r]), l: -1, r: -1, k: -1, formula: 'Padded arr = [1, 3, 1, 5, 8, 1]', msg: 'Pad nums with 1 on both ends. Fill upper-triangular dp[l][r] by increasing interval length.' }
+        ];
+        for (let len = 2; len < n; len++) {
+          for (let l = 0; l + len < n; l++) {
+            const r = l + len;
+            let best = 0, bestK = l + 1;
+            for (let k = l + 1; k < r; k++) {
+              const val = dp[l][k] + dp[k][r] + arr[l] * arr[k] * arr[r];
+              if (val > best) { best = val; bestK = k; }
+            }
+            dp[l][r] = best;
+            steps.push({
+              type: 'burst', arr, dp: dp.map(row => [...row]), l, r, k: bestK,
+              formula: `dp[${l}][${r}] = dp[${l}][${bestK}] + dp[${bestK}][${r}] + ${arr[l]}×${arr[bestK]}×${arr[r]} = ${best}`,
+              msg: `Length ${len}, interval (${l}, ${r}): best last-burst k=${bestK} (val ${arr[bestK]}) → dp[${l}][${r}] = ${best}.`
+            });
+          }
+        }
+        return { title: 'Burst Balloons (Interval DP by Length)', subtitle: 'nums = [3, 1, 5, 8] → padded [1, 3, 1, 5, 8, 1]  =>  167', steps };
+      }
+
+      // 5. DP ON TREES / DAGS: House Robber III (root=3, L=2->R=3, R=3->R=1) -> (7, 6) -> 7
+      if (tab === 'trees') {
+        const nodes = [
+          { id: 'r',  val: 3, x: 210, y: 30 },
+          { id: 'l',  val: 2, x: 115, y: 100 },
+          { id: 'ri', val: 3, x: 305, y: 100 },
+          { id: 'lr', val: 3, x: 165, y: 170 },
+          { id: 'rr', val: 1, x: 355, y: 170 }
+        ];
+        const edges = [['r','l'],['r','ri'],['l','lr'],['ri','rr']];
+        const steps = [
+          { type: 'tree', nodes, edges, active: 'lr', vals: { lr: '(3, 0)' }, formula: 'Leaf 3: rob=3, skip=0 → (3, 0)', msg: 'Post-order leaf (val 3): rob=3, skip=0 → returns (3, 0).' },
+          { type: 'tree', nodes, edges, active: 'l', vals: { lr: '(3, 0)', l: '(2, 3)' }, formula: 'Node 2: rob=2+0=2, skip=max(3,0)=3 → (2, 3)', msg: 'Unwind left child (val 2): rob=2+0=2, skip=max(3,0)=3 → returns (2, 3).' },
+          { type: 'tree', nodes, edges, active: 'rr', vals: { lr: '(3, 0)', l: '(2, 3)', rr: '(1, 0)' }, formula: 'Leaf 1: rob=1, skip=0 → (1, 0)', msg: 'Post-order right leaf (val 1): rob=1, skip=0 → returns (1, 0).' },
+          { type: 'tree', nodes, edges, active: 'ri', vals: { lr: '(3, 0)', l: '(2, 3)', rr: '(1, 0)', ri: '(3, 1)' }, formula: 'Node 3: rob=3+0=3, skip=max(1,0)=1 → (3, 1)', msg: 'Unwind right child (val 3): rob=3+0=3, skip=max(1,0)=1 → returns (3, 1).' },
+          { type: 'tree', nodes, edges, active: 'r', done: true, vals: { lr: '(3, 0)', l: '(2, 3)', rr: '(1, 0)', ri: '(3, 1)', r: '(7, 6)' }, formula: 'Root 3: rob=3+3+1=7, skip=max(2,3)+max(3,1)=6 → max(7, 6) = 7!', msg: 'Unwind root (val 3): rob=3+3+1=7, skip=3+3=6 → Maximum loot = 7!' }
+        ];
+        return { title: 'House Robber III (Post-Order Tree DP)', subtitle: 'Each node returns (rob, skip) tuple upward to its parent', steps };
+      }
+
+      // 6. KNAPSACK / SUBSET SUM: Coin Change on coins=[1,2,5], amount=6 -> dp[6]=2
+      if (tab === 'knapsack') {
+        const coins = [1, 2, 5];
+        const dp = [0, 99, 99, 99, 99, 99, 99];
+        const steps = [
+          { type: 'coin', coins, dp: [...dp], coin: null, a: -1, from: -1, formula: 'dp[0] = 0, dp[1..6] = ∞', msg: 'Initialize dp[0] = 0 (0 coins for amount 0) and dp[1..6] = ∞.' }
+        ];
+        for (const c of coins) {
+          for (let a = c; a <= 6; a++) {
+            const cand = dp[a - c] + 1;
+            const improved = cand < dp[a];
+            if (improved) dp[a] = cand;
+            steps.push({
+              type: 'coin', coins, dp: [...dp], coin: c, a, from: a - c, improved,
+              formula: `coin=${c}, a=${a}: min(dp[${a}], dp[${a - c}] + 1) = ${dp[a]}`,
+              msg: improved
+                ? `Coin ${c}, amount ${a}: dp[${a - c}] + 1 = ${cand} improves dp[${a}] → ${cand}!`
+                : `Coin ${c}, amount ${a}: dp[${a - c}] + 1 = ${cand} does not beat dp[${a}] = ${dp[a]}.`
+            });
+          }
+        }
+        return { title: 'Coin Change (Unbounded Knapsack — Forward Loop)', subtitle: 'coins = [1, 2, 5], amount = 6  =>  dp[6] = 2 (5 + 1)', steps };
+      }
+
+      // 7. DP ON STOCKS: Cooldown on prices = [1, 2, 3, 0, 2] -> 3
+      const prices = [1, 2, 3, 0, 2];
+      const steps = [
+        { type: 'stock', prices, day: -1, hold: '-∞', sold: 0, rest: 0, formula: 'Init: hold = -∞, sold = 0, rest = 0', msg: 'Before Day 0: hold = -∞ (no stock), sold = 0, rest = 0.' }
+      ];
+      let hold = -Infinity, sold = 0, rest = 0;
+      for (let d = 0; d < prices.length; d++) {
+        const p = prices[d];
+        const nh = Math.max(hold, rest - p);
+        const ns = hold === -Infinity ? -Infinity : hold + p;
+        const nr = Math.max(rest, sold);
+        hold = nh; sold = ns === -Infinity ? 0 : ns; rest = nr;
+        steps.push({
+          type: 'stock', prices, day: d, hold, sold, rest, done: d === prices.length - 1,
+          formula: `Day ${d} (p=${p}): hold=${hold}, sold=${sold}, rest=${rest}`,
+          msg: d === prices.length - 1
+            ? `Day ${d} (price ${p}): hold=${hold}, sold=${sold}, rest=${rest}. Max profit = max(sold, rest) = ${Math.max(sold, rest)}!`
+            : `Day ${d} (price ${p}): update hold=${hold}, sold=${sold}, rest=${rest}.`
+        });
+      }
+      return { title: 'Best Time to Buy & Sell Stock with Cooldown', subtitle: 'prices = [1, 2, 3, 0, 2]  =>  max profit = 3', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'nonlocal'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'reversed', 'lru_cache'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|(@[A-Za-z_][A-Za-z0-9_]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, dec, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (dec) return `<span class="py-dec">${dec}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'dp_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['dp2-house-robber', 'dp6-min-path-sum', 'dp12-lcs', 'dp22-burst-balloons', 'dp28-house-robber-iii', 'dp32-coin-change', 'dp42-stock-cooldown']),
+      viz: {
+        dp1d:      { step: 0, speed: 1200, timer: null, data: null },
+        grid:      { step: 0, speed: 1000, timer: null, data: null },
+        strings:   { step: 0, speed: 950,  timer: null, data: null },
+        intervals: { step: 0, speed: 1200, timer: null, data: null },
+        trees:     { step: 0, speed: 1300, timer: null, data: null },
+        knapsack:  { step: 0, speed: 1000, timer: null, data: null },
+        stocks:    { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition &amp; Recurrence</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizFormula').textContent = step.formula;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      if (step.type === 'rob') {
+        stage.innerHTML = `
+          <div class="space-y-3 py-1">
+            <div class="flex flex-wrap justify-center gap-2.5">
+              ${step.nums.map((val, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <span class="text-[10px] font-mono text-slate-500">H${idx}</span>
+                  <div class="viz-el w-12 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    idx === step.i ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105' : 'bg-obsidian border-borderc text-slate-300'
+                  }">$${val}</div>
+                  <div class="viz-el w-12 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    step.done && idx === 4 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                    : idx === step.i ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : idx === step.robIdx ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                    : idx === step.skipIdx ? 'bg-violet-500/20 border-violet-400 text-violet-200'
+                    : 'bg-card border-borderc text-slate-400'
+                  }">${step.dp[idx] === null ? '·' : step.dp[idx]}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-center gap-4 text-[11px] font-mono text-slate-400">
+              <span class="text-violet-300">■ dp[i-1] (skip)</span>
+              <span class="text-amber-300">■ dp[i-2] (rob)</span>
+              <span class="text-emerald-300">■ dp[i]</span>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'grid') {
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto py-1">
+            <div class="rounded-xl bg-obsidian border border-borderc p-3 text-center">
+              <div class="text-[11px] font-mono text-slate-400 mb-2">Input Grid</div>
+              <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto">
+                ${step.g.map((row, r) => row.map((val, c) => `
+                  <div class="w-11 h-11 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${
+                    step.optPath && step.optPath.includes(`${r},${c}`) ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
+                    : r === step.r && c === step.c ? 'bg-cyan-500/25 border-cyan-400 text-white'
+                    : 'bg-card border-borderc text-slate-300'
+                  }">${val}</div>
+                `).join('')).join('')}
+              </div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3 text-center">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">DP Table</div>
+              <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto">
+                ${step.dp.map((row, r) => row.map((val, c) => `
+                  <div class="viz-el w-11 h-11 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${
+                    step.optPath && step.optPath.includes(`${r},${c}`) ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                    : r === step.r && c === step.c ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                    : step.deps.includes(`${r},${c}`) ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                    : 'bg-card border-borderc text-slate-300'
+                  }">${val === null ? '·' : val}</div>
+                `).join('')).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'lcs') {
+        stage.innerHTML = `
+          <div class="overflow-x-auto flex justify-center py-1">
+            <table class="border-collapse font-mono text-xs">
+              <thead>
+                <tr>
+                  <th class="w-8 h-8 text-slate-500"></th>
+                  <th class="w-9 h-8 text-slate-500">∅</th>
+                  ${step.s2.split('').map((ch, idx) => `<th class="w-9 h-8 ${idx + 1 === step.j ? 'text-cyan-300 font-bold' : 'text-slate-300'}">${ch}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${step.dp.map((row, r) => `
+                  <tr>
+                    <td class="text-center font-bold ${r === step.i ? 'text-cyan-300' : 'text-slate-300'}">${r === 0 ? '∅' : step.s1[r - 1]}</td>
+                    ${row.map((val, c) => {
+                      const isCurr = r === step.i && c === step.j;
+                      const isDiag = step.match && r === step.i - 1 && c === step.j - 1;
+                      const isTopLeft = !step.match && step.i > 0 && ((r === step.i - 1 && c === step.j) || (r === step.i && c === step.j - 1));
+                      let cls = 'bg-obsidian border-borderc text-slate-300';
+                      if (isCurr && step.match) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold';
+                      else if (isCurr) cls = 'bg-cyan-500/25 border-cyan-400 text-white font-bold';
+                      else if (isDiag) cls = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+                      else if (isTopLeft) cls = 'bg-amber-500/15 border-amber-500/40 text-amber-200';
+                      return `<td class="w-9 h-8 text-center border ${cls}">${val}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (step.type === 'burst') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap justify-center gap-2">
+              ${step.arr.map((val, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-el w-10 h-10 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    idx === step.k ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105'
+                    : idx === step.l || idx === step.r ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                    : idx === 0 || idx === 5 ? 'bg-card border-dashed border-slate-700 text-slate-500'
+                    : 'bg-obsidian border-borderc text-slate-200'
+                  }">${val}</div>
+                  <span class="text-[10px] font-mono text-slate-500">${idx === step.l ? 'L' : idx === step.r ? 'R' : idx === step.k ? 'k' : idx}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="overflow-x-auto flex justify-center">
+              <table class="border-collapse font-mono text-xs">
+                <thead><tr><th class="w-8 h-7 text-slate-500">l\\r</th>${[0,1,2,3,4,5].map(c => `<th class="w-11 h-7 text-slate-400">${c}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${step.dp.map((row, r) => `
+                    <tr>
+                      <td class="text-center text-slate-400 font-bold">${r}</td>
+                      ${row.map((val, c) => {
+                        const isCurr = r === step.l && c === step.r;
+                        const cls = c <= r + 1 ? 'bg-obsidian/40 border-borderc/40 text-slate-600'
+                          : isCurr ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold'
+                          : 'bg-obsidian border-borderc text-slate-200';
+                        return `<td class="w-11 h-7 text-center border ${cls}">${c <= r + 1 ? '·' : val}</td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'tree') {
+        const map = {};
+        step.nodes.forEach(n => { map[n.id] = n; });
+        const edgeSvg = step.edges.map(([u, v]) => `<line x1="${map[u].x}" y1="${map[u].y}" x2="${map[v].x}" y2="${map[v].y}" stroke="#334155" stroke-width="2" />`).join('');
+        const nodeSvg = step.nodes.map(n => {
+          const isAct = step.active === n.id;
+          const hasV = !!step.vals[n.id];
+          const fill = step.done && n.id === 'r' ? '#064e3b' : isAct ? '#083344' : hasV ? '#1e1b4b' : '#111827';
+          const stroke = step.done && n.id === 'r' ? '#34d399' : isAct ? '#22d3ee' : hasV ? '#818cf8' : '#475569';
+          return `
+            <g class="svg-el">
+              <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 2.8 : 2}" />
+              <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">${n.val}</text>
+              ${hasV ? `<text x="${n.x}" y="${n.y + 31}" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">${step.vals[n.id]}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+        stage.innerHTML = `<svg viewBox="0 0 420 212" class="w-full max-w-[440px] mx-auto h-auto select-none">${edgeSvg}${nodeSvg}</svg>`;
+      } else if (step.type === 'coin') {
+        stage.innerHTML = `
+          <div class="space-y-3 py-1">
+            <div class="flex justify-center gap-2">
+              ${step.coins.map(c => `<span class="px-3 py-1 rounded-lg border font-mono text-xs font-bold ${c === step.coin ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-obsidian border-borderc text-slate-400'}">coin ${c}</span>`).join('')}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${step.dp.map((val, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-el w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    idx === step.a ? (step.improved ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105' : 'bg-cyan-500/20 border-cyan-400 text-white')
+                    : idx === step.from ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                    : 'bg-obsidian border-borderc text-slate-300'
+                  }">${val >= 99 ? '∞' : val}</div>
+                  <span class="text-[10px] font-mono text-slate-500">a=${idx}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'stock') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap justify-center gap-2">
+              ${step.prices.map((p, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-el w-12 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    idx === step.day ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105' : 'bg-obsidian border-borderc text-slate-300'
+                  }">$${p}</div>
+                  <span class="text-[10px] font-mono text-slate-500">Day ${idx}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto text-center font-mono">
+              <div class="rounded-xl bg-obsidian border border-cyan-500/40 p-3">
+                <div class="text-[11px] text-cyan-400">hold</div>
+                <div class="text-lg font-bold text-white mt-0.5">${step.hold}</div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-emerald-500/40 p-3">
+                <div class="text-[11px] text-emerald-400">sold</div>
+                <div class="text-lg font-bold text-emerald-300 mt-0.5">${step.sold}</div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-amber-500/40 p-3">
+                <div class="text-[11px] text-amber-400">rest</div>
+                <div class="text-lg font-bold text-amber-300 mt-0.5">${step.rest}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 7 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 DP Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              6 Reusable Python 3 DP Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizFormula" class="rounded-xl bg-cardAlt border border-cyan-500/30 px-4 py-2 text-xs sm:text-sm font-mono text-cyan-300 text-center"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trie Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            surface: '#0e131e',
+            card: '#111827',
+            elevated: '#182234',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-dec { color: #f472b6; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell, .svg-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-950/40 font-mono text-sm font-semibold text-cyan-300 shadow-sm">
+            a → p → p
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Trie Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">3 Patterns • 11 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 11 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 11 Trie problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (4 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="basic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Basic Trie Operations (5)</button>
+        <button data-tab="wordbreak" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Word Break / Segmentation (3)</button>
+        <button data-tab="bitwise" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Bitwise Trie / XOR (3)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 11 completed Trie problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 3 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. TrieNode (dict vs [None]*26)',
+        accent: 'text-cyan-400',
+        detail: 'In Python, children = {} is cleaner and memory-friendly for sparse alphabets (and supports any Unicode char). Add __slots__ = ("children", "is_end") on TrieNode to cut per-node RAM and speed up attribute lookup.'
+      },
+      {
+        title: '2. Prefix vs Exact Word (is_end)',
+        accent: 'text-emerald-400',
+        detail: 'Inserting "apple" creates nodes for "a", "p", "p", "l", "e" with is_end = True only on "e". Thus startsWith("app") returns True while search("app") returns False unless "app" was also explicitly inserted.'
+      },
+      {
+        title: '3. Wildcard DFS (\'.\')',
+        accent: 'text-amber-400',
+        detail: 'When encountering a wildcard dot ".", branch recursively over all existing children via any(dfs(i + 1, child) for child in node.children.values()), pruning immediately on normal character mismatches.'
+      },
+      {
+        title: '4. Trie + DP / Memoization',
+        accent: 'text-violet-400',
+        detail: 'Walk the Trie from index i forward (j = i..n-1) instead of slicing s[i:j] for every dictionary word. The moment s[j] is absent from curr.children, break early—pruning all longer substrings in O(1).'
+      },
+      {
+        title: '5. Bitwise Trie (MSB → LSB)',
+        accent: 'text-rose-400',
+        detail: 'Store 31-bit non-negative integers in a 0/1 binary trie ([None, None] children) from bit 30 down to bit 0. At each bit, greedily take 1 - bit if present to set that bit to 1 in the XOR result.'
+      },
+      {
+        title: '6. Offline Queries + Sorting',
+        accent: 'text-cyan-400',
+        detail: 'When queries have an upper bound m_i (e.g., nums[j] <= m_i), sort both nums and queries by m_i. Insert elements <= m_i monotonically into the Bitwise Trie so you never need to delete nodes!'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Standard Prefix Trie (TrieNode, insert, search, startsWith)',
+        dot: 'bg-cyan-400',
+        code: `class TrieNode:
+    __slots__ = ('children', 'is_end')
+
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def _walk(self, prefix: str) -> TrieNode | None:
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None`
+      },
+      {
+        title: '2. Trie + DP Segmentation Template',
+        dot: 'bg-emerald-400',
+        code: `def word_break_trie_dp(s: str, wordDict: list[str]) -> bool:
+    root = {}
+    for w in wordDict:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node['#'] = True  # End-of-word marker
+
+    n = len(s)
+    dp = [False] * (n + 1)
+    dp[0] = True
+
+    for i in range(n):
+        if not dp[i]:
+            continue
+        node = root
+        for j in range(i, n):
+            ch = s[j]
+            if ch not in node:
+                break           # Early prune: no word has this prefix
+            node = node[ch]
+            if '#' in node:
+                dp[j + 1] = True
+    return dp[n]`
+      },
+      {
+        title: '3. Bitwise XOR Trie (insert & max_xor)',
+        dot: 'bg-violet-400',
+        code: `class BitTrie:
+    def __init__(self, max_bit: int = 30):
+        self.root = [None, None]
+        self.max_bit = max_bit
+
+    def insert(self, num: int) -> None:
+        node = self.root
+        for b in range(self.max_bit, -1, -1):
+            bit = (num >> b) & 1
+            if node[bit] is None:
+                node[bit] = [None, None]
+            node = node[bit]
+
+    def max_xor(self, num: int) -> int:
+        node = self.root
+        ans = 0
+        for b in range(self.max_bit, -1, -1):
+            bit = (num >> b) & 1
+            want = 1 - bit
+            if node[want] is not None:
+                ans |= (1 << b)
+                node = node[want]
+            else:
+                node = node[bit]
+        return ans`
+      }
+    ];
+
+    const PATTERN_META = {
+      basic:     { name: 'Basic Trie Operations', badge: 'Pattern 1 • 5 Problems', desc: 'Build a prefix tree, insert words, handle wildcard DFS, replace roots, and return lexicographical autocomplete suggestions.' },
+      wordbreak: { name: 'Word Break / Segmentation', badge: 'Pattern 2 • 3 Problems', desc: 'Combine a Trie with bottom-up DP or top-down memoized DFS to segment strings and prune dead prefixes in O(L).' },
+      bitwise:   { name: 'Bitwise Trie / XOR', badge: 'Pattern 3 • 3 Problems', desc: 'Store integers bit-by-bit (MSB → LSB) in a 0/1 binary trie and greedily pick opposite bits to maximize XOR.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 11 TRIE PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: BASIC TRIE OPERATIONS (5) ----------------
+      {
+        id: 't1-implement-trie', tab: 'basic', num: 1,
+        title: 'Implement Trie (Prefix Tree)', difficulty: 'Medium',
+        time: 'O(L) per op', space: 'O(total chars)',
+        intuition: 'Each TrieNode maps characters to child TrieNodes via a dict and tracks is_end. A shared _walk(prefix) helper handles both search (requires is_end) and startsWith (only requires node exists).',
+        trick: 'Adding __slots__ = ("children", "is_end") on TrieNode significantly reduces Python object memory and speeds up attribute access.',
+        code: `class TrieNode:
+    __slots__ = ('children', 'is_end')
+
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def _walk(self, s: str) -> TrieNode | None:
+        node = self.root
+        for ch in s:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None`
+      },
+      {
+        id: 't2-add-search-words', tab: 'basic', num: 2,
+        title: 'Design Add and Search Words Data Structure', difficulty: 'Medium',
+        time: 'O(L) add, O(26^d · L) search', space: 'O(total chars)',
+        intuition: 'Insert words normally into a Trie. For search(word), use DFS: on a normal character, follow node.children[ch]; on a wildcard ".", try every child in node.children.values().',
+        trick: 'Short-circuiting with any(dfs(i + 1, child) for child in node.children.values()) returns True the moment any branch matches.',
+        code: `class TrieNode:
+    __slots__ = ('children', 'is_end')
+
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def search(self, word: str) -> bool:
+        def dfs(i: int, node: TrieNode) -> bool:
+            if i == len(word):
+                return node.is_end
+            ch = word[i]
+            if ch == '.':
+                return any(dfs(i + 1, child) for child in node.children.values())
+            if ch not in node.children:
+                return False
+            return dfs(i + 1, node.children[ch])
+
+        return dfs(0, self.root)`
+      },
+      {
+        id: 't3-replace-words', tab: 'basic', num: 3,
+        title: 'Replace Words', difficulty: 'Medium',
+        time: 'O(D + S)', space: 'O(D)',
+        intuition: 'Insert all roots into a Trie, storing the root string at the end node. For each word in sentence, walk the Trie and return the FIRST root encountered (shortest prefix), or the original word if none matches.',
+        trick: 'Stopping at the first "#" marker guarantees the shortest root replaces the word.',
+        code: `def replaceWords(dictionary: list[str], sentence: str) -> str:
+    root = {}
+    for w in dictionary:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node['#'] = w
+
+    def shortest_root(word: str) -> str:
+        node = root
+        for ch in word:
+            if '#' in node:
+                return node['#']
+            if ch not in node:
+                return word
+            node = node[ch]
+        return node.get('#', word)
+
+    return " ".join(shortest_root(w) for w in sentence.split())`
+      },
+      {
+        id: 't4-longest-word-dict', tab: 'basic', num: 4,
+        title: 'Longest Word in Dictionary', difficulty: 'Medium',
+        time: 'O(total chars)', space: 'O(total chars)',
+        intuition: 'Insert all words into a Trie storing node["#"] = word. Run DFS from root ONLY stepping into child nodes that have "#" (meaning every prefix exists in words). Track the longest, lexicographically smallest word.',
+        trick: 'Comparing (-len(word), word) cleanly picks the longest word and breaks ties lexicographically.',
+        code: `def longestWord(words: list[str]) -> str:
+    root = {'#': ''}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node['#'] = w
+
+    best = ""
+
+    def dfs(node: dict) -> None:
+        nonlocal best
+        w = node['#']
+        if len(w) > len(best) or (len(w) == len(best) and w < best):
+            best = w
+        for ch, child in node.items():
+            if ch != '#' and '#' in child:  # Prefix must be a valid word
+                dfs(child)
+
+    dfs(root)
+    return best`
+      },
+      {
+        id: 't5-search-suggestions', tab: 'basic', num: 5,
+        title: 'Search Suggestions System', difficulty: 'Medium',
+        time: 'O(N log N · L + Q)', space: 'O(N · L)',
+        intuition: 'Sort products lexicographically first, then insert each product into a Trie while appending it to node.suggestions if len(node.suggestions) < 3. Then walk searchWord once, reading node.suggestions in O(1) per keystroke!',
+        trick: 'Once a prefix misses in the Trie, set node = None so all remaining keystrokes append [] cleanly.',
+        code: `class TrieNode:
+    __slots__ = ('children', 'suggestions')
+
+    def __init__(self):
+        self.children = {}
+        self.suggestions = []
+
+def suggestedProducts(products: list[str], searchWord: str) -> list[list[str]]:
+    products.sort()  # Guarantees lexicographical top-3 at every node
+    root = TrieNode()
+
+    for prod in products:
+        node = root
+        for ch in prod:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+            if len(node.suggestions) < 3:
+                node.suggestions.append(prod)
+
+    res = []
+    node = root
+    for ch in searchWord:
+        if node and ch in node.children:
+            node = node.children[ch]
+            res.append(node.suggestions)
+        else:
+            node = None
+            res.append([])
+    return res`
+      },
+
+      // ---------------- TAB 3: WORD BREAK / SEGMENTATION (3) ----------------
+      {
+        id: 't6-word-break', tab: 'wordbreak', num: 6,
+        title: 'Word Break', difficulty: 'Medium',
+        time: 'O(n · L + D)', space: 'O(n + D)',
+        intuition: 'Build a Trie of wordDict. Let dp[i] = True if s[:i] can be segmented. For each reachable i (dp[i] == True), walk the Trie from j = i..n-1; mark dp[j + 1] = True on every word end, and break immediately when s[j] is missing.',
+        trick: 'Breaking on ch not in node prunes all invalid prefixes in O(L) without creating any string slices!',
+        code: `def wordBreak(s: str, wordDict: list[str]) -> bool:
+    root = {}
+    for w in wordDict:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node['#'] = True
+
+    n = len(s)
+    dp = [False] * (n + 1)
+    dp[0] = True
+
+    for i in range(n):
+        if not dp[i]:
+            continue
+        node = root
+        for j in range(i, n):
+            ch = s[j]
+            if ch not in node:
+                break
+            node = node[ch]
+            if '#' in node:
+                dp[j + 1] = True
+
+    return dp[n]`
+      },
+      {
+        id: 't7-word-break-ii', tab: 'wordbreak', num: 7,
+        title: 'Word Break II', difficulty: 'Hard',
+        time: 'O(n · 2^n) worst, pruned by Trie', space: 'O(n · 2^n)',
+        intuition: 'Build a Trie of wordDict and run top-down memoized DFS(@lru_cache(None)). From index i, walk the Trie; whenever a word ends at j, combine s[i:j+1] with all sentences returned by dfs(j + 1).',
+        trick: 'Base case dfs(n) returns [""], and joining with (word + " " + tail if tail else word) avoids trailing spaces.',
+        code: `from functools import lru_cache
+
+def wordBreak(s: str, wordDict: list[str]) -> list[str]:
+    root = {}
+    for w in wordDict:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node['#'] = True
+
+    n = len(s)
+
+    @lru_cache(None)
+    def dfs(i: int) -> list[str]:
+        if i == n:
+            return [""]
+        res = []
+        node = root
+        for j in range(i, n):
+            ch = s[j]
+            if ch not in node:
+                break
+            node = node[ch]
+            if '#' in node:
+                word = s[i:j + 1]
+                for tail in dfs(j + 1):
+                    res.append(f"{word} {tail}" if tail else word)
+        return res
+
+    return dfs(0)`
+      },
+      {
+        id: 't8-concatenated-words', tab: 'wordbreak', num: 8,
+        title: 'Concatenated Words', difficulty: 'Hard',
+        time: 'O(N · L²)', space: 'O(total chars)',
+        intuition: 'Sort words by ascending length so shorter building-block words are always processed first. Before inserting word into the Trie, check if it can be segmented into >= 2 words already in the Trie using memoized DFS!',
+        trick: 'Because a word is checked BEFORE being inserted, any valid segmentation automatically uses >= 2 strictly shorter words—no self-matching needed!',
+        code: `from functools import lru_cache
+
+def findAllConcatenatedWordsInADict(words: list[str]) -> list[str]:
+    words.sort(key=len)
+    root = {}
+    res = []
+
+    def can_form(word: str) -> bool:
+        n = len(word)
+        @lru_cache(None)
+        def dfs(i: int) -> bool:
+            if i == n:
+                return True
+            node = root
+            for j in range(i, n):
+                ch = word[j]
+                if ch not in node:
+                    return False
+                node = node[ch]
+                if '#' in node and dfs(j + 1):
+                    return True
+            return False
+        return n > 0 and dfs(0)
+
+    for w in words:
+        if can_form(w):
+            res.append(w)
+        else:
+            # Only non-concatenated words are needed as building blocks
+            node = root
+            for ch in w:
+                node = node.setdefault(ch, {})
+            node['#'] = True
+
+    return res`
+      },
+
+      // ---------------- TAB 4: BITWISE TRIE / XOR (3) ----------------
+      {
+        id: 't9-max-xor-two', tab: 'bitwise', num: 9,
+        title: 'Maximum XOR of Two Numbers in an Array', difficulty: 'Medium',
+        time: 'O(n · B) where B = bit_length', space: 'O(n · B)',
+        intuition: 'Insert numbers into a 0/1 Bitwise Trie from MSB to LSB using [None, None] list nodes for speed. For each number, greedily walk the opposite bit (1 - bit) whenever available to maximize XOR.',
+        trick: 'Compute max_bit = max(nums).bit_length() - 1 so small numbers don\'t waste 31 levels of traversal!',
+        code: `def findMaximumXOR(nums: list[int]) -> int:
+    max_val = max(nums)
+    if max_val == 0:
+        return 0
+    max_bit = max_val.bit_length() - 1
+
+    root = [None, None]
+    best = 0
+
+    for num in nums:
+        # 1. Insert num into 0/1 Bitwise Trie
+        node = root
+        for b in range(max_bit, -1, -1):
+            bit = (num >> b) & 1
+            if node[bit] is None:
+                node[bit] = [None, None]
+            node = node[bit]
+
+        # 2. Greedily query max XOR against all inserted numbers
+        node = root
+        curr_xor = 0
+        for b in range(max_bit, -1, -1):
+            bit = (num >> b) & 1
+            want = 1 - bit
+            if node[want] is not None:
+                curr_xor |= (1 << b)
+                node = node[want]
+            else:
+                node = node[bit]
+        if curr_xor > best:
+            best = curr_xor
+
+    return best`
+      },
+      {
+        id: 't10-max-xor-element', tab: 'bitwise', num: 10,
+        title: 'Maximum XOR With an Element From Array', difficulty: 'Hard',
+        time: 'O((N + Q) log N + (N + Q) · 30)', space: 'O(N · 30 + Q)',
+        intuition: 'Offline Queries: sort nums ascending and sort queries by their upper bound m_i (keeping original query index). Insert all nums[p] <= m_i into the Bitwise Trie before querying x_i—never needing deletion!',
+        trick: 'If no number in nums is <= m_i (p == 0), the Trie is empty and the answer for that query is -1.',
+        code: `def maximizeXor(nums: list[int], queries: list[list[int]]) -> list[int]:
+    nums.sort()
+    indexed_q = sorted(enumerate(queries), key=lambda item: item[1][1])
+
+    root = [None, None]
+    ans = [-1] * len(queries)
+    p = 0
+    n = len(nums)
+
+    for q_idx, (x, m) in indexed_q:
+        # Insert all numbers <= m monotonically
+        while p < n and nums[p] <= m:
+            num = nums[p]
+            node = root
+            for b in range(29, -1, -1):
+                bit = (num >> b) & 1
+                if node[bit] is None:
+                    node[bit] = [None, None]
+                node = node[bit]
+            p += 1
+
+        if p == 0:
+            continue  # No element <= m exists
+
+        node = root
+        curr_xor = 0
+        for b in range(29, -1, -1):
+            bit = (x >> b) & 1
+            want = 1 - bit
+            if node[want] is not None:
+                curr_xor |= (1 << b)
+                node = node[want]
+            else:
+                node = node[bit]
+        ans[q_idx] = curr_xor
+
+    return ans`
+      },
+      {
+        id: 't11-max-xor-after-ops', tab: 'bitwise', num: 11,
+        title: 'Maximum XOR After Operations', difficulty: 'Medium',
+        time: 'O(n)', space: 'O(1)',
+        intuition: 'The operation nums[i] = nums[i] & (nums[i] ^ x) can ONLY turn 1-bits into 0-bits (never 0 into 1). Therefore, we can make the XOR of the array have a 1 at bit position b iff AT LEAST ONE number has bit b set—which is simply the bitwise OR of all elements!',
+        trick: 'Always check bit-manipulation invariants before reaching for a Bitwise Trie: here reduce(or_, nums) solves it in O(n) time and O(1) space!',
+        code: `from functools import reduce
+from operator import or_
+
+def maximumXOR(nums: list[int]) -> int:
+    # Each op nums[i] & (nums[i] ^ x) can clear any 1-bit to 0,
+    # so we can keep an odd count (1) of set bits at position b
+    # iff at least one element originally has bit b set -> bitwise OR!
+    return reduce(or_, nums, 0)`
+      }
+    ];
+
+    // =========================================================================
+    // 3. SVG TRIE RENDERER & 3 INTERACTIVE VISUALIZER GENERATORS
+    // =========================================================================
+    function renderSvgTrie(nodes, edges, opts = {}) {
+      const width = opts.width || 440;
+      const height = opts.height || 210;
+      const nodeMap = {};
+      nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      const edgeSvg = edges.map(e => {
+        const a = nodeMap[e.u], b = nodeMap[e.v];
+        if (!a || !b) return '';
+        const key = `${e.u}-${e.v}`;
+        const isCyan = opts.cyanEdges && opts.cyanEdges.includes(key);
+        const isEm = opts.emEdges && opts.emEdges.includes(key);
+        const isAmb = opts.ambEdges && opts.ambEdges.includes(key);
+
+        let stroke = '#334155', sw = 2, lblCol = '#94a3b8';
+        if (isEm)        { stroke = '#34d399'; sw = 3; lblCol = '#6ee7b7'; }
+        else if (isAmb)  { stroke = '#fbbf24'; sw = 3; lblCol = '#fde68a'; }
+        else if (isCyan) { stroke = '#22d3ee'; sw = 3; lblCol = '#67e8f9'; }
+
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        return `
+          <g class="svg-el">
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${sw}" />
+            <rect x="${mx - 9}" y="${my - 9}" width="18" height="16" rx="4" fill="#0b0f17" />
+            <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="${lblCol}" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(e.ch)}</text>
+          </g>
+        `;
+      }).join('');
+
+      const nodeSvg = nodes.map(n => {
+        const isActive = opts.active === n.id;
+        const isEm = opts.emerald && opts.emerald.includes(n.id);
+        const isAmb = opts.amber && opts.amber.includes(n.id);
+        const isEnd = !!n.isEnd;
+
+        let fill = '#111827', stroke = '#475569', txt = '#e2e8f0';
+        if (isActive)    { fill = '#083344'; stroke = '#22d3ee'; txt = '#ffffff'; }
+        else if (isEm)   { fill = '#064e3b'; stroke = '#34d399'; txt = '#d1fae5'; }
+        else if (isAmb)  { fill = '#451a03'; stroke = '#fbbf24'; txt = '#fef3c7'; }
+        else if (isEnd)  { fill = '#064e3b'; stroke = '#10b981'; txt = '#d1fae5'; }
+
+        const outerRing = isEnd
+          ? `<circle cx="${n.x}" cy="${n.y}" r="20" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3,2" />`
+          : '';
+        const sub = n.sub
+          ? `<text x="${n.x}" y="${n.y + 30}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">${escapeHtml(n.sub)}</text>`
+          : '';
+
+        return `
+          <g class="svg-el">
+            ${outerRing}
+            <circle cx="${n.x}" cy="${n.y}" r="15" fill="${fill}" stroke="${stroke}" stroke-width="${isActive || isEm ? 2.5 : 1.8}" />
+            <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${txt}" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(n.label)}</text>
+            ${sub}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full overflow-x-auto flex justify-center">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[460px] h-auto select-none">
+            ${edgeSvg}${nodeSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: BASIC TRIE OPERATIONS (DUAL-MODE) ----------------
+      if (tab === 'basic') {
+        if (mode === 'A') {
+          const R = { id: 'r', label: 'root', x: 220, y: 24 };
+          const A = { id: 'a', label: 'a', x: 220, y: 74 };
+          const P1 = { id: 'p1', label: 'p', x: 220, y: 124 };
+          const P2 = { id: 'p2', label: 'p', x: 140, y: 174, isEnd: true, sub: 'app' };
+          const T1 = { id: 't1', label: 't', x: 300, y: 174, isEnd: true, sub: 'apt' };
+          const L1 = { id: 'l1', label: 'l', x: 90,  y: 224 };
+          const E1 = { id: 'e1', label: 'e', x: 90,  y: 270, isEnd: true, sub: 'apple' };
+
+          const steps = [
+            {
+              nodes: [R, A, P1, P2], edges: [{u:'r',v:'a',ch:'a'},{u:'a',v:'p1',ch:'p'},{u:'p1',v:'p2',ch:'p'}],
+              active: 'p2', cyanEdges: ['r-a','a-p1','p1-p2'], height: 295,
+              vars: { op: 'insert("app")', is_end: 'p2 = True' },
+              msg: 'insert("app"): Create path root → a → p → p and mark final node with emerald double-ring (is_end=True).'
+            },
+            {
+              nodes: [R, A, P1, P2, L1, E1], edges: [{u:'r',v:'a',ch:'a'},{u:'a',v:'p1',ch:'p'},{u:'p1',v:'p2',ch:'p'},{u:'p2',v:'l1',ch:'l'},{u:'l1',v:'e1',ch:'e'}],
+              active: 'e1', cyanEdges: ['p2-l1','l1-e1'], height: 295,
+              vars: { op: 'insert("apple")', shared_prefix: '"app"' },
+              msg: 'insert("apple"): Reuse existing "app" path, extend → l → e, and mark "e" as is_end=True.'
+            },
+            {
+              nodes: [R, A, P1, P2, T1, L1, E1], edges: [{u:'r',v:'a',ch:'a'},{u:'a',v:'p1',ch:'p'},{u:'p1',v:'p2',ch:'p'},{u:'p1',v:'t1',ch:'t'},{u:'p2',v:'l1',ch:'l'},{u:'l1',v:'e1',ch:'e'}],
+              active: 't1', cyanEdges: ['p1-t1'], height: 295,
+              vars: { op: 'insert("apt")', shared_prefix: '"ap"' },
+              msg: 'insert("apt"): Reuse "ap", branch → t, and mark "t" as is_end=True.'
+            },
+            {
+              nodes: [R, A, P1, P2, T1, L1, E1], edges: [{u:'r',v:'a',ch:'a'},{u:'a',v:'p1',ch:'p'},{u:'p1',v:'p2',ch:'p'},{u:'p1',v:'t1',ch:'t'},{u:'p2',v:'l1',ch:'l'},{u:'l1',v:'e1',ch:'e'}],
+              active: 'p1', cyanEdges: ['r-a','a-p1'], height: 295,
+              vars: { op: 'search("ap.")', matched: '"ap"', next_char: '"." (wildcard)' },
+              msg: 'search("ap."): Walk exact chars "a" → "p". Next char is wildcard "." → branch to ALL children of p!'
+            },
+            {
+              nodes: [R, A, P1, P2, T1, L1, E1], edges: [{u:'r',v:'a',ch:'a'},{u:'a',v:'p1',ch:'p'},{u:'p1',v:'p2',ch:'p'},{u:'p1',v:'t1',ch:'t'},{u:'p2',v:'l1',ch:'l'},{u:'l1',v:'e1',ch:'e'}],
+              emerald: ['p2','t1'], emEdges: ['r-a','a-p1','p1-p2','p1-t1'], height: 295,
+              vars: { op: 'search("ap.")', branches: "'p' (is_end=True), 't' (is_end=True)", return: 'True!' },
+              msg: 'Wildcard "." branches to both "p" ("app") and "t" ("apt")—both have is_end=True → return True!'
+            }
+          ];
+          return { title: 'Insert & Wildcard Search (search("ap."))', subtitle: 'Words: "app", "apple", "apt" • Double-ring = is_end', steps };
+        } else {
+          // Mode B: Search Suggestions
+          const nodes = [
+            { id: 'r',  label: 'root', x: 220, y: 24 },
+            { id: 'b',  label: 'b',    x: 220, y: 76,  sub: 'bag,bags,ball' },
+            { id: 'ba', label: 'a',    x: 220, y: 128, sub: 'bag,bags,ball' },
+            { id: 'g',  label: 'g',    x: 100, y: 182, isEnd: true, sub: 'bag,bags' },
+            { id: 'l',  label: 'l',    x: 220, y: 182, sub: 'ball' },
+            { id: 't',  label: 't',    x: 340, y: 182, isEnd: true, sub: 'bat' }
+          ];
+          const edges = [{u:'r',v:'b',ch:'b'},{u:'b',v:'ba',ch:'a'},{u:'ba',v:'g',ch:'g'},{u:'ba',v:'l',ch:'l'},{u:'ba',v:'t',ch:'t'}];
+          const steps = [
+            {
+              nodes, edges, active: 'r', height: 225,
+              vars: { sorted_products: '["bag", "bags", "ball", "bat"]', typed: '""', suggestions: '[]' },
+              msg: 'Products sorted lexicographically & inserted with top-3 suggestions cached at each Trie node.'
+            },
+            {
+              nodes, edges, active: 'b', cyanEdges: ['r-b'], height: 225,
+              vars: { typed: '"b"', suggestions: '["bag", "bags", "ball"]' },
+              msg: 'User types "b": step to node "b" → O(1) lookup returns ["bag", "bags", "ball"].'
+            },
+            {
+              nodes, edges, active: 'ba', cyanEdges: ['r-b','b-ba'], height: 225,
+              vars: { typed: '"ba"', suggestions: '["bag", "bags", "ball"]' },
+              msg: 'User types "ba": step to node "a" → O(1) lookup returns ["bag", "bags", "ball"].'
+            },
+            {
+              nodes, edges, active: 'g', emEdges: ['r-b','b-ba','ba-g'], emerald: ['g'], height: 225,
+              vars: { typed: '"bag"', suggestions: '["bag", "bags"]' },
+              msg: 'User types "bag": step to node "g" → O(1) lookup returns ["bag", "bags"]!'
+            }
+          ];
+          return { title: 'Search Suggestions System (Top-3 Cached at Node)', subtitle: 'products = ["bag", "bags", "ball", "bat"] • typing "bag"', steps };
+        }
+      }
+
+      // ---------------- TAB 3: WORD BREAK / SEGMENTATION ----------------
+      if (tab === 'wordbreak') {
+        const s = 'catsand';
+        const dictNodes = [
+          { id: 'r', label: 'root', x: 220, y: 24 },
+          { id: 'c', label: 'c', x: 100, y: 74 },
+          { id: 'a1', label: 'a', x: 100, y: 122 },
+          { id: 't', label: 't', x: 100, y: 170, isEnd: true, sub: 'cat' },
+          { id: 's1', label: 's', x: 100, y: 218, isEnd: true, sub: 'cats' },
+          { id: 's2', label: 's', x: 220, y: 74 },
+          { id: 'a2', label: 'a', x: 220, y: 122 },
+          { id: 'n2', label: 'n', x: 220, y: 170 },
+          { id: 'd2', label: 'd', x: 220, y: 218, isEnd: true, sub: 'sand' },
+          { id: 'a3', label: 'a', x: 340, y: 74 },
+          { id: 'n3', label: 'n', x: 340, y: 122 },
+          { id: 'd3', label: 'd', x: 340, y: 170, isEnd: true, sub: 'and' }
+        ];
+        const dictEdges = [
+          {u:'r',v:'c',ch:'c'},{u:'c',v:'a1',ch:'a'},{u:'a1',v:'t',ch:'t'},{u:'t',v:'s1',ch:'s'},
+          {u:'r',v:'s2',ch:'s'},{u:'s2',v:'a2',ch:'a'},{u:'a2',v:'n2',ch:'n'},{u:'n2',v:'d2',ch:'d'},
+          {u:'r',v:'a3',ch:'a'},{u:'a3',v:'n3',ch:'n'},{u:'n3',v:'d3',ch:'d'}
+        ];
+        const steps = [
+          {
+            type: 'wb', s, i: 0, j: -1, dp: [true,false,false,false,false,false,false,false],
+            nodes: dictNodes, edges: dictEdges, active: 'r', matched: '',
+            vars: { i: 0, 'dp[0]': 'True', word: '-' },
+            msg: 'Initialize dp[0] = True (empty prefix). Start walking Trie from i = 0 ("c").'
+          },
+          {
+            type: 'wb', s, i: 0, j: 2, dp: [true,false,false,true,false,false,false,false],
+            nodes: dictNodes, edges: dictEdges, active: 't', emerald: ['t'], emEdges: ['r-c','c-a1','a1-t'], matched: 'cat',
+            vars: { i: 0, j: 2, matched: '"cat"', set: 'dp[3] = True' },
+            msg: 'i=0 → j=2: Matched word "cat" in Trie! Set dp[3] = True. Keep scanning for longer words...'
+          },
+          {
+            type: 'wb', s, i: 0, j: 3, dp: [true,false,false,true,true,false,false,false],
+            nodes: dictNodes, edges: dictEdges, active: 's1', emerald: ['t','s1'], emEdges: ['r-c','c-a1','a1-t','t-s1'], matched: 'cats',
+            vars: { i: 0, j: 3, matched: '"cats"', set: 'dp[4] = True' },
+            msg: 'i=0 → j=3: Matched "cats" in Trie! Set dp[4] = True. Next char "a" not in children → EARLY PRUNE!'
+          },
+          {
+            type: 'wb', s, i: 3, j: 6, dp: [true,false,false,true,true,false,false,true],
+            nodes: dictNodes, edges: dictEdges, active: 'd2', emerald: ['d2'], emEdges: ['r-s2','s2-a2','a2-n2','n2-d2'], matched: 'sand',
+            vars: { i: 3, j: 6, matched: '"sand"', set: 'dp[7] = True!' },
+            msg: 'Skip i=1,2 (dp=False). At i=3 (dp[3]=True), walk "s→a→n→d" → Matched "sand"! Set dp[7] = True!'
+          },
+          {
+            type: 'wb', s, i: 4, j: 6, dp: [true,false,false,true,true,false,false,true],
+            nodes: dictNodes, edges: dictEdges, active: 'd3', emerald: ['d3'], emEdges: ['r-a3','a3-n3','n3-d3'], matched: 'and', done: true,
+            vars: { i: 4, j: 6, matched: '"and"', result: 'dp[7] = True!' },
+            msg: 'At i=4 (dp[4]=True), walk "a→n→d" → Matched "and"! Final answer dp[7] = True ("cat sand" / "cats and").'
+          }
+        ];
+        return { title: 'Trie + DP Word Break', subtitle: 's = "catsand", wordDict = ["cat", "cats", "sand", "and"]', steps };
+      }
+
+      // ---------------- TAB 4: BITWISE TRIE / XOR ----------------
+      // 5-bit binary for [3, 10, 5, 25]: 3=00011, 10=01010, 5=00101, 25=11001
+      const bNodes = [
+        { id: 'r',     label: 'root', x: 220, y: 20 },
+        { id: '0',     label: '0',    x: 130, y: 58 },
+        { id: '1',     label: '1',    x: 310, y: 58 },
+        { id: '00',    label: '0',    x: 85,  y: 96 },
+        { id: '01',    label: '1',    x: 175, y: 96 },
+        { id: '11',    label: '1',    x: 310, y: 96 },
+        { id: '000',   label: '0',    x: 55,  y: 134 },
+        { id: '001',   label: '1',    x: 115, y: 134 },
+        { id: '010',   label: '0',    x: 175, y: 134 },
+        { id: '110',   label: '0',    x: 310, y: 134 },
+        { id: '0001',  label: '1',    x: 55,  y: 172 },
+        { id: '0010',  label: '0',    x: 115, y: 172 },
+        { id: '0101',  label: '1',    x: 175, y: 172 },
+        { id: '1100',  label: '0',    x: 310, y: 172 },
+        { id: '00011', label: '3',    x: 55,  y: 210, isEnd: true },
+        { id: '00101', label: '5',    x: 115, y: 210, isEnd: true },
+        { id: '01010', label: '10',   x: 175, y: 210, isEnd: true },
+        { id: '11001', label: '25',   x: 310, y: 210, isEnd: true }
+      ];
+      const bEdges = [
+        {u:'r',v:'0',ch:'0'},{u:'r',v:'1',ch:'1'},
+        {u:'0',v:'00',ch:'0'},{u:'0',v:'01',ch:'1'},{u:'1',v:'11',ch:'1'},
+        {u:'00',v:'000',ch:'0'},{u:'00',v:'001',ch:'1'},{u:'01',v:'010',ch:'0'},{u:'11',v:'110',ch:'0'},
+        {u:'000',v:'0001',ch:'1'},{u:'001',v:'0010',ch:'0'},{u:'010',v:'0101',ch:'1'},{u:'110',v:'1100',ch:'0'},
+        {u:'0001',v:'00011',ch:'1'},{u:'0010',v:'00101',ch:'1'},{u:'0101',v:'01010',ch:'0'},{u:'1100',v:'11001',ch:'1'}
+      ];
+
+      const steps = [
+        {
+          nodes: bNodes, edges: bEdges, active: 'r', height: 245,
+          vars: { inserted: '3(00011), 10(01010), 5(00101), 25(11001)', query: '5 (00101)', xor_bits: '_____' },
+          msg: 'Built 5-bit Binary Trie for [3, 10, 5, 25]. Now query 5 (00101) from MSB (bit 4) to LSB (bit 0)!'
+        },
+        {
+          nodes: bNodes, edges: bEdges, active: '1', emEdges: ['r-1'], emerald: ['1'], height: 245,
+          vars: { bit_4: '0', want: '1 - 0 = 1', match: 'GREEDY MATCH!', xor_bits: '1____ (16)' },
+          msg: 'Bit 4 of 5 is 0 → want opposite bit 1. Edge "1" exists! Take it → XOR bit 4 = 1 (ans = 16).'
+        },
+        {
+          nodes: bNodes, edges: bEdges, active: '11', emEdges: ['r-1','1-11'], emerald: ['1','11'], height: 245,
+          vars: { bit_3: '0', want: '1 - 0 = 1', match: 'GREEDY MATCH!', xor_bits: '11___ (24)' },
+          msg: 'Bit 3 of 5 is 0 → want opposite bit 1. Edge "1" exists! Take it → XOR bit 3 = 1 (ans = 24).'
+        },
+        {
+          nodes: bNodes, edges: bEdges, active: '110', emEdges: ['r-1','1-11','11-110'], emerald: ['1','11','110'], height: 245,
+          vars: { bit_2: '1', want: '1 - 1 = 0', match: 'GREEDY MATCH!', xor_bits: '111__ (28)' },
+          msg: 'Bit 2 of 5 is 1 → want opposite bit 0. Edge "0" exists! Take it → XOR bit 2 = 1 (ans = 28).'
+        },
+        {
+          nodes: bNodes, edges: bEdges, active: '1100', emEdges: ['r-1','1-11','11-110'], ambEdges: ['110-1100'], emerald: ['1','11','110'], amber: ['1100'], height: 245,
+          vars: { bit_1: '0', want: '1 (missing!)', fallback: 'Forced 0', xor_bits: '1110_ (28)' },
+          msg: 'Bit 1 of 5 is 0 → want 1, but only "0" exists (amber fallback). XOR bit 1 = 0 (ans = 28).'
+        },
+        {
+          nodes: bNodes, edges: bEdges, active: '11001', emEdges: ['r-1','1-11','11-110'], ambEdges: ['110-1100','1100-11001'], emerald: ['1','11','110','11001'], amber: ['1100'], height: 245,
+          vars: { bit_0: '1', want: '0 (missing!)', partner: '25 (11001)', max_xor: '5 ^ 25 = 28 (11100)' },
+          msg: 'Bit 0 of 5 is 1 → want 0, forced to "1" (leaf 25). Final Max XOR = 11100₂ = 28 (5 ^ 25)!'
+        }
+      ];
+      return { title: 'Maximum XOR of Two Numbers (5-Bit Binary Trie)', subtitle: 'nums = [3, 10, 5, 25] • Querying 5 (00101) → Greedy match 25 (11001) = 28', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'self', 'nonlocal', 'lambda'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'int', 'str', 'list', 'dict',
+        'set', 'tuple', 'bool', 'enumerate', 'sorted', 'any', 'all', 'reduce',
+        'or_', 'lru_cache', 'TrieNode', 'BitTrie', '__slots__'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|(@[A-Za-z_][A-Za-z0-9_]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, dec, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (dec) return `<span class="py-dec">${dec}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'trie_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['t1-implement-trie', 't6-word-break', 't9-max-xor-two']),
+      viz: {
+        basic:     { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        wordbreak: { step: 0, speed: 1300, timer: null, data: null },
+        bitwise:   { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      const svgHtml = renderSvgTrie(step.nodes, step.edges, {
+        height: step.height || 245,
+        active: step.active,
+        emerald: step.emerald,
+        amber: step.amber,
+        cyanEdges: step.cyanEdges,
+        emEdges: step.emEdges,
+        ambEdges: step.ambEdges
+      });
+
+      if (step.type === 'wb') {
+        const chars = step.s.split('');
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
+            <div class="rounded-xl bg-obsidian border border-borderc p-2">
+              <div class="text-[11px] font-mono text-cyan-400 text-center pt-1">Dictionary Trie</div>
+              ${svgHtml}
+            </div>
+            <div class="space-y-4">
+              <div class="rounded-xl bg-obsidian border border-borderc p-4">
+                <div class="text-[11px] font-mono text-amber-400 mb-2 text-center">String s = "${step.s}" (i=start, j=scan)</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${chars.map((ch, idx) => {
+                    const inSpan = step.j >= 0 && idx >= step.i && idx <= step.j;
+                    const ptrs = [];
+                    if (idx === step.i) ptrs.push('<span class="px-1 rounded bg-cyan-500/20 text-cyan-300">i</span>');
+                    if (idx === step.j) ptrs.push('<span class="px-1 rounded bg-emerald-500/20 text-emerald-300">j</span>');
+                    return `
+                      <div class="flex flex-col items-center gap-1">
+                        <div class="h-4 flex items-center gap-0.5 text-[10px] font-mono font-bold">${ptrs.join('')}</div>
+                        <div class="viz-cell w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${
+                          inSpan ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100' : 'bg-card border-borderc text-slate-300'
+                        }">${ch}</div>
+                        <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-4">
+                <div class="text-[11px] font-mono text-emerald-400 mb-2 text-center">dp[0..7] Boolean Array</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${step.dp.map((val, idx) => `
+                    <div class="flex flex-col items-center gap-1">
+                      <div class="viz-cell w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${
+                        val ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-card border-borderc text-slate-500'
+                      }">${val ? 'T' : 'F'}</div>
+                      <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = svgHtml;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 3 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Trie Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              3 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive SVG Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              ${tab === 'basic' ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                  <button data-viz-mode="basic:A" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'A' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Mode A: Insert &amp; Wildcard</button>
+                  <button data-viz-mode="basic:B" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.mode === 'B' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Mode B: Search Suggestions</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

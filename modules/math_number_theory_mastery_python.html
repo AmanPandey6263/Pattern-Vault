@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math &amp; Number Theory Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            card: '#111827',
+            cardAlt: '#0f172a',
+            elevated: '#1e293b',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-el {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            gcd(a, b)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Math &amp; Number Theory Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">4 Patterns • 22 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-slate-800 rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 22 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 22 Math &amp; Number Theory problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-slate-800 pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-slate-800 transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-slate-800 transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (5 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="gcd" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">GCD / LCM / Mod (6)</button>
+        <button data-tab="primes" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Primes &amp; Sieves (5)</button>
+        <button data-tab="combo" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Combinatorics &amp; Digit (6)</button>
+        <button data-tab="bitmath" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Bit-Level Math (5)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 22 completed Math &amp; Number Theory problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Euclidean Algorithm & math.gcd / math.lcm',
+        accent: 'text-cyan-400',
+        detail: 'Euclid\'s algorithm computes gcd(a, b) in O(log min(a, b)) via while b: a, b = b, a % b. Compute LCM safely via (a // gcd(a, b)) * b, or use built-in math.gcd and math.lcm (Python 3.9+).'
+      },
+      {
+        title: '2. Built-in 3-Arg pow(a, b, mod) & Mod Inverse',
+        accent: 'text-emerald-400',
+        detail: 'Python\'s pow(a, b, mod) runs C-level binary exponentiation in O(log b). In Python 3.8+, pow(a, -1, m) computes the modular multiplicative inverse directly when gcd(a, m) == 1.'
+      },
+      {
+        title: '3. Sieve of Eratosthenes & Fast Slice Marking',
+        accent: 'text-amber-400',
+        detail: 'Start marking multiples at p * p (smaller multiples are already crossed out). In Python, slice assignment is_prime[p*p:n:p] = [False] * ((n - 1 - p*p) // p + 1) runs in C speed!'
+      },
+      {
+        title: '4. Smallest Prime Factor (SPF) Sieve',
+        accent: 'text-violet-400',
+        detail: 'Precompute spf[i] = smallest prime dividing i in O(N log log N). Then any query x <= N can be prime-factorized in O(log x) by repeatedly dividing x //= spf[x].'
+      },
+      {
+        title: '5. Combinatorics, Base-26 & Four-Square Theorem',
+        accent: 'text-rose-400',
+        detail: 'Use math.comb(n, k) for binomial coefficients, base-26 accumulation for Excel columns, and Lagrange\'s Four-Square / Legendre\'s Three-Square theorem for O(√n) Perfect Squares.'
+      },
+      {
+        title: '6. Binary Exponentiation & Bitwise Power Masks',
+        accent: 'text-cyan-400',
+        detail: 'Halving the exponent (n >>= 1) computes a^n in O(log n). Power of Two is n > 0 and (n & (n - 1)) == 0; Power of Four adds (n & 0x55555555) != 0 to enforce an even bit position.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Euclidean GCD, Extended GCD & Modular Inverse',
+        dot: 'bg-cyan-400',
+        code: `def gcd(a: int, b: int) -> int:
+    while b:
+        a, b = b, a % b
+    return a
+
+def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
+    # Returns (g, x, y) such that a*x + b*y == g == gcd(a, b)
+    if b == 0:
+        return a, 1, 0
+    g, x1, y1 = extended_gcd(b, a % b)
+    return g, y1, x1 - (a // b) * y1
+
+def mod_inverse(a: int, m: int) -> int:
+    g, x, _ = extended_gcd(a, m)
+    if g != 1:
+        return -1  # Inverse does not exist
+    return x % m`
+      },
+      {
+        title: '2. Sieve of Eratosthenes & SPF Sieve',
+        dot: 'bg-emerald-400',
+        code: `def sieve_primes(n: int) -> list[int]:
+    if n < 2:
+        return []
+    is_prime = [True] * (n + 1)
+    is_prime[0] = is_prime[1] = False
+    for p in range(2, int(n**0.5) + 1):
+        if is_prime[p]:
+            is_prime[p * p : n + 1 : p] = [False] * ((n - p * p) // p + 1)
+    return [i for i, flag in enumerate(is_prime) if flag]
+
+def build_spf(n: int) -> list[int]:
+    spf = list(range(n + 1))
+    for i in range(2, int(n**0.5) + 1):
+        if spf[i] == i:  # i is prime
+            for j in range(i * i, n + 1, i):
+                if spf[j] == j:
+                    spf[j] = i
+    return spf`
+      },
+      {
+        title: '3. Iterative Binary & Modular Exponentiation',
+        dot: 'bg-amber-400',
+        code: `def mod_pow(base: int, exp: int, mod: int) -> int:
+    res = 1
+    base %= mod
+    while exp > 0:
+        if exp & 1:
+            res = (res * base) % mod
+        base = (base * base) % mod
+        exp >>= 1
+    return res`
+      },
+      {
+        title: '4. Base Conversion & Combinatorics Helper',
+        dot: 'bg-violet-400',
+        code: `def nCr_iterative(n: int, r: int) -> int:
+    r = min(r, n - r)
+    res = 1
+    for i in range(1, r + 1):
+        res = res * (n - r + i) // i
+    return res
+
+def base26_to_int(title: str) -> int:
+    res = 0
+    for ch in title:
+        res = res * 26 + (ord(ch) - ord('A') + 1)
+    return res`
+      }
+    ];
+
+    const PATTERN_META = {
+      gcd:     { name: 'GCD / LCM / Modular Arithmetic', badge: 'Pattern 1 • 6 Problems', desc: 'Euclid\'s algorithm, modular exponentiation, and modular multiplicative inverses.' },
+      primes:  { name: 'Primes & Sieves', badge: 'Pattern 2 • 5 Problems', desc: 'Sieve of Eratosthenes, trial division up to √n, and Smallest Prime Factor (SPF) fast factorization.' },
+      combo:   { name: 'Combinatorics & Digit Math', badge: 'Pattern 3 • 6 Problems', desc: 'Binomial coefficients, permutation counting, base conversions, greedy numeral encoding, and number theory theorems.' },
+      bitmath: { name: 'Bit-Level Math', badge: 'Pattern 4 • 5 Problems', desc: 'Fast binary exponentiation, O(1) power-of-two/four bit masks, and set-bit counting.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 22 MATH & NUMBER THEORY PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- PATTERN 1: GCD / LCM / MODULAR ARITHMETIC (6) ----------------
+      {
+        id: 'm1-gcd-strings', tab: 'gcd', num: 1, title: 'Greatest Common Divisor of Strings', difficulty: 'Easy',
+        time: 'O(m + n)', space: 'O(m + n)',
+        intuition: 'Two strings share a common divisor string iff str1 + str2 == str2 + str1. When true, the largest such string has length gcd(len(str1), len(str2)).',
+        trick: 'Checking str1 + str2 != str2 + str1 upfront handles all non-divisible cases in one line!',
+        code: `import math
+
+def gcdOfStrings(str1: str, str2: str) -> str:
+    if str1 + str2 != str2 + str1:
+        return ""
+    g = math.gcd(len(str1), len(str2))
+    return str1[:g]`
+      },
+      {
+        id: 'm2-gcd-two', tab: 'gcd', num: 2, title: 'GCD of Two Numbers', difficulty: 'Easy',
+        time: 'O(log min(a, b))', space: 'O(1)',
+        intuition: 'Euclid\'s theorem: gcd(a, b) == gcd(b, a % b). Repeatedly replace (a, b) with (b, a % b) until b == 0; then a is the GCD.',
+        trick: 'Take abs(a), abs(b) so negative inputs still return a non-negative GCD.',
+        code: `def gcd(a: int, b: int) -> int:
+    a, b = abs(a), abs(b)
+    while b:
+        a, b = b, a % b
+    return a`
+      },
+      {
+        id: 'm3-lcm-two', tab: 'gcd', num: 3, title: 'LCM of Two Numbers', difficulty: 'Easy',
+        time: 'O(log min(a, b))', space: 'O(1)',
+        intuition: 'Identity: a * b == gcd(a, b) * lcm(a, b), so lcm(a, b) = (a // gcd(a, b)) * b.',
+        trick: 'Always check if a == 0 or b == 0: return 0 to avoid ZeroDivisionError! Dividing before multiplying also prevents overflow in fixed-width languages.',
+        code: `def lcm(a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return 0
+    x, y = abs(a), abs(b)
+    while y:
+        x, y = y, x % y
+    return (abs(a) // x) * abs(b)`
+      },
+      {
+        id: 'm4-mod-exp', tab: 'gcd', num: 4, title: 'Modular Exponentiation', difficulty: 'Medium',
+        time: 'O(log b)', space: 'O(1)',
+        intuition: 'Binary exponentiation: inspect the lowest bit of b; if 1, multiply res = (res * a) % mod. Square a = (a * a) % mod and shift b >>= 1.',
+        trick: 'In Python interviews/contests, built-in pow(a, b, mod) does this in C speed.',
+        code: `def modExp(a: int, b: int, mod: int) -> int:
+    if mod == 1:
+        return 0
+    res = 1
+    a %= mod
+    while b > 0:
+        if b & 1:
+            res = (res * a) % mod
+        a = (a * a) % mod
+        b >>= 1
+    return res
+    # Python built-in: return pow(a, b, mod)`
+      },
+      {
+        id: 'm5-super-pow', tab: 'gcd', num: 5, title: 'Super Pow', difficulty: 'Medium',
+        time: 'O(len(b))', space: 'O(1)',
+        intuition: 'Use the exponent law a^(10x + d) == ((a^x)^10 * a^d) mod 1337. Process array b digit by digit from left to right.',
+        trick: 'Using pow(res, 10, 1337) and pow(a, d, 1337) keeps every intermediate number < 1337².',
+        code: `def superPow(a: int, b: list[int]) -> int:
+    MOD = 1337
+    res = 1
+    a %= MOD
+    for d in b:
+        res = (pow(res, 10, MOD) * pow(a, d, MOD)) % MOD
+    return res`
+      },
+      {
+        id: 'm6-mod-inverse', tab: 'gcd', num: 6, title: 'Modular Multiplicative Inverse', difficulty: 'Medium',
+        time: 'O(log m)', space: 'O(log m)',
+        intuition: 'Find x such that (a * x) % m == 1. Extended Euclidean Algorithm solves a*x + m*y == gcd(a, m) for ANY coprime (a, m). When m is prime, Fermat\'s Little Theorem gives pow(a, m - 2, m).',
+        trick: 'In Python 3.8+, built-in pow(a, -1, m) computes the modular inverse directly (raising ValueError if gcd(a, m) != 1).',
+        code: `def modInverse(a: int, m: int) -> int:
+    # Extended Euclidean Algorithm (works for any coprime a, m)
+    def egcd(x: int, y: int) -> tuple[int, int, int]:
+        if y == 0:
+            return x, 1, 0
+        g, x1, y1 = egcd(y, x % y)
+        return g, y1, x1 - (x // y) * y1
+
+    g, x, _ = egcd(a, m)
+    if g != 1:
+        return -1  # No modular inverse exists
+    return x % m
+
+# When m is prime (Fermat's Little Theorem): pow(a, m - 2, m)
+# Python 3.8+ built-in: pow(a, -1, m)`
+      },
+
+      // ---------------- PATTERN 2: PRIMES & SIEVES (5) ----------------
+      {
+        id: 'm7-count-primes', tab: 'primes', num: 7, title: 'Count Primes', difficulty: 'Medium',
+        time: 'O(n log log n)', space: 'O(n)',
+        intuition: 'Count primes strictly less than n using Sieve of Eratosthenes. For each prime p <= √n, mark multiples starting at p * p as False.',
+        trick: 'Python slice assignment is_prime[p*p:n:p] = [False] * ((n - 1 - p*p) // p + 1) is ~10x faster than an inner Python for-loop!',
+        code: `def countPrimes(n: int) -> int:
+    if n < 2:
+        return 0
+    is_prime = [True] * n
+    is_prime[0] = is_prime[1] = False
+
+    for p in range(2, int(n**0.5) + 1):
+        if is_prime[p]:
+            is_prime[p * p : n : p] = [False] * ((n - 1 - p * p) // p + 1)
+
+    return sum(is_prime)`
+      },
+      {
+        id: 'm8-sieve-eratosthenes', tab: 'primes', num: 8, title: 'Sieve of Eratosthenes', difficulty: 'Easy',
+        time: 'O(n log log n)', space: 'O(n)',
+        intuition: 'Mark multiples of every prime p from 2 to √n starting at p * p, then collect all indices i <= n that remain True.',
+        trick: 'Starting at p * p works because any smaller multiple k * p (k < p) was already marked by a prime factor of k.',
+        code: `def sieveOfEratosthenes(n: int) -> list[int]:
+    if n < 2:
+        return []
+    is_prime = [True] * (n + 1)
+    is_prime[0] = is_prime[1] = False
+
+    for p in range(2, int(n**0.5) + 1):
+        if is_prime[p]:
+            is_prime[p * p : n + 1 : p] = [False] * ((n - p * p) // p + 1)
+
+    return [i for i, prime in enumerate(is_prime) if prime]`
+      },
+      {
+        id: 'm9-four-divisors', tab: 'primes', num: 9, title: 'Four Divisors', difficulty: 'Medium',
+        time: 'O(n · √M)', space: 'O(1)',
+        intuition: 'A number has exactly 4 divisors iff it is p³ or p * q (distinct primes). Trial-divide up to math.isqrt(num), collecting divisor pairs and breaking early if count > 4.',
+        trick: 'Check d * d == num so perfect squares don\'t double-count their square root.',
+        code: `import math
+
+def sumFourDivisors(nums: list[int]) -> int:
+    total = 0
+    for x in nums:
+        divs = set()
+        for d in range(1, math.isqrt(x) + 1):
+            if x % d == 0:
+                divs.add(d)
+                divs.add(x // d)
+                if len(divs) > 4:
+                    break
+        if len(divs) == 4:
+            total += sum(divs)
+    return total`
+      },
+      {
+        id: 'm10-prime-factor-sieve', tab: 'primes', num: 10, title: 'Prime Factorization using Sieve', difficulty: 'Medium',
+        time: 'O(N log log N) build, O(log x) query', space: 'O(N)',
+        intuition: 'Precompute the Smallest Prime Factor (SPF) array up to max_n. To factorize any x, repeatedly append spf[x] and divide x //= spf[x] until x == 1.',
+        trick: 'Ideal when answering many factorization queries—each query takes at most log₂(x) steps!',
+        code: `def primeFactorizeQueries(max_n: int, queries: list[int]) -> list[list[int]]:
+    spf = list(range(max_n + 1))
+    for i in range(2, int(max_n**0.5) + 1):
+        if spf[i] == i:
+            for j in range(i * i, max_n + 1, i):
+                if spf[j] == j:
+                    spf[j] = i
+
+    res = []
+    for x in queries:
+        factors = []
+        while x > 1:
+            factors.append(spf[x])
+            x //= spf[x]
+        res.append(factors)
+    return res`
+      },
+      {
+        id: 'm11-spf-sieve', tab: 'primes', num: 11, title: 'Smallest Prime Factor Sieve', difficulty: 'Medium',
+        time: 'O(n log log n)', space: 'O(n)',
+        intuition: 'Initialize spf[i] = i. Whenever spf[i] == i (so i is prime), mark every unmarked multiple j = i*i, i*i+i, ... with spf[j] = i.',
+        trick: 'Checking if spf[j] == j before overwriting ensures spf[j] always stores the SMALLEST prime factor.',
+        code: `def buildSPF(n: int) -> list[int]:
+    spf = list(range(n + 1))
+    for i in range(2, int(n**0.5) + 1):
+        if spf[i] == i:
+            for j in range(i * i, n + 1, i):
+                if spf[j] == j:
+                    spf[j] = i
+    return spf`
+      },
+
+      // ---------------- PATTERN 3: COMBINATORICS & DIGIT MATH (6) ----------------
+      {
+        id: 'm12-pow-x-n', tab: 'combo', num: 12, title: 'Pow(x, n)', difficulty: 'Medium',
+        time: 'O(log |n|)', space: 'O(1)',
+        intuition: 'Iterative binary exponentiation: if n < 0, invert x = 1.0 / x and negate n = -n. Multiply res *= x whenever n & 1, square x *= x, and shift n >>= 1.',
+        trick: 'Python integers have arbitrary precision, so negating n = -2³¹ never overflows!',
+        code: `def myPow(x: float, n: int) -> float:
+    if n < 0:
+        x = 1.0 / x
+        n = -n
+    res = 1.0
+    while n > 0:
+        if n & 1:
+            res *= x
+        x *= x
+        n >>= 1
+    return res`
+      },
+      {
+        id: 'm13-perfect-squares', tab: 'combo', num: 13, title: 'Perfect Squares', difficulty: 'Medium',
+        time: 'O(√n)', space: 'O(1)',
+        intuition: 'Lagrange\'s Four-Square Theorem says every integer is a sum of at most 4 squares! Check 1 (is square), 4 (Legendre\'s Three-Square form 4^k(8m + 7)), 2 (two squares up to √n), else 3.',
+        trick: 'Beats O(n√n) DP and BFS with true O(√n) time and O(1) space!',
+        code: `import math
+
+def numSquares(n: int) -> int:
+    def is_sq(x: int) -> bool:
+        r = math.isqrt(x)
+        return r * r == x
+
+    # 1 square
+    if is_sq(n):
+        return 1
+
+    # 4 squares iff n = 4^k * (8m + 7) (Legendre's Three-Square Theorem)
+    temp = n
+    while temp % 4 == 0:
+        temp //= 4
+    if temp % 8 == 7:
+        return 4
+
+    # 2 squares
+    for i in range(1, math.isqrt(n) + 1):
+        if is_sq(n - i * i):
+            return 2
+
+    # Otherwise 3 squares
+    return 3`
+      },
+      {
+        id: 'm14-unique-paths', tab: 'combo', num: 14, title: 'Unique Paths', difficulty: 'Medium',
+        time: 'O(min(m, n))', space: 'O(1)',
+        intuition: 'Every path from (0, 0) to (m-1, n-1) makes exactly (m - 1) Down moves and (n - 1) Right moves. Choose which (m - 1) of the (m + n - 2) total moves are Down: C(m + n - 2, m - 1).',
+        trick: 'Python 3.8+ has built-in math.comb(m + n - 2, m - 1); the iterative loop below shows how to compute it in O(min(m, n)) without factorials.',
+        code: `def uniquePaths(m: int, n: int) -> int:
+    total = m + n - 2
+    r = min(m - 1, n - 1)
+    res = 1
+    for i in range(1, r + 1):
+        res = res * (total - r + i) // i
+    return res
+    # Python 3.8+ built-in: return math.comb(m + n - 2, m - 1)`
+      },
+      {
+        id: 'm15-unique-digits', tab: 'combo', num: 15, title: 'Count Numbers with Unique Digits', difficulty: 'Medium',
+        time: 'O(n) (<= 10)', space: 'O(1)',
+        intuition: 'For k-digit numbers (k >= 2), the first digit has 9 choices (1..9), the second has 9 (0..9 minus first), third has 8, etc.: 9 * 9 * 8 * ... * (11 - k). Sum for k = 1..n.',
+        trick: 'For n == 0, return 1 (just the number 0).',
+        code: `def countNumbersWithUniqueDigits(n: int) -> int:
+    if n == 0:
+        return 1
+    total = 10   # k = 1 (0..9)
+    unique = 9
+    avail = 9
+    for _ in range(2, min(n, 10) + 1):
+        unique *= avail
+        total += unique
+        avail -= 1
+    return total`
+      },
+      {
+        id: 'm16-excel-col', tab: 'combo', num: 16, title: 'Excel Sheet Column Number', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(1)',
+        intuition: '1-indexed Base-26 conversion: A=1, B=2, ..., Z=26. Accumulate res = res * 26 + (ord(ch) - ord("A") + 1).',
+        trick: 'Unlike standard base-26 (0..25), Excel columns have no 0 digit, so add +1 to ord(ch) - ord("A").',
+        code: `def titleToNumber(columnTitle: str) -> int:
+    res = 0
+    for ch in columnTitle:
+        res = res * 26 + (ord(ch) - ord('A') + 1)
+    return res`
+      },
+      {
+        id: 'm17-int-to-roman', tab: 'combo', num: 17, title: 'Integer to Roman', difficulty: 'Medium',
+        time: 'O(1)', space: 'O(1)',
+        intuition: 'Include the 6 subtractive pairs (900, 400, 90, 40, 9, 4) in a descending (value, symbol) table. Greedily take count = num // val copies of symbol and set num %= val.',
+        trick: 'divmod(num, val) computes both count and remainder in one step.',
+        code: `def intToRoman(num: int) -> str:
+    table = [
+        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+        (100, "C"),  (90, "XC"),  (50, "L"),  (40, "XL"),
+        (10, "X"),   (9, "IX"),   (5, "V"),   (4, "IV"),
+        (1, "I")
+    ]
+    res = []
+    for val, sym in table:
+        if num == 0:
+            break
+        cnt, num = divmod(num, val)
+        if cnt:
+            res.append(sym * cnt)
+    return "".join(res)`
+      },
+
+      // ---------------- PATTERN 4: BIT-LEVEL MATH (5) ----------------
+      {
+        id: 'm18-power-two', tab: 'bitmath', num: 18, title: 'Power of Two', difficulty: 'Easy',
+        time: 'O(1)', space: 'O(1)',
+        intuition: 'A positive power of two has exactly one 1-bit, so n & (n - 1) clears that single bit to 0.',
+        trick: 'Always check n > 0 so 0 and negative numbers return False.',
+        code: `def isPowerOfTwo(n: int) -> bool:
+    return n > 0 and (n & (n - 1)) == 0`
+      },
+      {
+        id: 'm19-power-four', tab: 'bitmath', num: 19, title: 'Power of Four', difficulty: 'Easy',
+        time: 'O(1)', space: 'O(1)',
+        intuition: 'A power of four is a power of two whose single 1-bit sits at an EVEN bit position (0, 2, 4, ..., 30)—tested in O(1) by ANDing with 0x55555555 (0101...0101₂).',
+        trick: 'Math alternative: (n - 1) % 3 == 0 also holds iff a power of two is a power of four!',
+        code: `def isPowerOfFour(n: int) -> bool:
+    return n > 0 and (n & (n - 1)) == 0 and (n & 0x55555555) != 0`
+      },
+      {
+        id: 'm20-fast-exp', tab: 'bitmath', num: 20, title: 'Fast Exponentiation', difficulty: 'Medium',
+        time: 'O(log n)', space: 'O(1)',
+        intuition: 'Decompose exponent n in binary: multiply res by base whenever the current LSB is 1 (n & 1), square base, and right-shift n >>= 1.',
+        trick: 'Works for arbitrary-precision integers in Python without overflow.',
+        code: `def fastPow(base: int, n: int) -> int:
+    res = 1
+    while n > 0:
+        if n & 1:
+            res *= base
+        base *= base
+        n >>= 1
+    return res`
+      },
+      {
+        id: 'm21-count-set-bits', tab: 'bitmath', num: 21, title: 'Count Set Bits', difficulty: 'Easy',
+        time: 'O(n)', space: 'O(n)',
+        intuition: 'Compute set-bit counts for all 0..n in O(n) via DP: dp[i] = dp[i >> 1] + (i & 1). (For a single integer, use Brian Kernighan\'s n &= n - 1.)',
+        trick: 'Right-shifting i drops the last bit, reusing the already-computed count for i // 2.',
+        code: `def countBits(n: int) -> list[int]:
+    dp = [0] * (n + 1)
+    for i in range(1, n + 1):
+        dp[i] = dp[i >> 1] + (i & 1)
+    return dp`
+      },
+      {
+        id: 'm22-num-1-bits', tab: 'bitmath', num: 22, title: 'Number of 1 Bits', difficulty: 'Easy',
+        time: 'O(k) (k = set bits)', space: 'O(1)',
+        intuition: 'Brian Kernighan\'s algorithm: n &= n - 1 clears the lowest set bit on every step, looping only once per 1-bit.',
+        trick: 'In Python 3.10+, n.bit_count() returns the popcount directly in C.',
+        code: `def hammingWeight(n: int) -> int:
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count
+    # Python 3.10+: return n.bit_count()`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (4 TABS)
+    // =========================================================================
+    function buildVisualizerData(tab, mode) {
+      // ---------------- TAB 2: GCD / LCM / MOD (DUAL-MODE) ----------------
+      if (tab === 'gcd') {
+        if (mode === 'A') {
+          const steps = [
+            { type: 'euclid', a: 48, b: 18, q: 2, r: 12, eq: '48 = 2 × 18 + 12', vars: { a: 48, b: 18, q: 2, r: 12 }, msg: 'Start gcd(48, 18): 48 // 18 = 2, remainder 48 % 18 = 12. Next: (a, b) = (18, 12).' },
+            { type: 'euclid', a: 18, b: 12, q: 1, r: 6,  eq: '18 = 1 × 12 + 6',  vars: { a: 18, b: 12, q: 1, r: 6 },  msg: 'Step 2: 18 // 12 = 1, remainder 18 % 12 = 6. Next: (a, b) = (12, 6).' },
+            { type: 'euclid', a: 12, b: 6,  q: 2, r: 0,  eq: '12 = 2 × 6 + 0',   vars: { a: 12, b: 6,  q: 2, r: 0 },  msg: 'Step 3: 12 // 6 = 2, remainder 12 % 6 = 0. Next: (a, b) = (6, 0).' },
+            { type: 'euclid', a: 6,  b: 0,  q: '-', r: '-', eq: 'b == 0 ⇒ gcd(48, 18) = 6', done: true, vars: { a: 6, b: 0, result: '6' }, msg: 'Base case b == 0 reached! Return a = 6.' }
+          ];
+          return { title: 'Euclidean GCD: gcd(48, 18)', subtitle: 'while b: a, b = b, a % b  =>  6', steps };
+        } else {
+          // Mode B: Modular Exponentiation 3^13 mod 7
+          const steps = [
+            { type: 'modpow', bits: '1101', bitIdx: 3, res: 1, base: 3, exp: 13, mult: false, vars: { res: 1, base: 3, exp: '13 (1101)' }, msg: 'Compute 3¹³ mod 7. Initialize res = 1, base = 3, exp = 13 (1101₂).' },
+            { type: 'modpow', bits: '1101', bitIdx: 3, res: 3, base: 2, exp: 6,  mult: true,  vars: { 'exp & 1': '1 (MULT!)', res: '(1×3)%7 = 3', base: '(3×3)%7 = 2', next_exp: 6 }, msg: 'Bit 0 is 1: res = (1 × 3) % 7 = 3. Square base = 9 % 7 = 2, shift exp → 6 (110₂).' },
+            { type: 'modpow', bits: '1101', bitIdx: 2, res: 3, base: 4, exp: 3,  mult: false, vars: { 'exp & 1': '0 (skip)', res: 3, base: '(2×2)%7 = 4', next_exp: 3 }, msg: 'Bit 1 is 0: skip multiply. Square base = 4 % 7 = 4, shift exp → 3 (11₂).' },
+            { type: 'modpow', bits: '1101', bitIdx: 1, res: 5, base: 2, exp: 1,  mult: true,  vars: { 'exp & 1': '1 (MULT!)', res: '(3×4)%7 = 5', base: '(4×4)%7 = 2', next_exp: 1 }, msg: 'Bit 2 is 1: res = (3 × 4) % 7 = 5. Square base = 16 % 7 = 2, shift exp → 1 (1₂).' },
+            { type: 'modpow', bits: '1101', bitIdx: 0, res: 3, base: 4, exp: 0,  mult: true, done: true, vars: { 'exp & 1': '1 (MULT!)', res: '(5×2)%7 = 3', exp: '0 (Done!)' }, msg: 'Bit 3 is 1: res = (5 × 2) % 7 = 3. exp == 0 → Final answer: 3¹³ mod 7 = 3!' }
+          ];
+          return { title: 'Modular Exponentiation: 3¹³ mod 7', subtitle: 'exp = 13 = 1101₂ • O(log exp) steps', steps };
+        }
+      }
+
+      // ---------------- TAB 3: PRIMES & SIEVES (n = 30) ----------------
+      if (tab === 'primes') {
+        const steps = [];
+        const marked = new Set([1]);
+        const primes = [];
+        steps.push({
+          type: 'sieve', p: null, newly: [], marked: [...marked], primes: [],
+          vars: { n: 30, limit: '√30 = 5', primes_found: 0 },
+          msg: 'Initialize 1..30. Mark 1 as non-prime. We only need to sieve primes p <= √30 = 5.'
+        });
+        for (const p of [2, 3, 5]) {
+          primes.push(p);
+          const newly = [];
+          for (let m = p * p; m <= 30; m += p) {
+            if (!marked.has(m)) {
+              marked.add(m);
+              newly.push(m);
+            }
+          }
+          steps.push({
+            type: 'sieve', p, newly, marked: [...marked], primes: [...primes],
+            vars: { current_prime: p, start_at: `p² = ${p * p}`, newly_crossed: newly.length },
+            msg: `Prime p = ${p}: start marking multiples at p² = ${p * p} → crossed out [${newly.join(', ')}].`
+          });
+        }
+        const allPrimes = [];
+        for (let i = 2; i <= 30; i++) if (!marked.has(i)) allPrimes.push(i);
+        steps.push({
+          type: 'sieve', p: null, newly: [], marked: [...marked], primes: allPrimes, done: true,
+          vars: { total_primes: allPrimes.length, primes: `[${allPrimes.join(', ')}]` },
+          msg: `Sieve complete! All ${allPrimes.length} remaining unmarked numbers are prime: [${allPrimes.join(', ')}].`
+        });
+        return { title: 'Sieve of Eratosthenes (n = 30)', subtitle: '6×5 Grid • Emerald = Prime • Rose = Newly Marked Multiples from p²', steps };
+      }
+
+      // ---------------- TAB 4: COMBINATORICS & DIGIT (DUAL-MODE) ----------------
+      if (tab === 'combo') {
+        if (mode === 'A') {
+          const table = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+          const steps = [
+            { type: 'roman', table, num: 1994, matchVal: null, out: '', vars: { num: 1994, roman: '""' }, msg: 'Start with num = 1994. Greedily match the largest (value, symbol) <= num.' },
+            { type: 'roman', table, num: 994,  matchVal: 1000, out: 'M', vars: { matched: '1000 → "M"', remaining: 994, roman: '"M"' }, msg: '1994 >= 1000: append "M", remaining num = 994.' },
+            { type: 'roman', table, num: 94,   matchVal: 900,  out: 'MCM', vars: { matched: '900 → "CM"', remaining: 94, roman: '"MCM"' }, msg: '994 >= 900: append "CM", remaining num = 94.' },
+            { type: 'roman', table, num: 4,    matchVal: 90,   out: 'MCMXC', vars: { matched: '90 → "XC"', remaining: 4, roman: '"MCMXC"' }, msg: '94 >= 90: append "XC", remaining num = 4.' },
+            { type: 'roman', table, num: 0,    matchVal: 4,    out: 'MCMXCIV', done: true, vars: { matched: '4 → "IV"', remaining: '0 (Done!)', result: '"MCMXCIV"' }, msg: '4 >= 4: append "IV", remaining num = 0 → Final Roman numeral: "MCMXCIV"!' }
+          ];
+          return { title: 'Integer to Roman: 1994 → "MCMXCIV"', subtitle: 'Greedy descending (value, symbol) table with subtractive pairs', steps };
+        } else {
+          // Mode B: Unique Paths 3x4 Grid
+          const dp = [[null,null,null,null],[null,null,null,null],[null,null,null,null]];
+          const steps = [];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 4; c++) {
+              dp[r][c] = (r === 0 || c === 0) ? 1 : dp[r - 1][c] + dp[r][c - 1];
+              steps.push({
+                type: 'paths', dp: dp.map(row => [...row]), r, c,
+                done: r === 2 && c === 3,
+                vars: { cell: `(${r}, ${c})`, value: dp[r][c], formula: 'C(3+4-2, 3-1) = C(5, 2) = 10' },
+                msg: (r === 0 || c === 0)
+                  ? `Border cell (${r}, ${c}): only 1 straight path → dp[${r}][${c}] = 1.`
+                  : `Cell (${r}, ${c}): dp[${r-1}][${c}] (${dp[r-1][c]}) + dp[${r}][${c-1}] (${dp[r][c-1]}) = ${dp[r][c]}.${r===2&&c===3 ? ' Matches C(5, 2) = 10!' : ''}`
+              });
+            }
+          }
+          return { title: 'Unique Paths (3×4 Grid & Combinatorics)', subtitle: 'dp[r][c] = dp[r-1][c] + dp[r][c-1]  ≡  C(5, 2) = 10', steps };
+        }
+      }
+
+      // ---------------- TAB 5: BIT-LEVEL MATH (FAST BINARY EXP 2^13 = 8192) ----------------
+      const steps = [
+        { type: 'fastpow', bits: '1101', activePos: 3, res: 1, base: 2, n: 13, mult: false, vars: { res: 1, base: 2, n: '13 (1101)' }, msg: 'Compute 2¹³: n = 13 = 1101₂. Check LSB (n & 1) from right to left.' },
+        { type: 'fastpow', bits: '1101', activePos: 3, res: 2, base: 4, n: 6,  mult: true,  vars: { 'n & 1': '1 → res *= 2', res: 2, 'base²': 4, next_n: '6 (110)' }, msg: 'Bit 0 is 1: res = 1 × 2 = 2! Square base → 4, shift n >>= 1 → 6.' },
+        { type: 'fastpow', bits: '1101', activePos: 2, res: 2, base: 16, n: 3, mult: false, vars: { 'n & 1': '0 → skip', res: 2, 'base²': 16, next_n: '3 (11)' }, msg: 'Bit 1 is 0: skip multiply. Square base → 16, shift n >>= 1 → 3.' },
+        { type: 'fastpow', bits: '1101', activePos: 1, res: 32, base: 256, n: 1, mult: true, vars: { 'n & 1': '1 → res *= 16', res: 32, 'base²': 256, next_n: '1 (1)' }, msg: 'Bit 2 is 1: res = 2 × 16 = 32! Square base → 256, shift n >>= 1 → 1.' },
+        { type: 'fastpow', bits: '1101', activePos: 0, res: 8192, base: 65536, n: 0, mult: true, done: true, vars: { 'n & 1': '1 → res *= 256', res: 8192, n: '0 (Done!)' }, msg: 'Bit 3 is 1: res = 32 × 256 = 8192! n == 0 → 2¹³ = 8192 in just 4 steps!' }
+      ];
+      return { title: 'Fast Binary Exponentiation: 2¹³ = 8192', subtitle: 'n = 13 = 1101₂ • Multiply when LSB == 1, square base every step', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'divmod', 'pow',
+        'ord', 'math'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b0x[0-9A-Fa-f]+\b|\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'math_nt_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['m2-gcd-two', 'm7-count-primes', 'm17-int-to-roman', 'm20-fast-exp']),
+      viz: {
+        gcd:     { mode: 'A', step: 0, speed: 1300, timer: null, data: null },
+        primes:  { step: 0, speed: 1400, timer: null, data: null },
+        combo:   { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        bitmath: { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    const VIZ_MODES = {
+      gcd:   [{ id: 'A', label: 'Mode A: Euclidean GCD' }, { id: 'B', label: 'Mode B: Mod Exp (3¹³ mod 7)' }],
+      combo: [{ id: 'A', label: 'Mode A: Int to Roman (1994)' }, { id: 'B', label: 'Mode B: Unique Paths (3×4)' }]
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-slate-800'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-slate-800/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-slate-800 p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition &amp; Math Formula</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-slate-800 p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-slate-800 overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-slate-800 text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'euclid') {
+        const pctA = Math.round((step.a / 48) * 100);
+        const pctB = Math.round((step.b / 48) * 100);
+        stage.innerHTML = `
+          <div class="max-w-lg mx-auto space-y-3 py-1">
+            <div class="text-center font-mono text-sm font-bold ${step.done ? 'text-emerald-300' : 'text-cyan-300'}">${step.eq}</div>
+            <div class="space-y-2 font-mono text-xs">
+              <div class="flex items-center gap-3">
+                <span class="w-12 text-right text-cyan-400">a = ${step.a}</span>
+                <div class="flex-1 h-7 rounded-lg bg-obsidian border border-slate-800 overflow-hidden">
+                  <div class="viz-el h-full ${step.done ? 'bg-emerald-500/35 border-r-2 border-emerald-400' : 'bg-cyan-500/30 border-r-2 border-cyan-400'}" style="width:${pctA}%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-12 text-right text-amber-400">b = ${step.b}</span>
+                <div class="flex-1 h-7 rounded-lg bg-obsidian border border-slate-800 overflow-hidden">
+                  <div class="viz-el h-full bg-amber-500/30 border-r-2 border-amber-400" style="width:${pctB}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'modpow' || step.type === 'fastpow') {
+        const activeIdx = step.type === 'modpow' ? step.bitIdx : step.activePos;
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex justify-center gap-2.5">
+              ${step.bits.split('').map((b, idx) => {
+                const isAct = idx === activeIdx;
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="h-4 text-[10px] font-mono font-bold ${isAct ? 'text-cyan-300' : 'text-transparent'}">LSB</div>
+                    <div class="viz-el w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-base font-bold ${
+                      isAct ? (step.mult ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105' : 'bg-amber-500/20 border-amber-400 text-amber-100 scale-105')
+                      : 'bg-obsidian border-slate-800 text-slate-400'
+                    }">${b}</div>
+                    <span class="text-[10px] font-mono text-slate-500">bit ${3 - idx}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto text-center font-mono">
+              <div class="rounded-xl bg-obsidian border ${step.done ? 'border-emerald-400' : 'border-slate-800'} p-2.5">
+                <div class="text-[10px] text-emerald-400">res</div>
+                <div class="text-base font-bold text-white">${step.res}</div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-slate-800 p-2.5">
+                <div class="text-[10px] text-cyan-400">base</div>
+                <div class="text-base font-bold text-cyan-200">${step.base}</div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-slate-800 p-2.5">
+                <div class="text-[10px] text-amber-400">${step.type === 'modpow' ? 'exp' : 'n'}</div>
+                <div class="text-base font-bold text-amber-200">${step.type === 'modpow' ? step.exp : step.n}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'sieve') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-w-2xl mx-auto">
+              ${Array.from({ length: 30 }, (_, i) => i + 1).map(num => {
+                const isNew = step.newly.includes(num);
+                const isMarked = step.marked.includes(num);
+                const isCurrP = step.p === num;
+                const isPrimeDone = step.done && !isMarked;
+                let cls = 'bg-obsidian border-slate-800 text-slate-200';
+                if (num === 1) cls = 'bg-obsidian/40 border-dashed border-slate-800 text-slate-600 line-through';
+                else if (isCurrP || isPrimeDone) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 font-bold scale-105';
+                else if (isNew) cls = 'bg-rose-500/25 border-rose-400 text-rose-200 ring-2 ring-rose-500/40 line-through';
+                else if (isMarked) cls = 'bg-obsidian/40 border-slate-800/50 text-slate-600 line-through opacity-50';
+                return `<div class="viz-el h-9 rounded-lg border flex items-center justify-center font-mono text-xs font-semibold ${cls}">${num}</div>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-mono">
+              <span class="text-emerald-400">primes[]:</span>
+              ${step.primes.length === 0 ? '<span class="text-slate-500">[ ]</span>' : step.primes.map(p => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 font-bold">${p}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'roman') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex flex-wrap justify-center gap-1.5 max-w-xl mx-auto">
+              ${step.table.map(([val, sym]) => `
+                <span class="viz-el px-2.5 py-1 rounded-lg border font-mono text-xs font-semibold ${
+                  step.matchVal === val ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105' : 'bg-obsidian border-slate-800 text-slate-400'
+                }">${val}:${sym}</span>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 font-mono">
+              <div class="px-4 py-2 rounded-xl bg-obsidian border border-slate-800 text-sm">
+                <span class="text-slate-500">remaining num:</span> <strong class="text-amber-300">${step.num}</strong>
+              </div>
+              <div class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-sm">
+                <span class="text-emerald-400">Roman:</span> <strong class="text-white text-base">"${step.out}"</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'paths') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-3 py-1">
+            <div class="grid grid-cols-4 gap-2">
+              ${step.dp.map((row, r) => row.map((val, c) => `
+                <div class="viz-el w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                  step.done && r === 2 && c === 3 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                  : r === step.r && c === step.c ? 'bg-cyan-500/25 border-cyan-400 text-white scale-105'
+                  : val !== null ? 'bg-obsidian border-slate-700 text-slate-200'
+                  : 'bg-obsidian/40 border-slate-800 text-slate-600'
+                }">${val === null ? '·' : val}</div>
+              `).join('')).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-slate-800 rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 4 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-slate-800 p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Math &amp; Number Theory Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-slate-800 p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-slate-800 overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-slate-800 bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-slate-700 transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-slate-800 hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+      const modes = VIZ_MODES[tab];
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-slate-800 p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-slate-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-slate-700">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              ${modes ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-slate-800">
+                  ${modes.map(m => `
+                    <button data-viz-mode="${tab}:${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                      v.mode === m.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                    }">${m.label}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-slate-800 px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-slate-700 transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-slate-700 transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1300" class="px-2 py-1 rounded ${v.speed === 1300 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:800" class="px-2 py-1 rounded ${v.speed === 800 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:480" class="px-2 py-1 rounded ${v.speed === 480 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-slate-800 p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

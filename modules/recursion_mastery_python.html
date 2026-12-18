@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursion Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0e14',
+            card: '#111720',
+            elevated: '#17202d',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0e14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-dec { color: #f472b6; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex w-auto shrink-0 items-center justify-center rounded-xl border border-violet-500/40 bg-violet-950/50 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-violet-300 shadow-sm">
+            f(n) → f(n-1)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Recursion Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-md bg-card border border-borderc text-[11px] font-mono text-emerald-400">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">5 Patterns • 20 Problems • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[240px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 20 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Pills -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 20 Recursion problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap" id="difficultyFilters">
+          <span class="text-xs text-slate-500 mr-0.5 hidden sm:inline">Difficulty:</span>
+          <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+          <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+          <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+          <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="linear" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Linear Recursion (4)</button>
+        <button data-tab="nonlinear" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Non-Linear Recursion (4)</button>
+        <button data-tab="dnc" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Divide &amp; Conquer (5)</button>
+        <button data-tab="llstack" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Recursion on LinkedList/Stack (4)</button>
+        <button data-tab="subseq" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Subsequences (3)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 20 completed Recursion problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 5 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Anatomy of Recursion',
+        accent: 'text-cyan-400',
+        detail: 'Every recursive function needs: (a) a Base Case that stops recursion, (b) a Recurrence Relation that shrinks the input toward the base case, and (c) the Leap of Faith—trusting the recursive call works for smaller inputs.'
+      },
+      {
+        title: '2. Call Stack & Limits',
+        accent: 'text-amber-400',
+        detail: 'Each recursive call allocates a stack frame, so space complexity is at least O(max_depth). Python defaults to sys.getrecursionlimit() == 1000 (adjustable via sys.setrecursionlimit() when needed).'
+      },
+      {
+        title: '3. Memoization (@lru_cache)',
+        accent: 'text-emerald-400',
+        detail: 'Decorating a pure recursive function with @lru_cache(None) (or @cache in Python 3.9+) caches subproblem results, turning exponential O(2^n) trees into linear O(n) or polynomial top-down DP.'
+      },
+      {
+        title: '4. Divide & Conquer Pattern',
+        accent: 'text-violet-400',
+        detail: 'Split the input into independent halves, recursively solve each half, and Merge the results. Balanced splits with O(n) merging yield O(n log n) time (Master Theorem).'
+      },
+      {
+        title: '5. Pick / Don\'t Pick & Backtracking',
+        accent: 'text-rose-400',
+        detail: 'Explore subsets/combinations by branching to include or exclude each element. Always append a snapshot path[:] or path.copy() at leaves—appending path directly stores a mutable reference!'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Linear Recursion (Single Branch)',
+        dot: 'bg-cyan-400',
+        code: `def linear_recurse(n: int) -> int:
+    # Base case
+    if n <= 0:
+        return 0
+    # Shrink problem and combine with current step
+    return (n // 5) + linear_recurse(n // 5)`
+      },
+      {
+        title: '2. Non-Linear Recursion + Memoization',
+        dot: 'bg-emerald-400',
+        code: `from functools import lru_cache
+
+def solve_memo(n: int) -> int:
+    @lru_cache(None)
+    def dp(i: int) -> int:
+        if i <= 1:
+            return i
+        return dp(i - 1) + dp(i - 2)
+    return dp(n)`
+      },
+      {
+        title: '3. Divide & Conquer (Split → Recurse → Merge)',
+        dot: 'bg-violet-400',
+        code: `def divide_and_conquer(arr: list[int]) -> list[int]:
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = divide_and_conquer(arr[:mid])
+    right = divide_and_conquer(arr[mid:])
+    return merge(left, right)`
+      },
+      {
+        title: '4. Recursion on LinkedList (Post-Order Unwind)',
+        dot: 'bg-amber-400',
+        code: `def reverse_list(head):
+    if not head or not head.next:
+        return head
+    new_head = reverse_list(head.next)  # Wind down to tail
+    head.next.next = head               # Rewire pointer on unwind
+    head.next = None
+    return new_head`
+      },
+      {
+        title: '5. Subsequences (Pick / Don\'t Pick DFS)',
+        dot: 'bg-rose-400',
+        code: `def generate_subsets(nums: list[int]) -> list[list[int]]:
+    res, path = [], []
+    def dfs(i: int) -> None:
+        if i == len(nums):
+            res.append(path[:])  # Always snapshot!
+            return
+        path.append(nums[i])     # Pick nums[i]
+        dfs(i + 1)
+        path.pop()               # Backtrack
+        dfs(i + 1)               # Exclude nums[i]
+    dfs(0)
+    return res`
+      }
+    ];
+
+    const PATTERN_META = {
+      linear: {
+        name: 'Linear Recursion',
+        badge: 'Pattern 1 • 4 Problems',
+        desc: 'Solve a problem by making a single recursive call that reduces the input to a simpler instance of the same problem.'
+      },
+      nonlinear: {
+        name: 'Non-Linear Recursion',
+        badge: 'Pattern 2 • 4 Problems',
+        desc: 'Make multiple recursive calls at each step and combine their results—using @lru_cache(None) to eliminate overlapping subproblems.'
+      },
+      dnc: {
+        name: 'Divide & Conquer',
+        badge: 'Pattern 3 • 5 Problems',
+        desc: 'Split the problem into smaller independent subproblems, solve them recursively, and merge the results.'
+      },
+      llstack: {
+        name: 'Recursion on LinkedList / Stack',
+        badge: 'Pattern 4 • 4 Problems',
+        desc: 'Process a recursive data structure by handling the first/last element and recursing on the rest, rewiring pointers as frames unwind.'
+      },
+      subseq: {
+        name: 'Subsequences',
+        badge: 'Pattern 5 • 3 Problems',
+        desc: 'Explore all subsets, permutations, or valid strings by branching on Pick / Don\'t Pick (or constrained choices) at each index.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 20 RECURSION PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- PATTERN 1: LINEAR RECURSION (4) ----------------
+      {
+        id: 'p1-trailing-zeroes',
+        tab: 'linear',
+        num: 1,
+        title: 'Factorial Trailing Zeroes',
+        difficulty: 'Medium',
+        time: 'O(log₅ n)',
+        space: 'O(log₅ n) stack',
+        recurrence: 'f(n) = (n // 5) + f(n // 5), base: f(0) = 0',
+        intuition: 'Each trailing zero comes from a factor of 10 = 2 × 5. Since factors of 2 always outnumber factors of 5 in n!, simply count factors of 5: n // 5 gives multiples of 5, plus n // 25 for extra 5s, etc.',
+        trick: 'Recursively returning (n // 5) + trailingZeroes(n // 5) handles powers of 5 (25, 125, ...) cleanly without computing n!.',
+        code: `def trailingZeroes(n: int) -> int:
+    if n < 5:
+        return 0
+    return (n // 5) + trailingZeroes(n // 5)`
+      },
+      {
+        id: 'p2-power-of-two',
+        tab: 'linear',
+        num: 2,
+        title: 'Power of Two',
+        difficulty: 'Easy',
+        time: 'O(log n)',
+        space: 'O(log n) stack',
+        recurrence: 'f(n) = (n % 2 == 0) and f(n // 2), base: f(1) = True, f(<=0) = False',
+        intuition: 'A positive integer is a power of two iff it is 1, or it is even and n // 2 is also a power of two.',
+        trick: 'Guard against n <= 0 first so negative numbers and 0 immediately return False without recursing infinitely.',
+        code: `def isPowerOfTwo(n: int) -> bool:
+    if n <= 0:
+        return False
+    if n == 1:
+        return True
+    return n % 2 == 0 and isPowerOfTwo(n // 2)`
+      },
+      {
+        id: 'p3-pow-x-n',
+        tab: 'linear',
+        num: 3,
+        title: 'Pow(x, n)',
+        difficulty: 'Medium',
+        time: 'O(log |n|)',
+        space: 'O(log |n|) stack',
+        recurrence: 'f(x, n) = half * half (if n even) else half * half * x, where half = f(x, n // 2)',
+        intuition: 'Binary exponentiation halves the exponent at every step. Compute half = fast_pow(x, n // 2) once and square it.',
+        trick: 'Convert negative exponents upfront: if n < 0, compute fast_pow(1 / x, -n). Never call fast_pow(x, n // 2) twice or time degrades from O(log n) to O(n)!',
+        code: `def myPow(x: float, n: int) -> float:
+    def fast_pow(base: float, exp: int) -> float:
+        if exp == 0:
+            return 1.0
+        half = fast_pow(base, exp // 2)
+        return half * half if exp % 2 == 0 else half * half * base
+
+    if n < 0:
+        return fast_pow(1.0 / x, -n)
+    return fast_pow(x, n)`
+      },
+      {
+        id: 'p4-reverse-string',
+        tab: 'linear',
+        num: 4,
+        title: 'Reverse String',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(n) stack',
+        recurrence: 'swap(s[l], s[r]) then helper(l + 1, r - 1), base: l >= r',
+        intuition: 'Swap the outermost characters s[l] and s[r] in-place, then recursively reverse the inner substring [l + 1 .. r - 1].',
+        trick: 'Use a nested helper(l, r) so you never slice the list (slicing copies the list and breaks the in-place requirement).',
+        code: `def reverseString(s: list[str]) -> None:
+    def helper(l: int, r: int) -> None:
+        if l >= r:
+            return
+        s[l], s[r] = s[r], s[l]
+        helper(l + 1, r - 1)
+
+    helper(0, len(s) - 1)`
+      },
+
+      // ---------------- PATTERN 2: NON-LINEAR RECURSION (4) ----------------
+      {
+        id: 'p5-fibonacci',
+        tab: 'nonlinear',
+        num: 5,
+        title: 'Fibonacci Number',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(n) stack + cache',
+        recurrence: 'fib(n) = fib(n - 1) + fib(n - 2), base: fib(0) = 0, fib(1) = 1',
+        intuition: 'Naive recursion recomputes the same subproblems exponentially (O(2^n)). Caching each fib(k) reduces total unique states to n + 1.',
+        trick: '@lru_cache(None) from functools memoizes every argument automatically in O(1) dictionary lookup.',
+        code: `from functools import lru_cache
+
+def fib(n: int) -> int:
+    @lru_cache(None)
+    def dfs(k: int) -> int:
+        if k <= 1:
+            return k
+        return dfs(k - 1) + dfs(k - 2)
+
+    return dfs(n)`
+      },
+      {
+        id: 'p6-climbing-stairs',
+        tab: 'nonlinear',
+        num: 6,
+        title: 'Climbing Stairs',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(n) stack + cache',
+        recurrence: 'ways(i) = ways(i - 1) + ways(i - 2), base: ways(0) = 1, ways(1) = 1',
+        intuition: 'To reach step i, your last move was either 1 step from i - 1 or 2 steps from i - 2. Sum both branches and memoize.',
+        trick: 'Notice ways(0) = 1 (1 way to stand at the ground) and ways(1) = 1—shifting Fibonacci by 1.',
+        code: `from functools import lru_cache
+
+def climbStairs(n: int) -> int:
+    @lru_cache(None)
+    def ways(step: int) -> int:
+        if step <= 1:
+            return 1
+        return ways(step - 1) + ways(step - 2)
+
+    return ways(n)`
+      },
+      {
+        id: 'p7-unique-paths',
+        tab: 'nonlinear',
+        num: 7,
+        title: 'Unique Paths',
+        difficulty: 'Medium',
+        time: 'O(m · n)',
+        space: 'O(m · n) cache + O(m + n) stack',
+        recurrence: 'paths(r, c) = paths(r + 1, c) + paths(r, c + 1), base: (m-1, n-1) -> 1',
+        intuition: 'From cell (r, c), the robot can move either Down (r + 1, c) or Right (r, c + 1). Memoize on the (r, c) coordinate pair.',
+        trick: 'Returning 0 when r == m or c == n keeps boundary checks clean and concise.',
+        code: `from functools import lru_cache
+
+def uniquePaths(m: int, n: int) -> int:
+    @lru_cache(None)
+    def dfs(r: int, c: int) -> int:
+        if r == m - 1 and c == n - 1:
+            return 1
+        if r >= m or c >= n:
+            return 0
+        return dfs(r + 1, c) + dfs(r, c + 1)
+
+    return dfs(0, 0)`
+      },
+      {
+        id: 'p8-decode-ways',
+        tab: 'nonlinear',
+        num: 8,
+        title: 'Decode Ways',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n) stack + cache',
+        recurrence: 'dp(i) = dp(i+1) + (dp(i+2) if 10 <= int(s[i:i+2]) <= 26), base: dp(n)=1, s[i]=="0"->0',
+        intuition: 'At index i, if s[i] == "0" no valid letter starts with 0. Otherwise, take 1 digit (dfs(i + 1)) and optionally 2 digits (dfs(i + 2)) if s[i:i+2] is between "10" and "26".',
+        trick: 'Checking "10" <= s[i:i+2] <= "26" works directly on 2-character strings without calling int()!',
+        code: `from functools import lru_cache
+
+def numDecodings(s: str) -> int:
+    n = len(s)
+
+    @lru_cache(None)
+    def dfs(i: int) -> int:
+        if i == n:
+            return 1
+        if s[i] == '0':
+            return 0
+
+        ways = dfs(i + 1)  # 1-digit decode
+        if i + 1 < n and "10" <= s[i:i + 2] <= "26":
+            ways += dfs(i + 2)  # 2-digit decode
+        return ways
+
+    return dfs(0)`
+      },
+
+      // ---------------- PATTERN 3: DIVIDE & CONQUER (5) ----------------
+      {
+        id: 'p9-merge-sort',
+        tab: 'dnc',
+        num: 9,
+        title: 'Merge Sort (implementation)',
+        difficulty: 'Medium',
+        time: 'O(n log n)',
+        space: 'O(n) aux + O(log n) stack',
+        recurrence: 'T(n) = 2T(n/2) + O(n)',
+        intuition: 'Split the array into left and right halves until length <= 1 (already sorted), then merge the two sorted halves using two pointers.',
+        trick: 'Merge Sort is stable and guarantees O(n log n) worst-case time, unlike Quick Sort.',
+        code: `def mergeSort(nums: list[int]) -> list[int]:
+    if len(nums) <= 1:
+        return nums
+
+    mid = len(nums) // 2
+    left = mergeSort(nums[:mid])
+    right = mergeSort(nums[mid:])
+
+    # Merge two sorted halves
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged`
+      },
+      {
+        id: 'p10-quick-sort',
+        tab: 'dnc',
+        num: 10,
+        title: 'Quick Sort (implementation)',
+        difficulty: 'Medium',
+        time: 'O(n log n) avg / O(n²) worst',
+        space: 'O(log n) avg stack',
+        recurrence: 'T(n) = T(k) + T(n - 1 - k) + O(n)',
+        intuition: 'Pick a random pivot, partition elements < pivot to the left and >= pivot to the right in-place (Lomuto partition), then recursively sort both partitions.',
+        trick: 'Randomizing the pivot with random.randint(low, high) prevents O(n²) worst-case behavior on already-sorted inputs.',
+        code: `import random
+
+def quickSort(nums: list[int]) -> list[int]:
+    def partition(low: int, high: int) -> int:
+        pivot_idx = random.randint(low, high)
+        nums[pivot_idx], nums[high] = nums[high], nums[pivot_idx]
+        pivot = nums[high]
+
+        store = low
+        for i in range(low, high):
+            if nums[i] < pivot:
+                nums[store], nums[i] = nums[i], nums[store]
+                store += 1
+        nums[store], nums[high] = nums[high], nums[store]
+        return store
+
+    def sort(low: int, high: int) -> None:
+        if low >= high:
+            return
+        p = partition(low, high)
+        sort(low, p - 1)
+        sort(p + 1, high)
+
+    sort(0, len(nums) - 1)
+    return nums`
+      },
+      {
+        id: 'p11-max-subarray-dnc',
+        tab: 'dnc',
+        num: 11,
+        title: 'Maximum Subarray (D&C)',
+        difficulty: 'Medium',
+        time: 'O(n log n)',
+        space: 'O(log n) stack',
+        recurrence: 'best(l, r) = max(best(l, mid), best(mid+1, r), cross_max(l, mid, r))',
+        intuition: 'The maximum subarray lies either completely in the left half, completely in the right half, or crosses the midpoint. Compute the best suffix ending at mid and best prefix starting at mid + 1.',
+        trick: 'While Kadane\'s algorithm is O(n), this D&C formulation is the foundation for Segment Trees (range max subarray queries).',
+        code: `def maxSubArray(nums: list[int]) -> int:
+    def solve(l: int, r: int) -> int:
+        if l == r:
+            return nums[l]
+        mid = (l + r) // 2
+
+        left_best = solve(l, mid)
+        right_best = solve(mid + 1, r)
+
+        # Best subarray crossing mid
+        left_sum = float('-inf')
+        curr = 0
+        for i in range(mid, l - 1, -1):
+            curr += nums[i]
+            left_sum = max(left_sum, curr)
+
+        right_sum = float('-inf')
+        curr = 0
+        for i in range(mid + 1, r + 1):
+            curr += nums[i]
+            right_sum = max(right_sum, curr)
+
+        return max(left_best, right_best, left_sum + right_sum)
+
+    return solve(0, len(nums) - 1)`
+      },
+      {
+        id: 'p12-diff-ways-parens',
+        tab: 'dnc',
+        num: 12,
+        title: 'Different Ways to Add Parentheses',
+        difficulty: 'Medium',
+        time: 'O(Catalan(n))',
+        space: 'O(Catalan(n))',
+        recurrence: 'solve(expr) = union over each operator op of {a op b | a in solve(left), b in solve(right)}',
+        intuition: 'Treat every operator (+, -, *) as the last operation performed. Recursively compute all possible values for the left and right substrings, then combine via Cartesian product.',
+        trick: 'If no operator is found (expr.isdigit()), return [int(expr)]. Memoizing with @lru_cache(None) avoids recomputing identical sub-expressions.',
+        code: `from functools import lru_cache
+
+def diffWaysToCompute(expression: str) -> list[int]:
+    @lru_cache(None)
+    def solve(expr: str) -> list[int]:
+        res = []
+        for i, ch in enumerate(expr):
+            if ch in '+-*':
+                left_vals = solve(expr[:i])
+                right_vals = solve(expr[i + 1:])
+                for a in left_vals:
+                    for b in right_vals:
+                        if ch == '+':
+                            res.append(a + b)
+                        elif ch == '-':
+                            res.append(a - b)
+                        else:
+                            res.append(a * b)
+        return res if res else [int(expr)]
+
+    return solve(expression)`
+      },
+      {
+        id: 'p13-skyline-problem',
+        tab: 'dnc',
+        num: 13,
+        title: 'The Skyline Problem',
+        difficulty: 'Hard',
+        time: 'O(n log n)',
+        space: 'O(n)',
+        recurrence: 'skyline(l..r) = merge_skylines(skyline(l..mid), skyline(mid+1..r))',
+        intuition: 'A single building [L, R, H] has skyline [[L, H], [R, 0]]. Recursively compute left and right skylines, then merge them like Merge Sort—tracking the current height of each skyline (h1, h2) and emitting a key point whenever max(h1, h2) changes.',
+        trick: 'When x1 == x2 during merge, advance BOTH pointers together so you don\'t emit a duplicate x-coordinate with a stale height.',
+        code: `def getSkyline(buildings: list[list[int]]) -> list[list[int]]:
+    if not buildings:
+        return []
+    if len(buildings) == 1:
+        l, r, h = buildings[0]
+        return [[l, h], [r, 0]]
+
+    mid = len(buildings) // 2
+    left = getSkyline(buildings[:mid])
+    right = getSkyline(buildings[mid:])
+
+    # Merge two skylines in O(n)
+    res = []
+    i = j = 0
+    h1 = h2 = 0
+
+    while i < len(left) and j < len(right):
+        if left[i][0] < right[j][0]:
+            x, h1 = left[i]
+            i += 1
+        elif right[j][0] < left[i][0]:
+            x, h2 = right[j]
+            j += 1
+        else:
+            x = left[i][0]
+            h1, h2 = left[i][1], right[j][1]
+            i += 1
+            j += 1
+
+        max_h = max(h1, h2)
+        if not res or res[-1][1] != max_h:
+            res.append([x, max_h])
+
+    res.extend(left[i:])
+    res.extend(right[j:])
+    return res`
+      },
+
+      // ---------------- PATTERN 4: LINKEDLIST / STACK (4) ----------------
+      {
+        id: 'p14-reverse-ll',
+        tab: 'llstack',
+        num: 14,
+        title: 'Reverse Linked List',
+        difficulty: 'Easy',
+        time: 'O(n)',
+        space: 'O(n) stack',
+        recurrence: 'new_head = reverse(head.next); head.next.next = head; head.next = None',
+        intuition: 'Trust that reverseList(head.next) reverses the rest of the list and returns the new head (the old tail). On unwind, make the next node point back to head, and cut head.next to None.',
+        trick: 'Forgetting head.next = None creates a 2-node cycle between the original first two nodes!',
+        code: `def reverseList(head):
+    if not head or not head.next:
+        return head
+
+    new_head = reverseList(head.next)
+    head.next.next = head  # Reverse link
+    head.next = None       # Prevent cycle
+    return new_head`
+      },
+      {
+        id: 'p15-reverse-stack',
+        tab: 'llstack',
+        num: 15,
+        title: 'Reverse a Stack Using Recursion',
+        difficulty: 'Medium',
+        time: 'O(n²)',
+        space: 'O(n) stack',
+        recurrence: 'top = stack.pop(); reverse(stack); insert_at_bottom(stack, top)',
+        intuition: 'Pop the top element, recursively reverse the remaining stack, then insert the popped element at the very bottom using a second recursive helper insert_at_bottom.',
+        trick: 'Both functions only use O(1) stack operations (append/pop) plus the implicit call stack—no auxiliary data structures.',
+        code: `def reverseStack(stack: list[int]) -> None:
+    def insert_at_bottom(item: int) -> None:
+        if not stack:
+            stack.append(item)
+            return
+        top = stack.pop()
+        insert_at_bottom(item)
+        stack.append(top)
+
+    if not stack:
+        return
+    top = stack.pop()
+    reverseStack(stack)
+    insert_at_bottom(top)`
+      },
+      {
+        id: 'p16-swap-pairs',
+        tab: 'llstack',
+        num: 16,
+        title: 'Swap Nodes in Pairs',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n) stack',
+        recurrence: 'first.next = swapPairs(second.next); second.next = first; return second',
+        intuition: 'Take the first two nodes (first = head, second = head.next). Recursively swap everything after second, attach it to first.next, then point second.next to first and return second.',
+        trick: 'Base case if not head or not head.next: return head handles both even-length (None) and odd-length (single trailing node) lists.',
+        code: `def swapPairs(head):
+    if not head or not head.next:
+        return head
+
+    first = head
+    second = head.next
+
+    first.next = swapPairs(second.next)
+    second.next = first
+    return second`
+      },
+      {
+        id: 'p17-remove-dup-ii',
+        tab: 'llstack',
+        num: 17,
+        title: 'Remove Duplicates from Sorted List II',
+        difficulty: 'Medium',
+        time: 'O(n)',
+        space: 'O(n) stack',
+        recurrence: 'if head.val == head.next.val: skip entire run & recurse; else: head.next = deleteDuplicates(head.next)',
+        intuition: 'If head starts a duplicate run (head.val == head.next.val), advance past ALL nodes with that value and return deleteDuplicates(curr). Otherwise, keep head and attach the cleaned rest.',
+        trick: 'Unlike Remove Duplicates I, here you must discard ALL copies of a duplicated value, not leave one behind.',
+        code: `def deleteDuplicates(head):
+    if not head or not head.next:
+        return head
+
+    if head.val == head.next.val:
+        val = head.val
+        while head and head.val == val:
+            head = head.next
+        return deleteDuplicates(head)
+
+    head.next = deleteDuplicates(head.next)
+    return head`
+      },
+
+      // ---------------- PATTERN 5: SUBSEQUENCES (3) ----------------
+      {
+        id: 'p18-subsets',
+        tab: 'subseq',
+        num: 18,
+        title: 'Subsets',
+        difficulty: 'Medium',
+        time: 'O(n · 2^n)',
+        space: 'O(n) stack (excl. output)',
+        recurrence: 'dfs(i): branch 1 = pick nums[i], branch 2 = exclude nums[i]',
+        intuition: 'Every element has 2 choices: include it in the current subset or exclude it. At i == len(nums), record a snapshot of path.',
+        trick: 'Always use res.append(path[:]) (or path.copy()) so later path.pop() mutations do not erase previously saved subsets.',
+        code: `def subsets(nums: list[int]) -> list[list[int]]:
+    res = []
+    path = []
+
+    def dfs(i: int) -> None:
+        if i == len(nums):
+            res.append(path[:])
+            return
+        # Pick nums[i]
+        path.append(nums[i])
+        dfs(i + 1)
+        path.pop()
+        # Exclude nums[i]
+        dfs(i + 1)
+
+    dfs(0)
+    return res`
+      },
+      {
+        id: 'p19-letter-case',
+        tab: 'subseq',
+        num: 19,
+        title: 'Letter Case Permutation',
+        difficulty: 'Medium',
+        time: 'O(n · 2^L)',
+        space: 'O(n) stack (excl. output)',
+        recurrence: 'if s[i].isalpha(): branch lower & upper; else: single branch with digit',
+        intuition: 'Walk through string s character by character. Digits have only 1 choice; alphabetic characters branch into lowercase and uppercase.',
+        trick: 'Using a mutable list path and "".join(path) at leaves avoids O(n) string concatenation at every intermediate node.',
+        code: `def letterCasePermutation(s: str) -> list[str]:
+    res = []
+    path = []
+
+    def dfs(i: int) -> None:
+        if i == len(s):
+            res.append("".join(path))
+            return
+        ch = s[i]
+        if ch.isalpha():
+            path.append(ch.lower())
+            dfs(i + 1)
+            path.pop()
+
+            path.append(ch.upper())
+            dfs(i + 1)
+            path.pop()
+        else:
+            path.append(ch)
+            dfs(i + 1)
+            path.pop()
+
+    dfs(0)
+    return res`
+      },
+      {
+        id: 'p20-generate-parens',
+        tab: 'subseq',
+        num: 20,
+        title: 'Generate Parentheses',
+        difficulty: 'Medium',
+        time: 'O(4^n / √n)',
+        space: 'O(n) stack (excl. output)',
+        recurrence: 'add "(" if open_cnt < n; add ")" if close_cnt < open_cnt',
+        intuition: 'Build valid strings of length 2n by pruning invalid branches early: we can only add "(" if open_cnt < n, and we can only add ")" if close_cnt < open_cnt.',
+        trick: 'Pruning during recursion guarantees every leaf reached is a valid parentheses string—no post-validation needed.',
+        code: `def generateParenthesis(n: int) -> list[str]:
+    res = []
+    path = []
+
+    def dfs(open_cnt: int, close_cnt: int) -> None:
+        if len(path) == 2 * n:
+            res.append("".join(path))
+            return
+        if open_cnt < n:
+            path.append('(')
+            dfs(open_cnt + 1, close_cnt)
+            path.pop()
+        if close_cnt < open_cnt:
+            path.append(')')
+            dfs(open_cnt, close_cnt + 1)
+            path.pop()
+
+    dfs(0, 0)
+    return res`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (5 PATTERNS)
+    // =========================================================================
+    function buildVisualizerData(tab, opts = {}) {
+      // 1. LINEAR RECURSION: Pow(2, 10)
+      if (tab === 'linear') {
+        const steps = [];
+        const stack = [];
+        function simPow(x, n) {
+          stack.push(`pow(${x}, ${n})`);
+          steps.push({
+            type: 'linear',
+            stack: [...stack],
+            phase: 'Push (Wind Down)',
+            vars: { x, n, parity: n === 0 ? 'Base Case' : (n % 2 === 0 ? 'Even' : 'Odd'), depth: stack.length },
+            msg: n === 0
+              ? `Base case reached: pow(2, 0) = 1. Start unwinding the call stack!`
+              : `Call pow(2, ${n}): ${n} is ${n % 2 === 0 ? 'even' : 'odd'}, so recurse on n // 2 = ${Math.floor(n / 2)}.`
+          });
+          if (n === 0) {
+            stack.pop();
+            return 1;
+          }
+          const half = simPow(x, Math.floor(n / 2));
+          const res = n % 2 === 0 ? half * half : half * half * x;
+          steps.push({
+            type: 'linear',
+            stack: [...stack],
+            phase: 'Pop (Unwind)',
+            returning: res,
+            vars: { frame: `pow(2, ${n})`, half, calc: n % 2 === 0 ? `${half} * ${half}` : `${half} * ${half} * 2`, return_val: res },
+            msg: `Unwind pow(2, ${n}): half = ${half}. Since ${n} is ${n % 2 === 0 ? 'even' : 'odd'}, return ${n % 2 === 0 ? `${half} × ${half}` : `${half} × ${half} × 2`} = ${res}.`
+          });
+          stack.pop();
+          return res;
+        }
+        simPow(2, 10);
+        steps.push({
+          type: 'linear',
+          stack: [],
+          phase: 'Done!',
+          returning: 1024,
+          vars: { result: '1024', total_calls: '5 (O(log n))' },
+          msg: 'Finished! Pow(2, 10) = 1024 computed in only 5 stack frames instead of 10.'
+        });
+        return { title: 'Fast Exponentiation: Pow(2, 10)', subtitle: 'O(log n) Binary Exponentiation — Call Stack Wind & Unwind', steps };
+      }
+
+      // 2. NON-LINEAR RECURSION: Fibonacci(5) Naive vs Memoized
+      if (tab === 'nonlinear') {
+        const memoEnabled = opts.memo !== false;
+        const steps = [];
+        const stack = [];
+        const cache = {};
+        let totalCalls = 0;
+        let cacheHits = 0;
+
+        function simFib(k) {
+          totalCalls++;
+          stack.push(`fib(${k})`);
+          if (memoEnabled && k in cache) {
+            cacheHits++;
+            steps.push({
+              type: 'fib',
+              stack: [...stack],
+              cache: { ...cache },
+              hitKey: k,
+              vars: { call: `fib(${k})`, status: 'CACHE HIT!', total_calls: totalCalls, cache_hits: cacheHits },
+              msg: `CACHE HIT for fib(${k})! Immediately return cached value ${cache[k]} without branching.`
+            });
+            stack.pop();
+            return cache[k];
+          }
+          if (k <= 1) {
+            if (memoEnabled) cache[k] = k;
+            steps.push({
+              type: 'fib',
+              stack: [...stack],
+              cache: { ...cache },
+              vars: { call: `fib(${k})`, status: 'Base Case', return_val: k, total_calls: totalCalls },
+              msg: `Base case fib(${k}) returns ${k}.`
+            });
+            stack.pop();
+            return k;
+          }
+          steps.push({
+            type: 'fib',
+            stack: [...stack],
+            cache: { ...cache },
+            vars: { call: `fib(${k})`, action: `Branch -> fib(${k - 1}) + fib(${k - 2})`, total_calls: totalCalls },
+            msg: `Compute fib(${k}) by branching into fib(${k - 1}) and fib(${k - 2}).`
+          });
+          const a = simFib(k - 1);
+          const b = simFib(k - 2);
+          const val = a + b;
+          if (memoEnabled) cache[k] = val;
+          steps.push({
+            type: 'fib',
+            stack: [...stack],
+            cache: { ...cache },
+            savedKey: memoEnabled ? k : null,
+            vars: { call: `fib(${k})`, calc: `${a} + ${b} = ${val}`, total_calls: totalCalls, cache_hits: cacheHits },
+            msg: `fib(${k}) = ${a} + ${b} = ${val}.${memoEnabled ? ` Stored cache[${k}] = ${val}.` : ''}`
+          });
+          stack.pop();
+          return val;
+        }
+        simFib(5);
+        return {
+          title: `Fibonacci(5) — ${memoEnabled ? 'Memoized (@lru_cache)' : 'Naive Recursion'}`,
+          subtitle: memoEnabled ? 'Overlapping subproblems are served in O(1) from cache' : 'Notice repeated recomputation of fib(3), fib(2), fib(1)',
+          steps
+        };
+      }
+
+      // 3. DIVIDE & CONQUER: Merge Sort on [38, 27, 43, 3, 9, 82, 10]
+      if (tab === 'dnc') {
+        const initArr = [38, 27, 43, 3, 9, 82, 10];
+        const steps = [];
+        steps.push({
+          type: 'dnc',
+          phase: 'Start',
+          groups: [initArr],
+          activeGroup: 0,
+          vars: { input: '[38, 27, 43, 3, 9, 82, 10]', action: 'Split in half' },
+          msg: 'Start Merge Sort on [38, 27, 43, 3, 9, 82, 10]. Recursively split until every subarray has size 1.'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Split (Depth 1)',
+          groups: [[38, 27, 43], [3, 9, 82, 10]],
+          activeGroup: -1,
+          vars: { left: '[38, 27, 43]', right: '[3, 9, 82, 10]' },
+          msg: 'Split at mid = 3 into Left [38, 27, 43] and Right [3, 9, 82, 10].'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Split (Depth 2)',
+          groups: [[38], [27, 43], [3, 9], [82, 10]],
+          activeGroup: -1,
+          vars: { subarrays: 4 },
+          msg: 'Split again into [38], [27, 43], [3, 9], [82, 10].'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Base Case (Size 1)',
+          groups: [[38], [27], [43], [3], [9], [82], [10]],
+          activeGroup: -1,
+          vars: { subarrays: 7, status: 'All size 1 (sorted!)' },
+          msg: 'Every subarray now has length 1—trivially sorted! Begin merging sorted pairs.'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Merge (Level 1)',
+          groups: [[38], [27, 43], [3, 9], [10, 82]],
+          mergedIdx: [1, 2, 3],
+          vars: { merged: '[27,43], [3,9], [10,82]' },
+          msg: 'Merge pairs: [27]+[43]→[27,43], [3]+[9]→[3,9], [82]+[10]→[10,82].'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Merge (Level 2)',
+          groups: [[27, 38, 43], [3, 9, 10, 82]],
+          mergedIdx: [0, 1],
+          vars: { left_sorted: '[27, 38, 43]', right_sorted: '[3, 9, 10, 82]' },
+          msg: 'Merge [38]+[27,43] → [27, 38, 43] and [3,9]+[10,82] → [3, 9, 10, 82].'
+        });
+        steps.push({
+          type: 'dnc',
+          phase: 'Final Merge (Done!)',
+          groups: [[3, 9, 10, 27, 38, 43, 82]],
+          mergedIdx: [0],
+          vars: { result: '[3, 9, 10, 27, 38, 43, 82]', complexity: 'O(n log n)' },
+          msg: 'Final two-pointer merge produces the sorted array [3, 9, 10, 27, 38, 43, 82]!'
+        });
+        return { title: 'Merge Sort (Divide & Conquer)', subtitle: 'nums = [38, 27, 43, 3, 9, 82, 10]', steps };
+      }
+
+      // 4. LINKEDLIST / STACK: Reverse Linked List 1 -> 2 -> 3 -> 4 -> None
+      if (tab === 'llstack') {
+        const steps = [
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 4, active: 0,
+            stack: ['rev(1)'],
+            vars: { head: 1, action: 'Call rev(2)' },
+            msg: 'Call reverseList(1). Not base case -> push frame and recurse on head.next (node 2).'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 4, active: 1,
+            stack: ['rev(1)', 'rev(2)'],
+            vars: { head: 2, action: 'Call rev(3)' },
+            msg: 'Call reverseList(2). Recurse on head.next (node 3).'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 4, active: 2,
+            stack: ['rev(1)', 'rev(2)', 'rev(3)'],
+            vars: { head: 3, action: 'Call rev(4)' },
+            msg: 'Call reverseList(3). Recurse on head.next (node 4).'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 3, active: 3,
+            stack: ['rev(1)', 'rev(2)', 'rev(3)', 'rev(4)'],
+            vars: { head: 4, status: 'Base Case!', new_head: 4 },
+            msg: 'Base case! Node 4 has next == None. Return new_head = 4 and begin unwinding.'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 2, active: 2,
+            stack: ['rev(1)', 'rev(2)', 'rev(3)'],
+            vars: { head: 3, rewire: '4.next = 3; 3.next = None', new_head: 4 },
+            msg: 'Unwind rev(3): set 3.next.next = 3 (4 → 3) and 3.next = None. Return new_head = 4.'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 1, active: 1,
+            stack: ['rev(1)', 'rev(2)'],
+            vars: { head: 2, rewire: '3.next = 2; 2.next = None', new_head: 4 },
+            msg: 'Unwind rev(2): set 2.next.next = 2 (3 → 2) and 2.next = None. Return new_head = 4.'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 0, active: 0,
+            stack: ['rev(1)'],
+            vars: { head: 1, rewire: '2.next = 1; 1.next = None', new_head: 4 },
+            msg: 'Unwind rev(1): set 1.next.next = 1 (2 → 1) and 1.next = None. Return new_head = 4.'
+          },
+          {
+            type: 'll', nodes: [1, 2, 3, 4], reversedFrom: 0, active: -1, done: true,
+            stack: [],
+            vars: { result: '4 → 3 → 2 → 1 → None', stack_space: 'O(n)' },
+            msg: 'Done! All pointers reversed cleanly: 4 → 3 → 2 → 1 → None.'
+          }
+        ];
+        return { title: 'Reverse Linked List (Recursive Unwind)', subtitle: '1 → 2 → 3 → 4 → None', steps };
+      }
+
+      // 5. SUBSEQUENCES: Subsets on [1, 2, 3]
+      const nums = [1, 2, 3];
+      const steps = [];
+      const res = [];
+      const path = [];
+      function simSubsets(i, decision) {
+        steps.push({
+          type: 'subseq',
+          nums,
+          idx: i,
+          path: [...path],
+          res: res.map(r => [...r]),
+          leaf: i === nums.length,
+          vars: { i, decision, path: `[${path.join(', ')}]`, collected: res.length },
+          msg: i === nums.length
+            ? `Leaf reached (i == 3)! Snapshot path[:] = [${path.join(', ')}] into res.`
+            : `${decision} At index i=${i} (val ${nums[i]}), we will branch: Pick ${nums[i]} vs Exclude ${nums[i]}.`
+        });
+        if (i === nums.length) {
+          res.push([...path]);
+          return;
+        }
+        path.push(nums[i]);
+        simSubsets(i + 1, `Picked ${nums[i]} ->`);
+        path.pop();
+        simSubsets(i + 1, `Backtracked & Excluded ${nums[i]} ->`);
+      }
+      simSubsets(0, 'Start:');
+      steps.push({
+        type: 'subseq',
+        nums,
+        idx: 3,
+        path: [],
+        res: res.map(r => [...r]),
+        leaf: true,
+        vars: { total_subsets: '8 (2³)', status: 'Complete!' },
+        msg: 'Finished! Collected all 2³ = 8 subsets of [1, 2, 3].'
+      });
+      return { title: 'Subsets (Pick / Don\'t Pick Backtracking)', subtitle: 'nums = [1, 2, 3]', steps };
+    }
+
+    // =========================================================================
+    // 4. PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'tuple', 'bool', 'lru_cache', 'random'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|(@[A-Za-z_][A-Za-z0-9_]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bdef\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, dec, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (dec) return `<span class="py-dec">${dec}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'recursion_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p1-trailing-zeroes', 'p5-fibonacci', 'p9-merge-sort', 'p14-reverse-ll', 'p18-subsets']),
+      viz: {
+        linear:    { step: 0, speed: 1200, timer: null, data: null },
+        nonlinear: { step: 0, speed: 1000, timer: null, data: null, memo: true },
+        dnc:       { step: 0, speed: 1300, timer: null, data: null },
+        llstack:   { step: 0, speed: 1200, timer: null, data: null },
+        subseq:    { step: 0, speed: 950,  timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = PROBLEMS.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-violet-500/15 text-violet-300 border border-violet-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const isSolved = state.solved.has(prob.id);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${prob.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="rounded-xl bg-obsidian/80 border border-borderc px-4 py-2.5 mt-3 text-xs font-mono text-violet-300">
+                <span class="text-slate-500 uppercase tracking-wider mr-2">Recurrence:</span>${escapeHtml(prob.recurrence)}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Trick / Edge Case</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'linear') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-2 py-2">
+            <span class="text-[11px] font-mono text-slate-400">Call Stack (${step.phase})</span>
+            <div class="flex flex-col-reverse items-center gap-1.5 min-h-[120px] justify-start w-full max-w-xs">
+              ${step.stack.length === 0
+                ? `<div class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400 text-emerald-200 font-mono text-sm font-bold">Final Return: ${step.returning}</div>`
+                : step.stack.map((frame, idx) => {
+                    const isTop = idx === step.stack.length - 1;
+                    return `<div class="viz-cell w-full text-center px-4 py-2 rounded-xl border font-mono text-xs sm:text-sm ${
+                      isTop ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100 font-semibold scale-[1.02]' : 'bg-obsidian border-borderc text-slate-400'
+                    }">${frame}${isTop && step.returning !== undefined ? ` → returns ${step.returning}` : ''}</div>`;
+                  }).join('')
+              }
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'fib') {
+        const cacheEntries = Object.entries(step.cache);
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
+            <div class="rounded-xl bg-obsidian border border-borderc p-4">
+              <div class="text-[11px] font-mono text-cyan-400 mb-2">Active Call Stack</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${step.stack.map((f, idx) => `
+                  <span class="px-2.5 py-1 rounded-lg border font-mono text-xs ${
+                    idx === step.stack.length - 1
+                      ? (step.hitKey !== undefined ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold' : 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-semibold')
+                      : 'bg-card border-borderc text-slate-400'
+                  }">${f}</span>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-4">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">@lru_cache Dictionary</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${cacheEntries.length === 0
+                  ? '<span class="text-xs font-mono text-slate-500">{ } (empty / disabled)</span>'
+                  : cacheEntries.map(([k, val]) => `
+                    <span class="px-2.5 py-1 rounded-lg border font-mono text-xs ${
+                      String(step.hitKey) === k
+                        ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold'
+                        : String(step.savedKey) === k
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold'
+                          : 'bg-card border-borderc text-slate-300'
+                    }">fib(${k}) = ${val}</span>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'dnc') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-3 py-2">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">${step.phase}</span>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              ${step.groups.map((grp, gIdx) => {
+                const isMerged = step.mergedIdx && step.mergedIdx.includes(gIdx);
+                return `
+                  <div class="flex items-center gap-1 p-1.5 rounded-xl border ${
+                    isMerged ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-obsidian border-borderc'
+                  }">
+                    ${grp.map(num => `<div class="w-9 h-9 rounded-lg bg-card border border-borderc flex items-center justify-center font-mono text-xs sm:text-sm font-semibold ${isMerged ? 'text-emerald-300' : 'text-slate-200'}">${num}</div>`).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'll') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-2">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nodes.map((val, idx) => {
+                const isRev = idx >= step.reversedFrom;
+                const isAct = idx === step.active;
+                const arrow = idx < step.nodes.length - 1
+                  ? (idx >= step.reversedFrom ? '<span class="font-mono text-emerald-400 font-bold text-base">←</span>' : '<span class="font-mono text-slate-500 text-base">→</span>')
+                  : '';
+                return `
+                  <div class="flex items-center gap-2">
+                    <div class="viz-cell w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-base font-bold ${
+                      step.done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      : isAct ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105'
+                      : isRev ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                      : 'bg-obsidian border-borderc text-slate-300'
+                    }">${val}</div>
+                    ${arrow}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span class="text-[11px] font-mono text-slate-500 mr-1">Call Stack:</span>
+              ${step.stack.length === 0
+                ? '<span class="text-xs font-mono text-emerald-400">[ empty ]</span>'
+                : step.stack.map(f => `<span class="px-2 py-0.5 rounded bg-obsidian border border-borderc text-xs font-mono text-violet-300">${f}</span>`).join('')
+              }
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'subseq') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-2">
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              ${step.nums.map((val, idx) => `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="viz-cell w-11 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    idx === step.idx ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105' : 'bg-obsidian border-borderc text-slate-300'
+                  }">${val}</div>
+                  <span class="text-[10px] font-mono text-slate-500">i=${idx}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5 text-center">
+                <div class="text-[11px] font-mono text-amber-400 mb-1.5">Current path</div>
+                <div class="font-mono text-sm text-white font-semibold">[ ${step.path.join(', ')} ]</div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5">
+                <div class="text-[11px] font-mono text-emerald-400 mb-1.5">Collected Subsets (${step.res.length}/8)</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${step.res.length === 0
+                    ? '<span class="text-xs font-mono text-slate-500">None yet</span>'
+                    : step.res.map(sub => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-xs">[${sub.join(',')}]</span>`).join('')
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.recurrence.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 5 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                Python 3 Recursion Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">5 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              5 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-violet-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-violet-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, { memo: v.memo });
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-violet-500/10 text-violet-300 border border-violet-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              ${tab === 'nonlinear' ? `
+                <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                  <button data-fib-memo="true" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${v.memo ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Memoized (@lru_cache)</button>
+                  <button data-fib-memo="false" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${!v.memo ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">Naive (No Cache)</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+              <div class="flex items-center gap-2">
+                <button data-expand-all="${tab}" class="text-xs text-cyan-400 hover:underline">Expand All</button>
+                <span class="text-slate-600">•</span>
+                <button data-collapse-all="${tab}" class="text-xs text-slate-400 hover:text-white hover:underline">Collapse All</button>
+              </div>
+            </div>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const expAll = e.target.closest('[data-expand-all]');
+      if (expAll) {
+        PROBLEMS.filter(p => p.tab === expAll.dataset.expandAll).forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+      const colAll = e.target.closest('[data-collapse-all]');
+      if (colAll) {
+        PROBLEMS.filter(p => p.tab === colAll.dataset.collapseAll).forEach(p => state.expanded.delete(p.id));
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied Python solution!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied Python template!');
+        return;
+      }
+
+      const memoBtn = e.target.closest('[data-fib-memo]');
+      if (memoBtn) {
+        stopAllTimers();
+        state.viz.nonlinear.memo = memoBtn.dataset.fibMemo === 'true';
+        state.viz.nonlinear.step = 0;
+        renderPatternTab('nonlinear');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

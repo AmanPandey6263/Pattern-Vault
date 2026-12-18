@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0e14',
+            card: '#111720',
+            elevated: '#17202d',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0e14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0e14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-cell {
+      transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex w-auto shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/50 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            O(log n)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Binary Search Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-md bg-card border border-borderc text-[11px] font-mono text-emerald-400">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">4 Patterns • 22 Unique Problems (23 Roadmap Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[240px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 22 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Pills -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 22 unique Binary Search problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap" id="difficultyFilters">
+          <span class="text-xs text-slate-500 mr-0.5 hidden sm:inline">Difficulty:</span>
+          <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+          <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+          <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+          <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="classic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Classic Binary Search (6)</button>
+        <button data-tab="bounds" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Lower / Upper Bound (5)</button>
+        <button data-tab="answers" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Binary Search on Answers (8)</button>
+        <button data-tab="matrix2d" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Search in 2D Matrix (4)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 22 completed Binary Search problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 4 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: 'Loop Conditions',
+        accent: 'text-cyan-400',
+        detail: 'Use while left <= right when searching for an exact match (returning inside the loop). Use while left < right when converging onto a single boundary index where left == right is the answer.'
+      },
+      {
+        title: 'Mid Calculation & Infinite Loops',
+        accent: 'text-amber-400',
+        detail: 'Standard left-biased mid = left + (right - left) // 2 pairs with right = mid / left = mid + 1. If your update sets left = mid, use right-biased mid = left + (right - left + 1) // 2 to avoid infinite loops!'
+      },
+      {
+        title: 'Python bisect Module',
+        accent: 'text-emerald-400',
+        detail: 'bisect.bisect_left(a, x) returns the first index >= x (lower bound). bisect.bisect_right(a, x) returns the first index > x (upper bound). bisect.insort(a, x) inserts while keeping sorted in O(n).'
+      },
+      {
+        title: 'Monotonic Predicate (F/T)',
+        accent: 'text-rose-400',
+        detail: 'For FFFFTTTT (minimize feasible mid): if feasible(mid): right = mid else: left = mid + 1. For TTTTFFFF (maximize feasible mid): use right-biased mid, if feasible(mid): left = mid else: right = mid - 1.'
+      },
+      {
+        title: '2D Matrix Tricks',
+        accent: 'text-violet-400',
+        detail: 'When a matrix is globally sorted, treat it as a 1D array of length R * C using r, c = divmod(mid, cols). When rows and cols are sorted independently, start at top-right (0, C - 1) for O(R + C) Staircase Search.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Classic Exact Match',
+        filename: 'classic_binary_search.py',
+        dot: 'bg-cyan-400',
+        code: `def binary_search_exact(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`
+      },
+      {
+        title: '2. Lower / Upper Bound',
+        filename: 'lower_upper_bound.py',
+        dot: 'bg-emerald-400',
+        code: `def lower_bound(nums: list[int], target: int) -> int:
+    # First index i where nums[i] >= target (same as bisect_left)
+    left, right = 0, len(nums)
+    while left < right:
+        mid = left + (right - left) // 2
+        if nums[mid] >= target:
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        title: '3. Binary Search on Answer Space',
+        filename: 'binary_search_answer.py',
+        dot: 'bg-amber-400',
+        code: `def min_feasible_answer(low: int, high: int, is_feasible) -> int:
+    # Monotonic FFFFTTTT -> find smallest mid where is_feasible(mid) is True
+    left, right = low, high
+    while left < right:
+        mid = left + (right - left) // 2
+        if is_feasible(mid):
+            right = mid        # mid works, try smaller
+        else:
+            left = mid + 1     # mid fails, must go larger
+    return left`
+      },
+      {
+        title: '4. 2D Staircase / Flattened Search',
+        filename: 'matrix_2d_search.py',
+        dot: 'bg-violet-400',
+        code: `def staircase_search(matrix: list[list[int]], target: int) -> bool:
+    rows, cols = len(matrix), len(matrix[0])
+    r, c = 0, cols - 1  # Start at Top-Right corner
+    while r < rows and c >= 0:
+        if matrix[r][c] == target:
+            return True
+        elif matrix[r][c] > target:
+            c -= 1      # Eliminate current column
+        else:
+            r += 1      # Eliminate current row
+    return False`
+      }
+    ];
+
+    const PATTERN_META = {
+      classic: {
+        name: 'Classic Binary Search',
+        badge: 'Pattern 1 • 6 Problems',
+        accent: 'cyan',
+        desc: 'Divide-and-conquer to narrow the search space in a sorted, rotated, or mountain array in O(log n) time.'
+      },
+      bounds: {
+        name: 'Lower / Upper Bound',
+        badge: 'Pattern 2 • 5 Problems',
+        accent: 'emerald',
+        desc: 'Find the first/last occurrence or smallest/largest index satisfying a monotonic condition.'
+      },
+      answers: {
+        name: 'Binary Search on Answers',
+        badge: 'Pattern 3 • 8 Problems',
+        accent: 'amber',
+        desc: 'Treat the answer space as a sorted range [low..high] and binary search for the optimal feasible value.'
+      },
+      matrix2d: {
+        name: 'Search in 2D Matrix',
+        badge: 'Pattern 4 • 4 Problems',
+        accent: 'violet',
+        desc: 'Apply binary search row-wise, column-wise, on a flattened 1D view, or via O(m + n) Top-Right Staircase elimination.'
+      }
+    };
+
+    // =========================================================================
+    // 2. ALL 23 BINARY SEARCH PROBLEMS (PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 1: CLASSIC BINARY SEARCH (6) ----------------
+      {
+        id: 'p1-binary-search',
+        tab: 'classic',
+        num: 1,
+        title: 'Binary Search',
+        difficulty: 'Easy',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Maintain an inclusive search interval [left, right]. Compare nums[mid] with target and discard the half that cannot contain target.',
+        trick: 'Use while left <= right for exact matches so the single-element case (left == right) is still checked.',
+        code: `def search(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`
+      },
+      {
+        id: 'p2-search-insert',
+        tab: 'classic',
+        num: 2,
+        title: 'Search Insert Position',
+        difficulty: 'Easy',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Find the first index where nums[i] >= target. If target is larger than all elements, the insertion index is len(nums).',
+        trick: 'Initialize right = len(nums) (not len(nums) - 1) so the answer can naturally converge to len(nums). Equivalent to bisect.bisect_left(nums, target).',
+        code: `def searchInsert(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums)
+    while left < right:
+        mid = left + (right - left) // 2
+        if nums[mid] >= target:
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p3-rotated-search',
+        tab: 'classic',
+        num: 3,
+        title: 'Search in Rotated Sorted Array',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'In any rotated sorted array with unique values, at least one of the two halves [left..mid] or [mid..right] is strictly sorted. Check which half is sorted, then test if target lies inside its range.',
+        trick: 'Use <= in nums[left] <= nums[mid] to handle the 2-element case where left == mid.',
+        code: `def search(nums: list[int], target: int) -> int:
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+
+        # Left half [left..mid] is sorted
+        if nums[left] <= nums[mid]:
+            if nums[left] <= target < nums[mid]:
+                right = mid - 1
+            else:
+                left = mid + 1
+        # Right half [mid..right] is sorted
+        else:
+            if nums[mid] < target <= nums[right]:
+                left = mid + 1
+            else:
+                right = mid - 1
+    return -1`
+      },
+      {
+        id: 'p4-find-min-rotated',
+        tab: 'classic',
+        num: 4,
+        title: 'Find Minimum in Rotated Sorted Array',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Compare nums[mid] with nums[right]. If nums[mid] > nums[right], the minimum must lie strictly to the right of mid; otherwise mid itself could be the minimum.',
+        trick: 'Comparing against nums[right] (not nums[left]) cleanly handles both rotated and already-sorted arrays without extra checks.',
+        code: `def findMin(nums: list[int]) -> int:
+    left, right = 0, len(nums) - 1
+    while left < right:
+        mid = left + (right - left) // 2
+        if nums[mid] > nums[right]:
+            left = mid + 1   # Minimum is in the right half
+        else:
+            right = mid      # mid could be the minimum
+    return nums[left]`
+      },
+      {
+        id: 'p5-peak-mountain',
+        tab: 'classic',
+        num: 5,
+        title: 'Peak Index in a Mountain Array',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Compare arr[mid] with arr[mid + 1]. If arr[mid] < arr[mid + 1], we are on the ascending slope so the peak is to the right; otherwise we are on the descending slope (or at the peak).',
+        trick: 'Because while left < right guarantees mid < right, arr[mid + 1] is always safely in bounds.',
+        code: `def peakIndexInMountainArray(arr: list[int]) -> int:
+    left, right = 0, len(arr) - 1
+    while left < right:
+        mid = left + (right - left) // 2
+        if arr[mid] < arr[mid + 1]:
+            left = mid + 1   # Climbing up -> peak is to the right
+        else:
+            right = mid      # Descending -> mid could be the peak
+    return left`
+      },
+      {
+        id: 'p6-search-2d-matrix',
+        tab: 'classic',
+        num: 6,
+        title: 'Search a 2D Matrix',
+        difficulty: 'Medium',
+        time: 'O(log(m · n))',
+        space: 'O(1)',
+        intuition: 'Since each row is sorted and the first element of each row is greater than the last element of the previous row, the entire matrix is a single sorted 1D array of length m * n.',
+        trick: 'Python built-in r, c = divmod(mid, cols) maps a 1D index to 2D coordinates in one clean operation.',
+        code: `def searchMatrix(matrix: list[list[int]], target: int) -> bool:
+    rows, cols = len(matrix), len(matrix[0])
+    left, right = 0, rows * cols - 1
+
+    while left <= right:
+        mid = left + (right - left) // 2
+        r, c = divmod(mid, cols)
+        val = matrix[r][c]
+        if val == target:
+            return True
+        elif val < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return False`
+      },
+
+      // ---------------- TAB 2: LOWER / UPPER BOUND (5) ----------------
+      {
+        id: 'p7-first-last-pos',
+        tab: 'bounds',
+        num: 7,
+        title: 'Find First and Last Position of Element in Sorted Array',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Run two boundary searches: lower_bound (first index >= target) and upper_bound (first index > target). The range is [first, last - 1] if target actually exists at first.',
+        trick: 'In Python, bisect_left(nums, target) and bisect_right(nums, target) - 1 implement this directly—always verify first < len(nums) and nums[first] == target.',
+        code: `from bisect import bisect_left, bisect_right
+
+def searchRange(nums: list[int], target: int) -> list[int]:
+    first = bisect_left(nums, target)
+    if first == len(nums) or nums[first] != target:
+        return [-1, -1]
+    last = bisect_right(nums, target) - 1
+    return [first, last]`
+      },
+      {
+        id: 'p8-first-bad-version',
+        tab: 'bounds',
+        num: 8,
+        title: 'First Bad Version',
+        difficulty: 'Easy',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Versions form a monotonic sequence FFFFTTTT where F = good and T = bad. Binary search for the first True using while left < right.',
+        trick: 'Versions are 1-indexed [1..n], so initialize left, right = 1, n.',
+        code: `def firstBadVersion(n: int) -> int:
+    left, right = 1, n
+    while left < right:
+        mid = left + (right - left) // 2
+        if isBadVersion(mid):
+            right = mid      # mid is bad, could be the first bad version
+        else:
+            left = mid + 1   # mid is good, first bad is strictly after
+    return left`
+      },
+      {
+        id: 'p9-h-index-ii',
+        tab: 'bounds',
+        num: 9,
+        title: 'H-Index II',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Citations are sorted ascending. At index mid, there are n - mid papers with at least citations[mid] citations. Find the leftmost index where citations[mid] >= n - mid.',
+        trick: 'Initialize right = n so if no paper qualifies (e.g. [0, 0]), left converges to n and n - left returns 0.',
+        code: `def hIndex(citations: list[int]) -> int:
+    n = len(citations)
+    left, right = 0, n
+    while left < right:
+        mid = left + (right - left) // 2
+        if citations[mid] >= n - mid:
+            right = mid
+        else:
+            left = mid + 1
+    return n - left`
+      },
+      {
+        id: 'p10-count-smaller-after',
+        tab: 'bounds',
+        num: 10,
+        title: 'Count of Smaller Numbers After Self',
+        difficulty: 'Hard',
+        time: 'O(n log n)',
+        space: 'O(n)',
+        intuition: 'Use Merge Sort while tracking original indices. When merging left and right sorted halves, whenever a left-half element is placed before right-half elements that were already moved, add right_count to its answer.',
+        trick: 'Alternatively, scanning right-to-left with bisect_left + insort is concise, but Merge Sort guarantees true O(n log n) worst-case without O(n) list-insert overhead.',
+        code: `def countSmaller(nums: list[int]) -> list[int]:
+    n = len(nums)
+    counts = [0] * n
+    indexed = list(enumerate(nums))  # (original_idx, value)
+
+    def merge_sort(arr: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        if len(arr) <= 1:
+            return arr
+        mid = len(arr) // 2
+        left = merge_sort(arr[:mid])
+        right = merge_sort(arr[mid:])
+
+        merged = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            if left[i][1] <= right[j][1]:
+                # j elements from right half were smaller than left[i]
+                counts[left[i][0]] += j
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+
+        while i < len(left):
+            counts[left[i][0]] += j
+            merged.append(left[i])
+            i += 1
+        merged.extend(right[j:])
+        return merged
+
+    merge_sort(indexed)
+    return counts`
+      },
+      {
+        id: 'p11-single-element',
+        tab: 'bounds',
+        num: 11,
+        title: 'Single Element in a Sorted Array',
+        difficulty: 'Medium',
+        time: 'O(log n)',
+        space: 'O(1)',
+        intuition: 'Before the single element, every pair starts at an even index (nums[2k] == nums[2k+1]). After the single element, pairs shift to odd indices. Force mid to be even and check if its pair is intact.',
+        trick: 'Writing if mid % 2 == 1: mid -= 1 guarantees mid is even and mid + 1 is in bounds (since left < right).',
+        code: `def singleNonDuplicate(nums: list[int]) -> int:
+    left, right = 0, len(nums) - 1
+    while left < right:
+        mid = left + (right - left) // 2
+        if mid % 2 == 1:
+            mid -= 1  # Force mid to even index
+        if nums[mid] == nums[mid + 1]:
+            left = mid + 2   # Pair intact -> single element is to the right
+        else:
+            right = mid      # Pair broken -> single element is at or left of mid
+    return nums[left]`
+      },
+
+      // ---------------- TAB 3: BINARY SEARCH ON ANSWERS (8) ----------------
+      {
+        id: 'p12-koko-bananas',
+        tab: 'answers',
+        num: 12,
+        title: 'Koko Eating Bananas',
+        difficulty: 'Medium',
+        time: 'O(n log(max(piles)))',
+        space: 'O(1)',
+        intuition: 'Eating speed k is monotonic: if Koko finishes in <= h hours at speed k, any faster speed also works (FFFFTTTT). Binary search k in [1, max(piles)].',
+        trick: 'Avoid float math.ceil(p / k) by using integer ceiling division (p + k - 1) // k.',
+        code: `def minEatingSpeed(piles: list[int], h: int) -> int:
+    def can_finish(k: int) -> bool:
+        return sum((p + k - 1) // k for p in piles) <= h
+
+    left, right = 1, max(piles)
+    while left < right:
+        mid = left + (right - left) // 2
+        if can_finish(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p13-ship-packages',
+        tab: 'answers',
+        num: 13,
+        title: 'Capacity To Ship Packages Within D Days',
+        difficulty: 'Medium',
+        time: 'O(n log(sum(weights)))',
+        space: 'O(1)',
+        intuition: 'Ship capacity must be at least max(weights) and at most sum(weights). For a candidate capacity, greedily pack packages in order and count required days.',
+        trick: 'Start days = 1 (not 0) and curr_load = 0 so the final partial day is always counted.',
+        code: `def shipWithinDays(weights: list[int], days: int) -> int:
+    def can_ship(cap: int) -> bool:
+        needed_days, curr = 1, 0
+        for w in weights:
+            if curr + w > cap:
+                needed_days += 1
+                curr = 0
+            curr += w
+        return needed_days <= days
+
+    left, right = max(weights), sum(weights)
+    while left < right:
+        mid = left + (right - left) // 2
+        if can_ship(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p14-split-array-largest',
+        tab: 'answers',
+        num: 14,
+        title: 'Split Array Largest Sum',
+        difficulty: 'Hard',
+        time: 'O(n log(sum(nums)))',
+        space: 'O(1)',
+        intuition: 'Identical structure to Ship Packages! Minimize the maximum subarray sum across k splits by binary searching the max allowed sum in [max(nums), sum(nums)].',
+        trick: 'Greedily cut a new subarray only when adding x exceeds max_sum; if total subarrays <= k, max_sum is feasible.',
+        code: `def splitArray(nums: list[int], k: int) -> int:
+    def can_split(max_sum: int) -> bool:
+        subarrays, curr = 1, 0
+        for x in nums:
+            if curr + x > max_sum:
+                subarrays += 1
+                curr = 0
+            curr += x
+        return subarrays <= k
+
+    left, right = max(nums), sum(nums)
+    while left < right:
+        mid = left + (right - left) // 2
+        if can_split(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p15-min-days-bouquets',
+        tab: 'answers',
+        num: 15,
+        title: 'Minimum Number of Days to Make m Bouquets',
+        difficulty: 'Medium',
+        time: 'O(n log(max(bloomDay)))',
+        space: 'O(1)',
+        intuition: 'If we can form m bouquets of k adjacent flowers by day d, we can also form them on any later day. Binary search d in [min(bloomDay), max(bloomDay)].',
+        trick: 'Check m * k > len(bloomDay) upfront to immediately return -1 when there are not enough flowers.',
+        code: `def minDays(bloomDay: list[int], m: int, k: int) -> int:
+    if m * k > len(bloomDay):
+        return -1
+
+    def can_make(day: int) -> bool:
+        bouquets = streak = 0
+        for d in bloomDay:
+            if d <= day:
+                streak += 1
+                if streak == k:
+                    bouquets += 1
+                    streak = 0
+            else:
+                streak = 0
+        return bouquets >= m
+
+    left, right = min(bloomDay), max(bloomDay)
+    while left < right:
+        mid = left + (right - left) // 2
+        if can_make(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p16-magnetic-force',
+        tab: 'answers',
+        num: 16,
+        title: 'Magnetic Force Between Two Balls',
+        difficulty: 'Medium',
+        time: 'O(n log n + n log(max - min))',
+        space: 'O(1)',
+        intuition: 'Sort basket positions. We want to MAXIMIZE the minimum distance between m balls (TTTTFFFF). Greedily place the first ball at position[0] and each next ball at the earliest basket >= last + dist.',
+        trick: 'Because we maximize dist (setting left = mid), use right-biased mid = left + (right - left + 1) // 2 to prevent infinite loops!',
+        code: `def maxDistance(position: list[int], m: int) -> int:
+    position.sort()
+
+    def can_place(dist: int) -> bool:
+        balls, last = 1, position[0]
+        for p in position[1:]:
+            if p - last >= dist:
+                balls += 1
+                last = p
+                if balls == m:
+                    return True
+        return False
+
+    left, right = 1, position[-1] - position[0]
+    while left < right:
+        mid = left + (right - left + 1) // 2  # Right-biased mid
+        if can_place(mid):
+            left = mid
+        else:
+            right = mid - 1
+    return left`
+      },
+      {
+        id: 'p17-smallest-divisor',
+        tab: 'answers',
+        num: 17,
+        title: 'Find the Smallest Divisor Given a Threshold',
+        difficulty: 'Medium',
+        time: 'O(n log(max(nums)))',
+        space: 'O(1)',
+        intuition: 'A larger divisor produces a smaller or equal ceiling sum (monotonic FFFFTTTT). Binary search divisor d in [1, max(nums)].',
+        trick: 'Use integer ceiling division (x + d - 1) // d for exactness and speed.',
+        code: `def smallestDivisor(nums: list[int], threshold: int) -> int:
+    def valid(d: int) -> bool:
+        return sum((x + d - 1) // d for x in nums) <= threshold
+
+    left, right = 1, max(nums)
+    while left < right:
+        mid = left + (right - left) // 2
+        if valid(mid):
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+      {
+        id: 'p18-median-two-sorted',
+        tab: 'answers',
+        num: 18,
+        title: 'Median of Two Sorted Arrays',
+        difficulty: 'Hard',
+        time: 'O(log(min(m, n)))',
+        space: 'O(1)',
+        intuition: 'Binary search a partition cut i in the smaller array A; the corresponding cut j in B is fixed so the left half has (m + n + 1) // 2 elements. Valid partition holds when A_left <= B_right and B_left <= A_right.',
+        trick: 'Swap so len(A) <= len(B), and use float("-inf") / float("inf") for out-of-bounds partition edges.',
+        code: `def findMedianSortedArrays(A: list[int], B: list[int]) -> float:
+    if len(A) > len(B):
+        A, B = B, A
+
+    m, n = len(A), len(B)
+    half = (m + n + 1) // 2
+    left, right = 0, m
+
+    while left <= right:
+        i = left + (right - left) // 2
+        j = half - i
+
+        A_left  = A[i - 1] if i > 0 else float('-inf')
+        A_right = A[i]     if i < m else float('inf')
+        B_left  = B[j - 1] if j > 0 else float('-inf')
+        B_right = B[j]     if j < n else float('inf')
+
+        if A_left <= B_right and B_left <= A_right:
+            if (m + n) % 2 == 1:
+                return float(max(A_left, B_left))
+            return (max(A_left, B_left) + min(A_right, B_right)) / 2.0
+        elif A_left > B_right:
+            right = i - 1
+        else:
+            left = i + 1
+    return 0.0`
+      },
+      {
+        id: 'p19-kth-smallest-answers',
+        completionId: 'kth-smallest-matrix',
+        crossBadge: 'Also in Search in 2D Matrix',
+        tab: 'answers',
+        num: 19,
+        title: 'Kth Smallest Element in a Sorted Matrix (Value Space)',
+        difficulty: 'Medium',
+        time: 'O(n log(max - min))',
+        space: 'O(1)',
+        intuition: 'Binary search on the VALUE range [matrix[0][0], matrix[-1][-1]]. For each candidate mid, count how many elements are <= mid in O(n) using bottom-left staircase walking.',
+        trick: 'Even though mid might not exist in the matrix, the smallest value with count >= k is guaranteed to be an actual matrix element!',
+        code: `def kthSmallest(matrix: list[list[int]], k: int) -> int:
+    n = len(matrix)
+
+    def count_less_equal(val: int) -> int:
+        count = 0
+        r, c = n - 1, 0  # Start at bottom-left
+        while r >= 0 and c < n:
+            if matrix[r][c] <= val:
+                count += r + 1  # Entire column 0..r is <= val
+                c += 1
+            else:
+                r -= 1
+        return count
+
+    left, right = matrix[0][0], matrix[-1][-1]
+    while left < right:
+        mid = left + (right - left) // 2
+        if count_less_equal(mid) >= k:
+            right = mid
+        else:
+            left = mid + 1
+    return left`
+      },
+
+      // ---------------- TAB 4: SEARCH IN 2D MATRIX (4) ----------------
+      {
+        id: 'p20-search-2d-ii',
+        tab: 'matrix2d',
+        num: 20,
+        title: 'Search a 2D Matrix II',
+        difficulty: 'Medium',
+        time: 'O(m + n)',
+        space: 'O(1)',
+        intuition: 'Start at the Top-Right corner (0, cols - 1). Every element to the left is smaller, and every element below is larger—so one comparison eliminates an entire row or column.',
+        trick: 'Top-Right (or Bottom-Left) is the magic saddle point; Top-Left and Bottom-Right do not work because both neighbors move in the same direction.',
+        code: `def searchMatrix(matrix: list[list[int]], target: int) -> bool:
+    rows, cols = len(matrix), len(matrix[0])
+    r, c = 0, cols - 1
+
+    while r < rows and c >= 0:
+        val = matrix[r][c]
+        if val == target:
+            return True
+        elif val > target:
+            c -= 1   # Target must be to the left
+        else:
+            r += 1   # Target must be below
+    return False`
+      },
+      {
+        id: 'p21-kth-smallest-matrix',
+        completionId: 'kth-smallest-matrix',
+        crossBadge: 'Also in Binary Search on Answers',
+        tab: 'matrix2d',
+        num: 21,
+        title: 'Kth Smallest Element in a Sorted Matrix (2D Staircase / Min-Heap)',
+        difficulty: 'Medium',
+        time: 'O(k log(min(n, k)))',
+        space: 'O(min(n, k))',
+        intuition: 'Complementary 2D matrix perspective (synced with #19): treat each sorted row as a sorted list and merge them with a Min-Heap, popping k times.',
+        trick: 'Only push the first min(n, k) rows into the heap initially—rows beyond index k - 1 can never contain the kth smallest element.',
+        code: `import heapq
+
+def kthSmallest_heap(matrix: list[list[int]], k: int) -> int:
+    n = len(matrix)
+    # Push first element of up to k rows: (value, row, col)
+    min_heap = [(matrix[r][0], r, 0) for r in range(min(n, k))]
+    heapq.heapify(min_heap)
+
+    val = 0
+    for _ in range(k):
+        val, r, c = heapq.heappop(min_heap)
+        if c + 1 < n:
+            heapq.heappush(min_heap, (matrix[r][c + 1], r, c + 1))
+    return val`
+      },
+      {
+        id: 'p22-count-negatives',
+        tab: 'matrix2d',
+        num: 22,
+        title: 'Count Negative Numbers in a Sorted Matrix',
+        difficulty: 'Easy',
+        time: 'O(m + n)',
+        space: 'O(1)',
+        intuition: 'Rows and columns are sorted in non-increasing order. Start at Bottom-Left (rows - 1, 0): if grid[r][c] < 0, all remaining elements to the right in that row are also negative, so add (cols - c) and move up.',
+        trick: 'Each step moves either up (r -= 1) or right (c += 1), guaranteeing at most m + n steps.',
+        code: `def countNegatives(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    r, c = rows - 1, 0
+    negatives = 0
+
+    while r >= 0 and c < cols:
+        if grid[r][c] < 0:
+            negatives += cols - c  # Rest of this row is negative
+            r -= 1
+        else:
+            c += 1
+    return negatives`
+      },
+      {
+        id: 'p23-find-peak-ii',
+        tab: 'matrix2d',
+        num: 23,
+        title: 'Find a Peak Element II',
+        difficulty: 'Medium',
+        time: 'O(m log n)',
+        space: 'O(1)',
+        intuition: 'Binary search on the columns [0..cols - 1]. In column mid, find the row max_r with the largest element. Compare mat[max_r][mid] with its left and right neighbors; move toward the larger neighbor.',
+        trick: 'Because mat[max_r][mid] is already the largest in its column, moving toward a strictly larger horizontal neighbor guarantees a peak exists in that half.',
+        code: `def findPeakGrid(mat: list[list[int]]) -> list[int]:
+    rows, cols = len(mat), len(mat[0])
+    left, right = 0, cols - 1
+
+    while left <= right:
+        mid = left + (right - left) // 2
+        # Find row index of the maximum element in column mid
+        max_r = max(range(rows), key=lambda r: mat[r][mid])
+
+        left_val  = mat[max_r][mid - 1] if mid > 0 else -1
+        right_val = mat[max_r][mid + 1] if mid < cols - 1 else -1
+
+        if mat[max_r][mid] > left_val and mat[max_r][mid] > right_val:
+            return [max_r, mid]
+        elif right_val > mat[max_r][mid]:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return [-1, -1]`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (4 TABS x 2 MODES)
+    // =========================================================================
+    function buildVisualizerData(tab, mode) {
+      // --- 1. CLASSIC BINARY SEARCH ---
+      if (tab === 'classic') {
+        if (mode === 'A') {
+          const arr = [4, 5, 6, 7, 0, 1, 2];
+          const target = 0;
+          const steps = [];
+          let l = 0, r = arr.length - 1;
+          while (l <= r) {
+            const m = l + Math.floor((r - l) / 2);
+            const leftSorted = arr[l] <= arr[m];
+            if (arr[m] === target) {
+              steps.push({
+                type: '1d', arr, l, m, r, found: m,
+                vars: { target, L: l, M: m, R: r, 'nums[M]': arr[m], result: `Index ${m}` },
+                msg: `Found! nums[${m}] == ${target}. Return index ${m}.`
+              });
+              break;
+            }
+            if (leftSorted) {
+              const inLeft = arr[l] <= target && target < arr[m];
+              steps.push({
+                type: '1d', arr, l, m, r,
+                vars: { target, L: l, M: m, R: r, sorted_half: `Left [${l}..${m}]`, decision: inLeft ? 'Go Left' : 'Go Right' },
+                msg: `Left half [${l}..${m}] (${arr[l]}..${arr[m]}) is sorted. Target ${target} is ${inLeft ? 'inside' : 'NOT inside'} it -> discard ${inLeft ? 'right' : 'left'} half.`
+              });
+              if (inLeft) r = m - 1; else l = m + 1;
+            } else {
+              const inRight = arr[m] < target && target <= arr[r];
+              steps.push({
+                type: '1d', arr, l, m, r,
+                vars: { target, L: l, M: m, R: r, sorted_half: `Right [${m}..${r}]`, decision: inRight ? 'Go Right' : 'Go Left' },
+                msg: `Right half [${m}..${r}] (${arr[m]}..${arr[r]}) is sorted. Target ${target} is ${inRight ? 'inside' : 'NOT inside'} it -> discard ${inRight ? 'left' : 'right'} half.`
+              });
+              if (inRight) l = m + 1; else r = m - 1;
+            }
+          }
+          return { title: 'Search in Rotated Sorted Array', subtitle: 'nums = [4, 5, 6, 7, 0, 1, 2], target = 0', steps };
+        } else {
+          const arr = [1, 3, 5, 7, 6, 4, 2];
+          const steps = [];
+          let l = 0, r = arr.length - 1;
+          while (l < r) {
+            const m = l + Math.floor((r - l) / 2);
+            const climbing = arr[m] < arr[m + 1];
+            steps.push({
+              type: '1d', arr, l, m, r,
+              vars: { L: l, M: m, R: r, compare: `${arr[m]} ${climbing ? '<' : '>'} ${arr[m + 1]}`, slope: climbing ? 'Ascending ↗' : 'Descending ↘' },
+              msg: climbing
+                ? `arr[${m}]=${arr[m]} < arr[${m + 1}]=${arr[m + 1]} (climbing up). Peak must be to the right -> L = ${m + 1}.`
+                : `arr[${m}]=${arr[m]} > arr[${m + 1}]=${arr[m + 1]} (descending). Peak is at or left of ${m} -> R = ${m}.`
+            });
+            if (climbing) l = m + 1; else r = m;
+          }
+          steps.push({
+            type: '1d', arr, l, m: l, r, found: l,
+            vars: { L: l, R: r, peak_index: l, peak_val: arr[l] },
+            msg: `Converged! L == R == ${l} with peak value ${arr[l]}.`
+          });
+          return { title: 'Peak Index in a Mountain Array', subtitle: 'arr = [1, 3, 5, 7, 6, 4, 2]', steps };
+        }
+      }
+
+      // --- 2. LOWER / UPPER BOUND ---
+      if (tab === 'bounds') {
+        if (mode === 'A') {
+          const arr = [5, 7, 7, 8, 8, 10];
+          const target = 8;
+          const steps = [];
+          // Pass 1: Lower bound
+          let l = 0, r = arr.length;
+          while (l < r) {
+            const m = l + Math.floor((r - l) / 2);
+            const ge = arr[m] >= target;
+            steps.push({
+              type: '1d', arr, l, m, r: Math.min(r, arr.length - 1),
+              vars: { phase: 'Lower Bound (>= 8)', L: l, M: m, R: r, 'nums[M]': arr[m], cond: ge ? 'True -> R=M' : 'False -> L=M+1' },
+              msg: `Lower Bound: nums[${m}]=${arr[m]} ${ge ? '>=' : '<'} ${target} -> set ${ge ? `R = ${m}` : `L = ${m + 1}`}.`
+            });
+            if (ge) r = m; else l = m + 1;
+          }
+          const first = l;
+          steps.push({
+            type: '1d', arr, l: first, m: first, r: first, found: first,
+            vars: { phase: 'Lower Bound Found!', first_index: first },
+            msg: `First occurrence of ${target} is at index ${first}. Now run Upper Bound (> ${target}).`
+          });
+          // Pass 2: Upper bound
+          l = 0; r = arr.length;
+          while (l < r) {
+            const m = l + Math.floor((r - l) / 2);
+            const gt = arr[m] > target;
+            steps.push({
+              type: '1d', arr, l, m, r: Math.min(r, arr.length - 1),
+              vars: { phase: 'Upper Bound (> 8)', L: l, M: m, R: r, 'nums[M]': arr[m], cond: gt ? 'True -> R=M' : 'False -> L=M+1' },
+              msg: `Upper Bound: nums[${m}]=${arr[m]} ${gt ? '>' : '<='} ${target} -> set ${gt ? `R = ${m}` : `L = ${m + 1}`}.`
+            });
+            if (gt) r = m; else l = m + 1;
+          }
+          const last = l - 1;
+          steps.push({
+            type: '1d', arr, l: first, m: last, r: last, foundRange: [first, last],
+            vars: { first_index: first, last_index: last, result: `[${first}, ${last}]` },
+            msg: `Upper bound = ${l}, so last index = ${l} - 1 = ${last}. Result = [${first}, ${last}]!`
+          });
+          return { title: 'First & Last Position (Lower & Upper Bound)', subtitle: 'nums = [5, 7, 7, 8, 8, 10], target = 8', steps };
+        } else {
+          const arr = [1, 1, 2, 3, 3, 4, 4, 8, 8];
+          const steps = [];
+          let l = 0, r = arr.length - 1;
+          while (l < r) {
+            let m = l + Math.floor((r - l) / 2);
+            const adjusted = m % 2 === 1;
+            if (adjusted) m -= 1;
+            const intact = arr[m] === arr[m + 1];
+            steps.push({
+              type: '1d', arr, l, m, r,
+              vars: { L: l, even_M: m, R: r, pair: `(${arr[m]}, ${arr[m + 1]})`, status: intact ? 'Pair Intact -> L=M+2' : 'Pair Broken -> R=M' },
+              msg: `${adjusted ? 'Forced odd mid to even ' + m + '. ' : ''}Check pair (${m}, ${m + 1}): ${arr[m]} ${intact ? '==' : '!='} ${arr[m + 1]}. ${intact ? 'Single is to the right -> L = ' + (m + 2) : 'Single is at/left of ' + m + ' -> R = ' + m}.`
+            });
+            if (intact) l = m + 2; else r = m;
+          }
+          steps.push({
+            type: '1d', arr, l, m: l, r, found: l,
+            vars: { L: l, R: r, single_element: arr[l] },
+            msg: `Converged at index ${l}! Single non-duplicate element is ${arr[l]}.`
+          });
+          return { title: 'Single Element in a Sorted Array', subtitle: 'nums = [1, 1, 2, 3, 3, 4, 4, 8, 8]', steps };
+        }
+      }
+
+      // --- 3. BINARY SEARCH ON ANSWERS ---
+      if (tab === 'answers') {
+        if (mode === 'A') {
+          const piles = [3, 6, 7, 11];
+          const h = 8;
+          const space = Array.from({ length: 11 }, (_, i) => i + 1);
+          const steps = [];
+          const tested = {};
+          let l = 1, r = 11;
+          while (l < r) {
+            const m = l + Math.floor((r - l) / 2);
+            const hrs = piles.reduce((acc, p) => acc + Math.ceil(p / m), 0);
+            const ok = hrs <= h;
+            tested[m] = ok;
+            steps.push({
+              type: 'answer', space, l, m, r, tested: { ...tested },
+              vars: { piles: '[3,6,7,11]', h, L: l, 'mid (k)': m, R: r, hours_needed: hrs, feasible: ok ? 'T (<= 8)' : 'F (> 8)' },
+              msg: `Test speed k = ${m}: needs ${hrs} hours (${ok ? '<= 8, FEASIBLE! Try slower: R = ' + m : '> 8, TOO SLOW! Go faster: L = ' + (m + 1)}).`
+            });
+            if (ok) r = m; else l = m + 1;
+          }
+          tested[l] = true;
+          steps.push({
+            type: 'answer', space, l, m: l, r, tested: { ...tested }, foundVal: l,
+            vars: { optimal_k: l, hours_needed: 8 },
+            msg: `Converged! Minimum eating speed is k = ${l} bananas/hour (takes exactly 8 hours).`
+          });
+          return { title: 'Koko Eating Bananas (Minimize Feasible k)', subtitle: 'piles = [3, 6, 7, 11], h = 8 • Answer Space k ∈ [1..11]', steps };
+        } else {
+          const pos = [1, 2, 3, 4, 7];
+          const mBalls = 3;
+          const space = [1, 2, 3, 4, 5, 6];
+          const steps = [];
+          const tested = {};
+          let l = 1, r = 6;
+          while (l < r) {
+            const m = l + Math.floor((r - l + 1) / 2); // right-biased
+            const placed = [pos[0]];
+            for (let i = 1; i < pos.length; i++) {
+              if (pos[i] - placed[placed.length - 1] >= m) {
+                placed.push(pos[i]);
+                if (placed.length === mBalls) break;
+              }
+            }
+            const ok = placed.length >= mBalls;
+            tested[m] = ok;
+            steps.push({
+              type: 'answer', space, l, m, r, tested: { ...tested },
+              vars: { pos: '[1,2,3,4,7]', m: 3, L: l, 'mid (dist)': m, R: r, placed: `[${placed.join(', ')}]`, feasible: ok ? 'T (3 balls)' : `F (${placed.length} balls)` },
+              msg: `Test min dist = ${m}: placed balls at [${placed.join(', ')}] -> ${ok ? 'FEASIBLE! Try larger: L = ' + m : 'FAILED! Too far: R = ' + (m - 1)}.`
+            });
+            if (ok) l = m; else r = m - 1;
+          }
+          tested[l] = true;
+          steps.push({
+            type: 'answer', space, l, m: l, r, tested: { ...tested }, foundVal: l,
+            vars: { max_min_dist: l, placement: '[1, 4, 7]' },
+            msg: `Converged! Maximum minimum magnetic force is ${l} (balls at positions 1, 4, 7).`
+          });
+          return { title: 'Magnetic Force Between Two Balls (Maximize Feasible dist)', subtitle: 'pos = [1, 2, 3, 4, 7], m = 3 • Answer Space dist ∈ [1..6]', steps };
+        }
+      }
+
+      // --- 4. SEARCH IN 2D MATRIX ---
+      if (mode === 'A') {
+        const mat = [
+          [1, 4, 7, 11],
+          [2, 5, 8, 12],
+          [3, 6, 9, 16],
+          [10, 13, 14, 17]
+        ];
+        const target = 9;
+        const steps = [];
+        let r = 0, c = 3;
+        while (r < 4 && c >= 0) {
+          const val = mat[r][c];
+          if (val === target) {
+            steps.push({
+              type: '2d', mat, r, c, found: [r, c], elimRows: r, elimColsFrom: c + 1,
+              vars: { target, pos: `(${r}, ${c})`, val, status: 'FOUND!' },
+              msg: `Found target ${target} at (${r}, ${c})! Total steps taken: ${steps.length + 1}.`
+            });
+            break;
+          } else if (val > target) {
+            steps.push({
+              type: '2d', mat, r, c, elimRows: r, elimColsFrom: c + 1,
+              vars: { target, pos: `(${r}, ${c})`, val, action: `${val} > ${target} -> Eliminate Col ${c}` },
+              msg: `At (${r}, ${c}) = ${val} > ${target}: everything below in column ${c} is even larger. Move left (c = ${c - 1}).`
+            });
+            c--;
+          } else {
+            steps.push({
+              type: '2d', mat, r, c, elimRows: r, elimColsFrom: c + 1,
+              vars: { target, pos: `(${r}, ${c})`, val, action: `${val} < ${target} -> Eliminate Row ${r}` },
+              msg: `At (${r}, ${c}) = ${val} < ${target}: everything left in row ${r} is even smaller. Move down (r = ${r + 1}).`
+            });
+            r++;
+          }
+        }
+        return { title: 'Search a 2D Matrix II (Top-Right Staircase)', subtitle: '4×4 row & col sorted matrix, target = 9', steps };
+      } else {
+        const mat = [
+          [10, 20, 15, 8],
+          [21, 30, 14, 9],
+          [7, 16, 32, 12]
+        ];
+        const steps = [];
+        let l = 0, r = 3;
+        while (l <= r) {
+          const mid = l + Math.floor((r - l) / 2);
+          let maxR = 0;
+          for (let i = 1; i < 3; i++) if (mat[i][mid] > mat[maxR][mid]) maxR = i;
+          const val = mat[maxR][mid];
+          const lv = mid > 0 ? mat[maxR][mid - 1] : -1;
+          const rv = mid < 3 ? mat[maxR][mid + 1] : -1;
+          if (val > lv && val > rv) {
+            steps.push({
+              type: '2d-peak', mat, colL: l, colM: mid, colR: r, maxR, found: [maxR, mid],
+              vars: { col_L: l, col_M: mid, col_R: r, col_max: `(${maxR},${mid})=${val}`, neighbors: `L=${lv}, R=${rv}`, status: 'PEAK FOUND!' },
+              msg: `Col ${mid} max is ${val} at (${maxR}, ${mid}). Greater than left (${lv}) and right (${rv}) -> Peak found!`
+            });
+            break;
+          } else if (rv > val) {
+            steps.push({
+              type: '2d-peak', mat, colL: l, colM: mid, colR: r, maxR,
+              vars: { col_L: l, col_M: mid, col_R: r, col_max: `(${maxR},${mid})=${val}`, neighbors: `L=${lv}, R=${rv}`, action: 'Go Right' },
+              msg: `Col ${mid} max is ${val} at (${maxR}, ${mid}), but right neighbor ${rv} > ${val}. Search right half (col_L = ${mid + 1}).`
+            });
+            l = mid + 1;
+          } else {
+            steps.push({
+              type: '2d-peak', mat, colL: l, colM: mid, colR: r, maxR,
+              vars: { col_L: l, col_M: mid, col_R: r, col_max: `(${maxR},${mid})=${val}`, neighbors: `L=${lv}, R=${rv}`, action: 'Go Left' },
+              msg: `Col ${mid} max is ${val} at (${maxR}, ${mid}), but left neighbor ${lv} > ${val}. Search left half (col_R = ${mid - 1}).`
+            });
+            r = mid - 1;
+          }
+        }
+        return { title: 'Find a Peak Element II (Binary Search on Columns)', subtitle: '3×4 matrix — find column max & move toward larger neighbor', steps };
+      }
+    }
+
+    // =========================================================================
+    // 4. SAFE PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'True', 'False', 'None', 'import', 'from', 'as',
+        'break', 'continue', 'pass', 'lambda'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'tuple', 'bool', 'enumerate', 'divmod', 'bisect_left', 'bisect_right', 'heapq'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bdef\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'binary_search_mastery_py_v1';
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p1-binary-search', 'p7-first-last-pos', 'p12-koko-bananas', 'p20-search-2d-ii']),
+      viz: {
+        classic:  { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        bounds:   { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        answers:  { mode: 'A', step: 0, speed: 1200, timer: null, data: null },
+        matrix2d: { mode: 'A', step: 0, speed: 1200, timer: null, data: null }
+      }
+    };
+
+    const VIZ_MODES = {
+      classic:  [{ id: 'A', label: 'Mode A: Rotated Array' }, { id: 'B', label: 'Mode B: Mountain Peak' }],
+      bounds:   [{ id: 'A', label: 'Mode A: First & Last Pos' }, { id: 'B', label: 'Mode B: Single Element' }],
+      answers:  [{ id: 'A', label: 'Mode A: Koko Bananas' }, { id: 'B', label: 'Mode B: Magnetic Force' }],
+      matrix2d: [{ id: 'A', label: 'Mode A: Staircase 2D' }, { id: 'B', label: 'Mode B: Peak Element II' }]
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    const UNIQUE_PROBLEM_COUNT = new Set(PROBLEMS.map(p => p.completionId || p.id)).size;
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const total = UNIQUE_PROBLEM_COUNT;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${total} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.completionId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossBadge)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-obsidian/80 border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Trick / Gotcha</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      // Render Variables
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      // Render Stage by type
+      if (step.type === '1d') {
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2">
+            ${step.arr.map((val, idx) => {
+              const outOfRange = idx < step.l || idx > step.r;
+              const isFound = step.found === idx || (step.foundRange && idx >= step.foundRange[0] && idx <= step.foundRange[1]);
+              const isMid = idx === step.m;
+              let cls = 'bg-obsidian border-borderc text-slate-200';
+              if (isFound) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 scale-105 shadow-lg';
+              else if (isMid) cls = 'bg-cyan-500/20 border-cyan-400 text-cyan-200 scale-105';
+              else if (outOfRange) cls = 'bg-obsidian/40 border-borderc/40 text-slate-600 opacity-40';
+
+              const badges = [];
+              if (idx === step.l) badges.push('<span class="px-1.5 rounded bg-amber-500/20 text-amber-300">L</span>');
+              if (idx === step.m) badges.push('<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">M</span>');
+              if (idx === step.r) badges.push('<span class="px-1.5 rounded bg-amber-500/20 text-amber-300">R</span>');
+
+              return `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="h-4 flex items-center gap-0.5 text-[10px] font-mono font-bold">${badges.join('')}</div>
+                  <div class="viz-cell w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center font-mono text-sm sm:text-base font-semibold ${cls}">${val}</div>
+                  <span class="text-[10px] font-mono text-slate-500">${idx}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step.type === 'answer') {
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-2 py-2">
+            ${step.space.map(val => {
+              const outOfRange = val < step.l || val > step.r;
+              const isFound = step.foundVal === val;
+              const isMid = val === step.m;
+              const status = step.tested[val]; // true / false / undefined
+              let cls = 'bg-obsidian border-borderc text-slate-300';
+              if (isFound) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105';
+              else if (isMid) cls = 'bg-cyan-500/20 border-cyan-400 text-cyan-100 scale-105';
+              else if (status === true) cls = 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300';
+              else if (status === false) cls = 'bg-rose-500/10 border-rose-500/40 text-rose-300';
+              else if (outOfRange) cls = 'bg-obsidian/40 border-borderc/40 text-slate-600 opacity-40';
+
+              const badges = [];
+              if (val === step.l) badges.push('<span class="px-1 rounded bg-amber-500/20 text-amber-300">L</span>');
+              if (val === step.m) badges.push('<span class="px-1 rounded bg-cyan-500/20 text-cyan-300">M</span>');
+              if (val === step.r) badges.push('<span class="px-1 rounded bg-amber-500/20 text-amber-300">R</span>');
+
+              const tfTag = status === true
+                ? '<span class="text-[10px] font-mono font-bold text-emerald-400">T</span>'
+                : status === false
+                  ? '<span class="text-[10px] font-mono font-bold text-rose-400">F</span>'
+                  : '<span class="text-[10px] font-mono text-slate-600">·</span>';
+
+              return `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="h-4 flex items-center gap-0.5 text-[10px] font-mono font-bold">${badges.join('')}</div>
+                  <div class="viz-cell w-10 h-10 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-semibold ${cls}">${val}</div>
+                  ${tfTag}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step.type === '2d') {
+        stage.innerHTML = `
+          <div class="flex justify-center py-2">
+            <div class="grid grid-cols-4 gap-2">
+              ${step.mat.map((row, r) => row.map((val, c) => {
+                const isFound = step.found && step.found[0] === r && step.found[1] === c;
+                const isCurr = r === step.r && c === step.c;
+                const isElim = r < step.elimRows || c >= step.elimColsFrom;
+                let cls = 'bg-obsidian border-borderc text-slate-200';
+                if (isFound) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105';
+                else if (isCurr) cls = 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105';
+                else if (isElim) cls = 'bg-rose-500/5 border-rose-500/20 text-slate-600 opacity-35 line-through';
+
+                return `<div class="viz-cell w-12 h-11 sm:w-14 sm:h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-semibold ${cls}">${val}</div>`;
+              }).join('')).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === '2d-peak') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-2 py-2">
+            <div class="grid grid-cols-4 gap-2">
+              ${[0, 1, 2, 3].map(c => {
+                const tags = [];
+                if (c === step.colL) tags.push('<span class="px-1 rounded bg-amber-500/20 text-amber-300">L</span>');
+                if (c === step.colM) tags.push('<span class="px-1 rounded bg-cyan-500/20 text-cyan-300">M</span>');
+                if (c === step.colR) tags.push('<span class="px-1 rounded bg-amber-500/20 text-amber-300">R</span>');
+                return `<div class="w-12 sm:w-14 h-4 flex items-center justify-center gap-0.5 text-[10px] font-mono font-bold">${tags.join('')}</div>`;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              ${step.mat.map((row, r) => row.map((val, c) => {
+                const isFound = step.found && step.found[0] === r && step.found[1] === c;
+                const isColMax = r === step.maxR && c === step.colM;
+                const inMidCol = c === step.colM;
+                const isElim = c < step.colL || c > step.colR;
+                let cls = 'bg-obsidian border-borderc text-slate-200';
+                if (isFound) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105';
+                else if (isColMax) cls = 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105';
+                else if (inMidCol) cls = 'bg-violet-500/15 border-violet-500/40 text-violet-200';
+                else if (isElim) cls = 'bg-obsidian/40 border-borderc/40 text-slate-600 opacity-35';
+
+                return `<div class="viz-cell w-12 h-11 sm:w-14 sm:h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-semibold ${cls}">${val}</div>`;
+              }).join('')).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS (OVERVIEW, UNIFIED SEARCH, PATTERN TABS)
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching problems across all 4 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <!-- Python 3 Binary Search Essentials -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Binary Search Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">5 Core Rules</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 4 Reusable Templates -->
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              4 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Pattern Quick-Jump Cards -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab, v.mode);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+      const modes = VIZ_MODES[tab];
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <!-- Pattern Intro -->
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Dual-Mode Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+
+              <!-- Mode Switcher -->
+              <div class="flex items-center gap-1 bg-obsidian p-1 rounded-xl border border-borderc">
+                ${modes.map(m => `
+                  <button data-viz-mode="${tab}:${m.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                    v.mode === m.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-white border border-transparent'
+                  }">${m.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <!-- Controls -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5">
+                  <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                  <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                  <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                  <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+                </div>
+                <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                  <span>Speed:</span>
+                  <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                  <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                  <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems List -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+              <div class="flex items-center gap-2">
+                <button data-expand-all="${tab}" class="text-xs text-cyan-400 hover:underline">Expand All</button>
+                <span class="text-slate-600">•</span>
+                <button data-collapse-all="${tab}" class="text-xs text-slate-400 hover:text-white hover:underline">Collapse All</button>
+              </div>
+            </div>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      // Tab click
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Clear search banner button
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      // Expand / Collapse single problem
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      // Expand All / Collapse All
+      const expAll = e.target.closest('[data-expand-all]');
+      if (expAll) {
+        PROBLEMS.filter(p => p.tab === expAll.dataset.expandAll).forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+      const colAll = e.target.closest('[data-collapse-all]');
+      if (colAll) {
+        PROBLEMS.filter(p => p.tab === colAll.dataset.collapseAll).forEach(p => state.expanded.delete(p.id));
+        renderApp();
+        return;
+      }
+
+      // Toggle Solved
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      // Copy Problem Code
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied Python solution!');
+        return;
+      }
+
+      // Copy Template Code
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied Python template!');
+        return;
+      }
+
+      // Visualizer Mode
+      const modeBtn = e.target.closest('[data-viz-mode]');
+      if (modeBtn) {
+        const [tab, mode] = modeBtn.dataset.vizMode.split(':');
+        stopAllTimers();
+        state.viz[tab].mode = mode;
+        state.viz[tab].step = 0;
+        renderPatternTab(tab);
+        return;
+      }
+
+      // Visualizer Speed
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      // Visualizer Controls
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    // Search & Difficulty Filter
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    // Reset Progress Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graph Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0f17',
+            surface: '#0e131e',
+            card: '#111827',
+            elevated: '#182234',
+            borderc: '#1f2937',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    /* Python 3 Custom Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .svg-el { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            G = (V, E)
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Graph Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">7 Patterns • 39 Unique Problems (45 Roadmap Entries) • Interactive SVG Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Live Progress -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 39 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 39 unique Graph problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs (8 Tabs) -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="bfs" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">BFS (Unweighted) (6)</button>
+        <button data-tab="dfs" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">DFS (Connectivity) (12)</button>
+        <button data-tab="topo" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Topological Sort (7)</button>
+        <button data-tab="dsu" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">MST / Union-Find (7)</button>
+        <button data-tab="dijkstra" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Dijkstra (7)</button>
+        <button data-tab="bellman" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Bellman-Ford (3)</button>
+        <button data-tab="floyd" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Floyd-Warshall (3)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 39 completed Graph problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 6 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. Graph Representation',
+        accent: 'text-cyan-400',
+        detail: 'Use defaultdict(list) for sparse adjacency lists, 2D lists for dense/Floyd-Warshall matrices, and 4-dir ((1,0),(-1,0),(0,1),(0,-1)) or 8-dir offsets for implicit 2D grids.'
+      },
+      {
+        title: '2. BFS (deque) vs DFS',
+        accent: 'text-emerald-400',
+        detail: 'Use collections.deque for unweighted shortest paths—always mark nodes visited ON ENQUEUE to prevent duplicate pushes. Use DFS (recursive or explicit stack) for components, paths, and cycles.'
+      },
+      {
+        title: '3. Topological Sort (Kahn vs 3-Color)',
+        accent: 'text-amber-400',
+        detail: 'Kahn\'s BFS tracks in_degree[] and pops 0-indegree nodes; a cycle exists iff len(order) < n. 3-Color DFS uses 0=Unvisited, 1=Visiting (on path), 2=Done; hitting color 1 means a cycle.'
+      },
+      {
+        title: '4. Union-Find (DSU) — O(α(N))',
+        accent: 'text-violet-400',
+        detail: 'Path compression (parent[x] = find(parent[x])) + union by rank/size gives nearly O(1) connectivity checks, cycle detection in undirected graphs, and Kruskal\'s MST.'
+      },
+      {
+        title: '5. Weighted: Dijkstra vs 0-1 BFS',
+        accent: 'text-rose-400',
+        detail: 'For non-negative weights, Dijkstra uses heapq with lazy deletion (if d > dist[u]: continue). When edge weights are strictly 0 or 1, 0-1 BFS uses deque.appendleft (0) / append (1) in O(V + E).'
+      },
+      {
+        title: '6. Bellman-Ford & Floyd-Warshall',
+        accent: 'text-cyan-400',
+        detail: 'Bellman-Ford relaxes all edges V-1 times (snapshot dist[:] for K-stop problems) and detects negative cycles on pass V. Floyd-Warshall computes all-pairs shortest paths in O(V³) with k as the OUTERMOST loop.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. BFS Shortest Path & Multi-Source BFS',
+        dot: 'bg-cyan-400',
+        code: `from collections import deque
+
+def bfs_shortest_path(adj: dict, start: int, target: int) -> int:
+    q = deque([(start, 0)])
+    visited = {start}
+    while q:
+        u, dist = q.popleft()
+        if u == target:
+            return dist
+        for v in adj[u]:
+            if v not in visited:
+                visited.add(v)  # Mark ON ENQUEUE
+                q.append((v, dist + 1))
+    return -1`
+      },
+      {
+        title: '2. DFS Connectivity & 3-Color Cycle Detection',
+        dot: 'bg-emerald-400',
+        code: `def has_directed_cycle(n: int, adj: dict) -> bool:
+    color = [0] * n  # 0=Unvisited, 1=Visiting, 2=Visited
+
+    def dfs(u: int) -> bool:
+        color[u] = 1
+        for v in adj[u]:
+            if color[v] == 1:
+                return True  # Back-edge -> Cycle!
+            if color[v] == 0 and dfs(v):
+                return True
+        color[u] = 2
+        return False
+
+    return any(color[i] == 0 and dfs(i) for i in range(n))`
+      },
+      {
+        title: '3. Topological Sort (Kahn\'s BFS)',
+        dot: 'bg-amber-400',
+        code: `from collections import deque, defaultdict
+
+def topo_sort_kahn(n: int, edges: list[list[int]]) -> list[int]:
+    adj = defaultdict(list)
+    indeg = [0] * n
+    for u, v in edges:
+        adj[u].append(v)
+        indeg[v] += 1
+
+    q = deque([i for i in range(n) if indeg[i] == 0])
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == n else []`
+      },
+      {
+        title: '4. Union-Find (Disjoint Set Union)',
+        dot: 'bg-violet-400',
+        code: `class DSU:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x: int) -> int:
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])  # Path compression
+        return self.parent[x]
+
+    def union(self, x: int, y: int) -> bool:
+        rx, ry = self.find(x), self.find(y)
+        if rx == ry:
+            return False  # Already connected (cycle)
+        if self.rank[rx] < self.rank[ry]:
+            rx, ry = ry, rx
+        self.parent[ry] = rx
+        if self.rank[rx] == self.rank[ry]:
+            self.rank[rx] += 1
+        return True`
+      },
+      {
+        title: '5. Dijkstra\'s Algorithm (heapq + Lazy Deletion)',
+        dot: 'bg-rose-400',
+        code: `import heapq
+
+def dijkstra(n: int, adj: dict, src: int) -> list[float]:
+    dist = [float('inf')] * n
+    dist[src] = 0
+    pq = [(0, src)]  # (distance, node)
+
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue  # Skip stale heap entry
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+    return dist`
+      },
+      {
+        title: '6. Bellman-Ford & Floyd-Warshall',
+        dot: 'bg-cyan-400',
+        code: `def bellman_ford(n: int, edges: list[tuple], src: int):
+    dist = [float('inf')] * n
+    dist[src] = 0
+    for _ in range(n - 1):
+        for u, v, w in edges:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+    return dist
+
+def floyd_warshall(n: int, dist: list[list[float]]) -> None:
+    # k MUST be the outermost loop!
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if dist[i][k] + dist[k][j] < dist[i][j]:
+                    dist[i][j] = dist[i][k] + dist[k][j]`
+      }
+    ];
+
+    const PATTERN_META = {
+      bfs:      { name: 'BFS (Unweighted Path)', badge: 'Pattern 1 • 6 Problems', desc: 'Standard BFS tracking distance/levels via queue-based traversal; multi-source when needed.' },
+      dfs:      { name: 'DFS (Connectivity)', badge: 'Pattern 2 • 12 Problems', desc: 'DFS recursion or stack tracking visited nodes to find components, paths, or detect cycles.' },
+      topo:     { name: 'Topological Sort', badge: 'Pattern 3 • 7 Problems', desc: 'Kahn\'s in-degree BFS or DFS postorder to order DAG nodes respecting dependencies.' },
+      dsu:      { name: 'MST / Union-Find', badge: 'Pattern 4 • 7 Problems', desc: 'Kruskal\'s, Prim\'s, or Disjoint Set Union to find MSTs, minimum cost connections, or cycles.' },
+      dijkstra: { name: 'Dijkstra (Weighted)', badge: 'Pattern 5 • 7 Problems', desc: 'Use a priority queue (heapq) or 0-1 BFS deque to relax weighted edges and track shortest paths.' },
+      bellman:  { name: 'Bellman-Ford', badge: 'Pattern 6 • 3 Problems', desc: 'Relax all edges V-1 times (or K+1 snapshot passes) to handle negative weights and detect negative cycles.' },
+      floyd:    { name: 'Floyd-Warshall', badge: 'Pattern 7 • 3 Problems', desc: 'Dynamic programming over an adjacency matrix for all-pairs shortest paths and transitive closure.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 45 ROADMAP ENTRIES (39 UNIQUE PROBLEMS — PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: BFS (UNWEIGHTED PATH) (6) ----------------
+      {
+        id: 'g1-islands-bfs', syncId: 'number-of-islands', crossRef: 'Also in DFS (Connectivity)',
+        tab: 'bfs', num: 1, title: 'Number of Islands (BFS)', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(min(m, n))',
+        intuition: 'Scan the grid. Whenever you hit an unvisited land cell "1", increment islands and run BFS with a deque to sink all connected land cells to "0".',
+        trick: 'Mark grid[nr][nc] = "0" ON ENQUEUE so the same cell is never pushed twice.',
+        code: `from collections import deque
+
+def numIslands(grid: list[list[str]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    islands = 0
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':
+                islands += 1
+                grid[r][c] = '0'
+                q = deque([(r, c)])
+                while q:
+                    cr, cc = q.popleft()
+                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nr, nc = cr + dr, cc + dc
+                        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == '1':
+                            grid[nr][nc] = '0'
+                            q.append((nr, nc))
+    return islands`
+      },
+      {
+        id: 'g2-rotting-oranges', tab: 'bfs', num: 2, title: 'Rotting Oranges', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Multi-source BFS: enqueue all initially rotten oranges (2s) at t=0 and count fresh oranges (1s). Each BFS wave increments minutes by 1.',
+        trick: 'Loop while q and fresh > 0: so minutes doesn\'t over-count after the last fresh orange rots.',
+        code: `from collections import deque
+
+def orangesRotting(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    q, fresh = deque(), 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2: q.append((r, c))
+            elif grid[r][c] == 1: fresh += 1
+
+    minutes = 0
+    while q and fresh > 0:
+        for _ in range(len(q)):
+            r, c = q.popleft()
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    q.append((nr, nc))
+        minutes += 1
+    return minutes if fresh == 0 else -1`
+      },
+      {
+        id: 'g3-01-matrix', tab: 'bfs', num: 3, title: '01 Matrix', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Seed the queue with all 0 cells and mark 1 cells as -1 (unvisited). Multi-source BFS fills shortest distances in one pass.',
+        trick: 'Checking mat[nr][nc] == -1 acts as both visited check and distance update.',
+        code: `from collections import deque
+
+def updateMatrix(mat: list[list[int]]) -> list[list[int]]:
+    rows, cols = len(mat), len(mat[0])
+    q = deque()
+    for r in range(rows):
+        for c in range(cols):
+            if mat[r][c] == 0: q.append((r, c))
+            else: mat[r][c] = -1
+
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and mat[nr][nc] == -1:
+                mat[nr][nc] = mat[r][c] + 1
+                q.append((nr, nc))
+    return mat`
+      },
+      {
+        id: 'g4-word-ladder', tab: 'bfs', num: 4, title: 'Word Ladder', difficulty: 'Hard',
+        time: 'O(M² · N)', space: 'O(M · N)',
+        intuition: 'Unweighted shortest path over words: each transformation changes 1 letter. Use BFS from beginWord, trying all 26 letters at each position and removing visited words from word_set.',
+        trick: 'Check if endWord not in word_set: return 0 upfront. Removing words from word_set acts as visited.',
+        code: `from collections import deque
+
+def ladderLength(beginWord: str, endWord: str, wordList: list[str]) -> int:
+    word_set = set(wordList)
+    if endWord not in word_set:
+        return 0
+
+    q = deque([(beginWord, 1)])
+    while q:
+        word, steps = q.popleft()
+        if word == endWord:
+            return steps
+        for i in range(len(word)):
+            for c in 'abcdefghijklmnopqrstuvwxyz':
+                nxt = word[:i] + c + word[i + 1:]
+                if nxt in word_set:
+                    word_set.remove(nxt)
+                    q.append((nxt, steps + 1))
+    return 0`
+      },
+      {
+        id: 'g5-shortest-binary-matrix', tab: 'bfs', num: 5, title: 'Shortest Path in Binary Matrix', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: '8-directional BFS from (0, 0) to (n-1, n-1) over 0-cells. Mark cells as 1 on enqueue.',
+        trick: 'Immediately return -1 if grid[0][0] == 1 or grid[n-1][n-1] == 1.',
+        code: `from collections import deque
+
+def shortestPathBinaryMatrix(grid: list[list[int]]) -> int:
+    n = len(grid)
+    if grid[0][0] == 1 or grid[n - 1][n - 1] == 1:
+        return -1
+
+    q = deque([(0, 0, 1)])
+    grid[0][0] = 1
+    dirs = ((-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1))
+
+    while q:
+        r, c, dist = q.popleft()
+        if r == n - 1 and c == n - 1:
+            return dist
+        for dr, dc in dirs:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:
+                grid[nr][nc] = 1
+                q.append((nr, nc, dist + 1))
+    return -1`
+      },
+      {
+        id: 'g6-snakes-ladders', tab: 'bfs', num: 6, title: 'Snakes and Ladders', difficulty: 'Medium',
+        time: 'O(n²)', space: 'O(n²)',
+        intuition: 'BFS from square 1 to n² rolling dice 1..6. Convert 1-based square s to Boustrophedon (zig-zag) board coordinates (r, c), teleporting if board[r][c] != -1.',
+        trick: 'For 0-based idx = s - 1: row_from_bottom, col = divmod(idx, n); if row_from_bottom % 2 == 1: col = n - 1 - col.',
+        code: `from collections import deque
+
+def snakesAndLadders(board: list[list[int]]) -> int:
+    n = len(board)
+    target = n * n
+
+    def get_pos(s: int) -> tuple[int, int]:
+        r_bot, c = divmod(s - 1, n)
+        if r_bot % 2 == 1:
+            c = n - 1 - c
+        return n - 1 - r_bot, c
+
+    q = deque([(1, 0)])
+    visited = {1}
+    while q:
+        curr, moves = q.popleft()
+        for step in range(1, 7):
+            nxt = curr + step
+            if nxt > target:
+                break
+            r, c = get_pos(nxt)
+            if board[r][c] != -1:
+                nxt = board[r][c]
+            if nxt == target:
+                return moves + 1
+            if nxt not in visited:
+                visited.add(nxt)
+                q.append((nxt, moves + 1))
+    return -1`
+      },
+
+      // ---------------- TAB 3: DFS (CONNECTIVITY) (12) ----------------
+      {
+        id: 'g7-islands-dfs', syncId: 'number-of-islands', crossRef: 'Also in BFS (Unweighted)',
+        tab: 'dfs', num: 7, title: 'Number of Islands (DFS)', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n) stack',
+        intuition: 'DFS flood-fill (synced with #1): whenever grid[r][c] == "1", increment count and recursively sink all 4-connected land neighbors.',
+        trick: 'Sinking in-place (grid[r][c] = "0") avoids allocating a separate visited set.',
+        code: `def numIslands(grid: list[list[str]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+
+    def dfs(r: int, c: int) -> None:
+        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != '1':
+            return
+        grid[r][c] = '0'
+        dfs(r + 1, c); dfs(r - 1, c)
+        dfs(r, c + 1); dfs(r, c - 1)
+
+    islands = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == '1':
+                islands += 1
+                dfs(r, c)
+    return islands`
+      },
+      {
+        id: 'g8-connected-components', tab: 'dfs', num: 8, title: 'Number of Connected Components in an Undirected Graph', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Build an undirected adjacency list. Loop through nodes 0..n-1; each unvisited node starts a DFS that marks its entire component.',
+        trick: 'Count how many times you initiate a fresh DFS.',
+        code: `from collections import defaultdict
+
+def countComponents(n: int, edges: list[list[int]]) -> int:
+    adj = defaultdict(list)
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    visited = set()
+    def dfs(u: int) -> None:
+        visited.add(u)
+        for v in adj[u]:
+            if v not in visited:
+                dfs(v)
+
+    comps = 0
+    for i in range(n):
+        if i not in visited:
+            comps += 1
+            dfs(i)
+    return comps`
+      },
+      {
+        id: 'g9-course-sched-dfs', syncId: 'course-schedule', crossRef: 'Also in Topological Sort',
+        tab: 'dfs', num: 9, title: 'Course Schedule (3-Color DFS)', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Courses can be finished iff the directed prerequisite graph has NO cycle. Use 3-color DFS (0=Unvisited, 1=Visiting, 2=Visited); hitting a color-1 node means a cycle.',
+        trick: 'Synced with #19 (Kahn\'s BFS) in Topological Sort.',
+        code: `from collections import defaultdict
+
+def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
+    adj = defaultdict(list)
+    for course, pre in prerequisites:
+        adj[pre].append(course)
+
+    color = [0] * numCourses  # 0=unvisited, 1=visiting, 2=done
+
+    def has_cycle(u: int) -> bool:
+        color[u] = 1
+        for v in adj[u]:
+            if color[v] == 1:
+                return True
+            if color[v] == 0 and has_cycle(v):
+                return True
+        color[u] = 2
+        return False
+
+    return not any(color[i] == 0 and has_cycle(i) for i in range(numCourses))`
+      },
+      {
+        id: 'g10-clone-graph', tab: 'dfs', num: 10, title: 'Clone Graph', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V)',
+        intuition: 'Keep a HashMap clones[old_node] = new_node. Before recursing on neighbors, insert the clone into clones to break cycles in undirected graphs.',
+        trick: 'Handle if not node: return None upfront.',
+        code: `def cloneGraph(node):
+    if not node:
+        return None
+    clones = {}
+
+    def dfs(curr):
+        if curr in clones:
+            return clones[curr]
+        copy = Node(curr.val)
+        clones[curr] = copy
+        for nei in curr.neighbors:
+            copy.neighbors.append(dfs(nei))
+        return copy
+
+    return dfs(node)`
+      },
+      {
+        id: 'g11-pacific-atlantic', tab: 'dfs', num: 11, title: 'Pacific Atlantic Water Flow', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Reverse the flow! Run DFS uphill (neighbor >= current) from all Pacific border cells and all Atlantic border cells. Return the intersection of both reachable sets.',
+        trick: 'Reversing flow from ocean borders turns O((mn)²) into O(mn).',
+        code: `def pacificAtlantic(heights: list[list[int]]) -> list[list[int]]:
+    rows, cols = len(heights), len(heights[0])
+    pac, atl = set(), set()
+
+    def dfs(r: int, c: int, seen: set, prev_h: int) -> None:
+        if (r, c) in seen or not (0 <= r < rows and 0 <= c < cols) or heights[r][c] < prev_h:
+            return
+        seen.add((r, c))
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            dfs(r + dr, c + dc, seen, heights[r][c])
+
+    for c in range(cols):
+        dfs(0, c, pac, 0)
+        dfs(rows - 1, c, atl, 0)
+    for r in range(rows):
+        dfs(r, 0, pac, 0)
+        dfs(r, cols - 1, atl, 0)
+
+    return [[r, c] for r, c in (pac & atl)]`
+      },
+      {
+        id: 'g12-surrounded-regions', tab: 'dfs', num: 12, title: 'Surrounded Regions', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Any "O" connected to the 4 borders cannot be captured. DFS from all border "O"s marking them safe ("S"), then flip remaining "O" -> "X" and "S" -> "O".',
+        trick: 'Solving the complement (finding UN-captured regions) is much simpler than checking surroundedness.',
+        code: `def solve(board: list[list[str]]) -> None:
+    rows, cols = len(board), len(board[0])
+
+    def dfs(r: int, c: int) -> None:
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != 'O':
+            return
+        board[r][c] = 'S'
+        dfs(r + 1, c); dfs(r - 1, c)
+        dfs(r, c + 1); dfs(r, c - 1)
+
+    for r in range(rows):
+        dfs(r, 0); dfs(r, cols - 1)
+    for c in range(cols):
+        dfs(0, c); dfs(rows - 1, c)
+
+    for r in range(rows):
+        for c in range(cols):
+            if board[r][c] == 'O': board[r][c] = 'X'
+            elif board[r][c] == 'S': board[r][c] = 'O'`
+      },
+      {
+        id: 'g13-graph-valid-tree', tab: 'dfs', num: 13, title: 'Graph Valid Tree', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'An undirected graph with n nodes is a valid tree iff: (1) len(edges) == n - 1, AND (2) all n nodes are connected (1 component).',
+        trick: 'Checking len(edges) == n - 1 first means you only need to verify len(visited) == n!',
+        code: `from collections import defaultdict
+
+def validTree(n: int, edges: list[list[int]]) -> bool:
+    if len(edges) != n - 1:
+        return False
+    adj = defaultdict(list)
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+
+    visited = set()
+    def dfs(u: int) -> None:
+        visited.add(u)
+        for v in adj[u]:
+            if v not in visited:
+                dfs(v)
+
+    dfs(0)
+    return len(visited) == n`
+      },
+      {
+        id: 'g14-keys-and-rooms', tab: 'dfs', num: 14, title: 'Keys and Rooms', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V)',
+        intuition: 'Simple reachability DFS starting from room 0. Return len(visited) == len(rooms).',
+        trick: 'Iterative stack avoids recursion depth concerns.',
+        code: `def canVisitAllRooms(rooms: list[list[int]]) -> bool:
+    visited = {0}
+    stack = [0]
+    while stack:
+        room = stack.pop()
+        for key in rooms[room]:
+            if key not in visited:
+                visited.add(key)
+                stack.append(key)
+    return len(visited) == len(rooms)`
+      },
+      {
+        id: 'g15-max-area-island', tab: 'dfs', num: 15, title: 'Max Area of Island', difficulty: 'Medium',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'DFS flood-fill returning 1 + sum of 4 neighbors\' areas. Track the maximum area across all cells.',
+        trick: 'Mark grid[r][c] = 0 immediately upon entering dfs.',
+        code: `def maxAreaOfIsland(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+
+    def dfs(r: int, c: int) -> int:
+        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] == 0:
+            return 0
+        grid[r][c] = 0
+        return 1 + dfs(r+1, c) + dfs(r-1, c) + dfs(r, c+1) + dfs(r, c-1)
+
+    return max((dfs(r, c) for r in range(rows) for c in range(cols)), default=0)`
+      },
+      {
+        id: 'g16-all-paths-dag', tab: 'dfs', num: 16, title: 'All Paths From Source to Target', difficulty: 'Medium',
+        time: 'O(2^V · V)', space: 'O(V)',
+        intuition: 'Backtracking DFS on a DAG from node 0 to n - 1. No visited set needed because a DAG has no cycles.',
+        trick: 'Always snapshot path[:] when u == target.',
+        code: `def allPathsSourceTarget(graph: list[list[int]]) -> list[list[int]]:
+    target = len(graph) - 1
+    res, path = [], [0]
+
+    def dfs(u: int) -> None:
+        if u == target:
+            res.append(path[:])
+            return
+        for v in graph[u]:
+            path.append(v)
+            dfs(v)
+            path.pop()
+
+    dfs(0)
+    return res`
+      },
+      {
+        id: 'g17-bipartite', tab: 'dfs', num: 17, title: 'Is Graph Bipartite?', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V)',
+        intuition: '2-coloring DFS: assign alternating colors (1 and -1) to neighbors. If any neighbor already has the same color, the graph contains an odd cycle and is not bipartite.',
+        trick: 'Loop over all nodes 0..n-1 because the graph may be disconnected.',
+        code: `def isBipartite(graph: list[list[int]]) -> bool:
+    color = [0] * len(graph)
+
+    def dfs(u: int, c: int) -> bool:
+        color[u] = c
+        for v in graph[u]:
+            if color[v] == c:
+                return False
+            if color[v] == 0 and not dfs(v, -c):
+                return False
+        return True
+
+    return all(dfs(i, 1) for i in range(len(graph)) if color[i] == 0)`
+      },
+      {
+        id: 'g18-redundant-dfs', syncId: 'redundant-connection', crossRef: 'Also in MST / Union-Find',
+        tab: 'dfs', num: 18, title: 'Redundant Connection (DFS Cycle Check)', difficulty: 'Medium',
+        time: 'O(V²)', space: 'O(V)',
+        intuition: 'Add edges one by one. Before adding (u, v), run DFS to check if v is already reachable from u; if so, (u, v) completes a cycle and is the redundant edge.',
+        trick: 'See #27 in MST / Union-Find for the optimal O(V · α(V)) DSU solution!',
+        code: `from collections import defaultdict
+
+def findRedundantConnection(edges: list[list[int]]) -> list[int]:
+    adj = defaultdict(list)
+
+    def can_reach(u: int, target: int, seen: set) -> bool:
+        if u == target:
+            return True
+        seen.add(u)
+        return any(v not in seen and can_reach(v, target, seen) for v in adj[u])
+
+    for u, v in edges:
+        if u in adj and v in adj and can_reach(u, v, set()):
+            return [u, v]
+        adj[u].append(v)
+        adj[v].append(u)
+    return []`
+      },
+
+      // ---------------- TAB 4: TOPOLOGICAL SORT (7) ----------------
+      {
+        id: 'g19-course-sched-topo', syncId: 'course-schedule', crossRef: 'Also in DFS (Connectivity)',
+        tab: 'topo', num: 19, title: 'Course Schedule (Kahn\'s BFS)', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Compute in_degree for each course. Enqueue all 0-indegree courses and peel them off; return visited == numCourses.',
+        trick: 'Synced with #9 (3-Color DFS).',
+        code: `from collections import deque, defaultdict
+
+def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
+    adj = defaultdict(list)
+    indeg = [0] * numCourses
+    for c, pre in prerequisites:
+        adj[pre].append(c)
+        indeg[c] += 1
+
+    q = deque([i for i in range(numCourses) if indeg[i] == 0])
+    taken = 0
+    while q:
+        u = q.popleft()
+        taken += 1
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return taken == numCourses`
+      },
+      {
+        id: 'g20-course-sched-ii', tab: 'topo', num: 20, title: 'Course Schedule II', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Same Kahn\'s BFS as Course Schedule, recording each popped course into order[]. Return order if len(order) == numCourses else [].',
+        trick: 'Edge direction is pre -> course.',
+        code: `from collections import deque, defaultdict
+
+def findOrder(numCourses: int, prerequisites: list[list[int]]) -> list[int]:
+    adj = defaultdict(list)
+    indeg = [0] * numCourses
+    for c, pre in prerequisites:
+        adj[pre].append(c)
+        indeg[c] += 1
+
+    q = deque([i for i in range(numCourses) if indeg[i] == 0])
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == numCourses else []`
+      },
+      {
+        id: 'g21-alien-dict', tab: 'topo', num: 21, title: 'Alien Dictionary', difficulty: 'Hard',
+        time: 'O(C)', space: 'O(1) (<= 26 chars)',
+        intuition: 'Compare adjacent words to find the first differing character (c1 -> c2). Build the directed graph over all unique letters and run Kahn\'s topological sort.',
+        trick: 'Edge case: if len(w1) > len(w2) and w1.startswith(w2), the ordering is invalid -> return ""!',
+        code: `from collections import deque, defaultdict
+
+def alienOrder(words: list[str]) -> str:
+    adj = defaultdict(set)
+    indeg = {ch: 0 for w in words for ch in w}
+
+    for w1, w2 in zip(words, words[1:]):
+        if len(w1) > len(w2) and w1.startswith(w2):
+            return ""
+        for c1, c2 in zip(w1, w2):
+            if c1 != c2:
+                if c2 not in adj[c1]:
+                    adj[c1].add(c2)
+                    indeg[c2] += 1
+                break
+
+    q = deque([c for c, d in indeg.items() if d == 0])
+    res = []
+    while q:
+        u = q.popleft()
+        res.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return "".join(res) if len(res) == len(indeg) else ""`
+      },
+      {
+        id: 'g22-mht', tab: 'topo', num: 22, title: 'Minimum Height Trees', difficulty: 'Medium',
+        time: 'O(V)', space: 'O(V)',
+        intuition: 'Peel leaf nodes (degree == 1) layer by layer like Kahn\'s algorithm until <= 2 centroid nodes remain—those are the MHT roots!',
+        trick: 'A tree has at most 2 centroids. Handle n <= 2 immediately by returning list(range(n)).',
+        code: `from collections import deque, defaultdict
+
+def findMinHeightTrees(n: int, edges: list[list[int]]) -> list[int]:
+    if n <= 2:
+        return list(range(n))
+    adj = defaultdict(set)
+    for u, v in edges:
+        adj[u].add(v)
+        adj[v].add(u)
+
+    leaves = deque([i for i in range(n) if len(adj[i]) == 1])
+    rem = n
+    while rem > 2:
+        rem -= len(leaves)
+        for _ in range(len(leaves)):
+            leaf = leaves.popleft()
+            nei = adj[leaf].pop()
+            adj[nei].remove(leaf)
+            if len(adj[nei]) == 1:
+                leaves.append(nei)
+    return list(leaves)`
+      },
+      {
+        id: 'g23-seq-reconstruction', tab: 'topo', num: 23, title: 'Sequence Reconstruction', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'A topological order is UNIQUE iff at every step of Kahn\'s BFS, len(q) == 1. Verify the resulting unique order equals nums.',
+        trick: 'Nodes are 1-indexed [1..n].',
+        code: `from collections import deque, defaultdict
+
+def sequenceReconstruction(nums: list[int], sequences: list[list[int]]) -> bool:
+    n = len(nums)
+    adj = defaultdict(list)
+    indeg = {i: 0 for i in range(1, n + 1)}
+
+    for seq in sequences:
+        for u, v in zip(seq, seq[1:]):
+            adj[u].append(v)
+            indeg[v] += 1
+
+    q = deque([u for u, d in indeg.items() if d == 0])
+    order = []
+    while q:
+        if len(q) > 1:
+            return False  # Not unique!
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order == nums`
+      },
+      {
+        id: 'g24-parallel-courses', tab: 'topo', num: 24, title: 'Parallel Courses', difficulty: 'Medium',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Level-by-level Kahn\'s BFS: each BFS wave represents 1 semester where all available 0-indegree courses are taken in parallel.',
+        trick: 'Return semesters if taken == n else -1.',
+        code: `from collections import deque, defaultdict
+
+def minimumSemesters(n: int, relations: list[list[int]]) -> int:
+    adj = defaultdict(list)
+    indeg = [0] * (n + 1)
+    for pre, nxt in relations:
+        adj[pre].append(nxt)
+        indeg[nxt] += 1
+
+    q = deque([i for i in range(1, n + 1) if indeg[i] == 0])
+    semesters = taken = 0
+    while q:
+        semesters += 1
+        for _ in range(len(q)):
+            u = q.popleft()
+            taken += 1
+            for v in adj[u]:
+                indeg[v] -= 1
+                if indeg[v] == 0:
+                    q.append(v)
+    return semesters if taken == n else -1`
+      },
+      {
+        id: 'g25-sort-items-groups', tab: 'topo', num: 25, title: 'Sort Items by Groups Respecting Dependencies', difficulty: 'Hard',
+        time: 'O(V + E)', space: 'O(V + E)',
+        intuition: 'Assign each ungrouped item (-1) its own unique group ID. Run TWO topological sorts: one on items, one on groups. Bucket sorted items by group, then flatten in sorted group order.',
+        trick: 'Reusable helper topo(nodes, adj, indeg) keeps this Hard problem super clean.',
+        code: `from collections import deque, defaultdict
+
+def sortItems(n: int, m: int, group: list[int], beforeItems: list[list[int]]) -> list[int]:
+    for i in range(n):
+        if group[i] == -1:
+            group[i] = m
+            m += 1
+
+    item_adj, item_indeg = defaultdict(list), [0] * n
+    grp_adj, grp_indeg = defaultdict(list), [0] * m
+
+    for curr in range(n):
+        for prev in beforeItems[curr]:
+            item_adj[prev].append(curr)
+            item_indeg[curr] += 1
+            if group[prev] != group[curr]:
+                grp_adj[group[prev]].append(group[curr])
+                grp_indeg[group[curr]] += 1
+
+    def topo(count: int, adj, indeg) -> list[int]:
+        q = deque([i for i in range(count) if indeg[i] == 0])
+        res = []
+        while q:
+            u = q.popleft()
+            res.append(u)
+            for v in adj[u]:
+                indeg[v] -= 1
+                if indeg[v] == 0:
+                    q.append(v)
+        return res if len(res) == count else []
+
+    item_order = topo(n, item_adj, item_indeg)
+    grp_order = topo(m, grp_adj, grp_indeg)
+    if not item_order or not grp_order:
+        return []
+
+    grouped = defaultdict(list)
+    for item in item_order:
+        grouped[group[item]].append(item)
+
+    return [item for g in grp_order for item in grouped[g]]`
+      },
+
+      // ---------------- TAB 5: MST / UNION-FIND (7) ----------------
+      {
+        id: 'g26-num-provinces', tab: 'dsu', num: 26, title: 'Number of Provinces', difficulty: 'Medium',
+        time: 'O(n² · α(n))', space: 'O(n)',
+        intuition: 'Start with provinces = n. For every upper-triangle pair (i, j) where isConnected[i][j] == 1, union(i, j); each successful merge decrements provinces by 1.',
+        trick: 'Only scan j in range(i + 1, n) since the matrix is symmetric.',
+        code: `def findCircleNum(isConnected: list[list[int]]) -> int:
+    n = len(isConnected)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    provinces = n
+    for i in range(n):
+        for j in range(i + 1, n):
+            if isConnected[i][j] == 1:
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[rj] = ri
+                    provinces -= 1
+    return provinces`
+      },
+      {
+        id: 'g27-redundant-dsu', syncId: 'redundant-connection', crossRef: 'Also in DFS (Connectivity)',
+        tab: 'dsu', num: 27, title: 'Redundant Connection (Union-Find)', difficulty: 'Medium',
+        time: 'O(V · α(V))', space: 'O(V)',
+        intuition: 'Process edges in order. The first edge (u, v) whose endpoints already share the same DSU root forms a cycle and is the answer.',
+        trick: 'Synced with #18 (DFS). Nodes are 1-indexed so allocate parent of size n + 1.',
+        code: `def findRedundantConnection(edges: list[list[int]]) -> list[int]:
+    parent = list(range(len(edges) + 1))
+
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    for u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru == rv:
+            return [u, v]
+        parent[rv] = ru
+    return []`
+      },
+      {
+        id: 'g28-min-cost-points', tab: 'dsu', num: 28, title: 'Min Cost to Connect All Points', difficulty: 'Medium',
+        time: 'O(n² log n)', space: 'O(n²)',
+        intuition: 'Kruskal\'s MST: generate all pairwise Manhattan-distance edges, sort by cost, and union until n - 1 edges are accepted.',
+        trick: 'Break early once edges_used == n - 1.',
+        code: `def minCostConnectPoints(points: list[list[int]]) -> int:
+    n = len(points)
+    edges = []
+    for i in range(n):
+        x1, y1 = points[i]
+        for j in range(i + 1, n):
+            x2, y2 = points[j]
+            edges.append((abs(x1 - x2) + abs(y1 - y2), i, j))
+    edges.sort()
+
+    parent = list(range(n))
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    cost = used = 0
+    for w, u, v in edges:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[rv] = ru
+            cost += w
+            used += 1
+            if used == n - 1:
+                break
+    return cost`
+      },
+      {
+        id: 'g29-network-connected', tab: 'dsu', num: 29, title: 'Number of Operations to Make Network Connected', difficulty: 'Medium',
+        time: 'O(E · α(V))', space: 'O(V)',
+        intuition: 'You need at least n - 1 total cables. If len(connections) < n - 1, return -1. Otherwise, count connected components C with DSU; you need exactly C - 1 cable moves.',
+        trick: 'Early length check guarantees enough redundant cables exist.',
+        code: `def makeConnected(n: int, connections: list[list[int]]) -> int:
+    if len(connections) < n - 1:
+        return -1
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    comps = n
+    for u, v in connections:
+        ru, rv = find(u), find(v)
+        if ru != rv:
+            parent[rv] = ru
+            comps -= 1
+    return comps - 1`
+      },
+      {
+        id: 'g30-accounts-merge', tab: 'dsu', num: 30, title: 'Accounts Merge', difficulty: 'Medium',
+        time: 'O(N log N)', space: 'O(N)',
+        intuition: 'Map each email to the first account index that owns it. If an email was already seen in account prev, union(curr, prev). Finally group all emails by find(account_idx) and sort.',
+        trick: 'Unioning account indices (integers) is cleaner and faster than unioning email strings.',
+        code: `from collections import defaultdict
+
+def accountsMerge(accounts: list[list[str]]) -> list[list[str]]:
+    parent = list(range(len(accounts)))
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    email_owner = {}
+    for i, acc in enumerate(accounts):
+        for email in acc[1:]:
+            if email in email_owner:
+                parent[find(i)] = find(email_owner[email])
+            else:
+                email_owner[email] = i
+
+    groups = defaultdict(list)
+    for email, owner in email_owner.items():
+        groups[find(owner)].append(email)
+
+    return [[accounts[i][0]] + sorted(emails) for i, emails in groups.items()]`
+      },
+      {
+        id: 'g31-equality-equations', tab: 'dsu', num: 31, title: 'Satisfiability of Equality Equations', difficulty: 'Medium',
+        time: 'O(N · α(26))', space: 'O(1)',
+        intuition: 'Two-pass DSU over 26 lowercase letters: Pass 1 unions all "a==b" pairs. Pass 2 checks every "a!=b" pair—if find(a) == find(b), return False.',
+        trick: 'Always process ALL "==" equations before checking any "!=" equations.',
+        code: `def equationsPossible(equations: list[str]) -> bool:
+    parent = list(range(26))
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    for eq in equations:
+        if eq[1] == '=':
+            u, v = ord(eq[0]) - 97, ord(eq[3]) - 97
+            parent[find(u)] = find(v)
+
+    for eq in equations:
+        if eq[1] == '!':
+            u, v = ord(eq[0]) - 97, ord(eq[3]) - 97
+            if find(u) == find(v):
+                return False
+    return True`
+      },
+      {
+        id: 'g32-swim-dsu', syncId: 'swim-in-rising-water', crossRef: 'Also in Dijkstra (Weighted)',
+        tab: 'dsu', num: 32, title: 'Swim in Rising Water (DSU Sorted Cells)', difficulty: 'Hard',
+        time: 'O(n² log n)', space: 'O(n²)',
+        intuition: 'Sort all grid cells by elevation t. As water rises to t, union cell (r, c) with already-submerged neighbors (<= t). The moment find(0) == find(n²-1), return t!',
+        trick: 'Synced with #36 (Min-Heap Dijkstra).',
+        code: `def swimInWater(grid: list[list[int]]) -> int:
+    n = len(grid)
+    parent = list(range(n * n))
+    def find(x: int) -> int:
+        if parent[x] != x:
+            parent[x] = find(parent[x])
+        return parent[x]
+
+    cells = sorted((grid[r][c], r, c) for r in range(n) for c in range(n))
+    for t, r, c in cells:
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] <= t:
+                parent[find(r * n + c)] = find(nr * n + nc)
+        if find(0) == find(n * n - 1):
+            return t
+    return 0`
+      },
+
+      // ---------------- TAB 6: DIJKSTRA (WEIGHTED) (7) ----------------
+      {
+        id: 'g33-network-delay-dijk', syncId: 'network-delay-time', crossRef: 'Also in Bellman-Ford',
+        tab: 'dijkstra', num: 33, title: 'Network Delay Time (Dijkstra)', difficulty: 'Medium',
+        time: 'O(E log V)', space: 'O(V + E)',
+        intuition: 'Run Dijkstra from source k with a min-heap (time, node). The answer is max(dist[1..n]), or -1 if any node remains unreachable.',
+        trick: 'Synced with #41 (Bellman-Ford variant). Nodes are 1-indexed.',
+        code: `import heapq
+from collections import defaultdict
+
+def networkDelayTime(times: list[list[int]], n: int, k: int) -> int:
+    adj = defaultdict(list)
+    for u, v, w in times:
+        adj[u].append((v, w))
+
+    dist = [float('inf')] * (n + 1)
+    dist[k] = 0
+    pq = [(0, k)]
+
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+
+    ans = max(dist[1:])
+    return -1 if ans == float('inf') else ans`
+      },
+      {
+        id: 'g34-min-effort', tab: 'dijkstra', num: 34, title: 'Path With Minimum Effort', difficulty: 'Medium',
+        time: 'O(m·n log(m·n))', space: 'O(m · n)',
+        intuition: 'Minimax Dijkstra: path cost is max(|h[u] - h[v]|) along the path instead of sum. Pop the cell with smallest effort from heapq and return immediately when reaching (rows-1, cols-1).',
+        trick: 'Because effort is non-decreasing along any path, the first time (rows-1, cols-1) is popped is guaranteed optimal.',
+        code: `import heapq
+
+def minimumEffortPath(heights: list[list[int]]) -> int:
+    rows, cols = len(heights), len(heights[0])
+    effort = [[float('inf')] * cols for _ in range(rows)]
+    effort[0][0] = 0
+    pq = [(0, 0, 0)]  # (effort, r, c)
+
+    while pq:
+        eff, r, c = heapq.heappop(pq)
+        if r == rows - 1 and c == cols - 1:
+            return eff
+        if eff > effort[r][c]:
+            continue
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols:
+                neff = max(eff, abs(heights[nr][nc] - heights[r][c]))
+                if neff < effort[nr][nc]:
+                    effort[nr][nc] = neff
+                    heapq.heappush(pq, (neff, nr, nc))
+    return 0`
+      },
+      {
+        id: 'g35-cheapest-flights-dijk', syncId: 'cheapest-flights-k-stops', crossRef: 'Also in Bellman-Ford',
+        tab: 'dijkstra', num: 35, title: 'Cheapest Flights Within K Stops (Modified Dijkstra)', difficulty: 'Medium',
+        time: 'O(E · K log(V · K))', space: 'O(V + E)',
+        intuition: 'Track min_stops[node] instead of just min_cost: a slightly more expensive path with FEWER stops might still reach dst within K stops! Skip if stops > k + 1 or stops >= min_stops[u].',
+        trick: 'Synced with #40 (Bellman-Ford K+1 passes).',
+        code: `import heapq
+from collections import defaultdict
+
+def findCheapestPrice(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:
+    adj = defaultdict(list)
+    for u, v, w in flights:
+        adj[u].append((v, w))
+
+    pq = [(0, src, 0)]  # (cost, city, stops_used)
+    min_stops = [float('inf')] * n
+
+    while pq:
+        cost, u, stops = heapq.heappop(pq)
+        if u == dst:
+            return cost
+        if stops > k or stops >= min_stops[u]:
+            continue
+        min_stops[u] = stops
+        for v, w in adj[u]:
+            heapq.heappush(pq, (cost + w, v, stops + 1))
+    return -1`
+      },
+      {
+        id: 'g36-swim-dijk', syncId: 'swim-in-rising-water', crossRef: 'Also in MST / Union-Find',
+        tab: 'dijkstra', num: 36, title: 'Swim in Rising Water (Min-Heap Dijkstra)', difficulty: 'Hard',
+        time: 'O(n² log n)', space: 'O(n²)',
+        intuition: 'Minimax Dijkstra from (0, 0) to (n-1, n-1) where cost is max elevation seen so far. Pop smallest elevation from heapq and return when reaching bottom-right.',
+        trick: 'Synced with #32 (DSU).',
+        code: `import heapq
+
+def swimInWater(grid: list[list[int]]) -> int:
+    n = len(grid)
+    pq = [(grid[0][0], 0, 0)]
+    seen = {(0, 0)}
+
+    while pq:
+        t, r, c = heapq.heappop(pq)
+        if r == n - 1 and c == n - 1:
+            return t
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < n and 0 <= nc < n and (nr, nc) not in seen:
+                seen.add((nr, nc))
+                heapq.heappush(pq, (max(t, grid[nr][nc]), nr, nc))
+    return 0`
+      },
+      {
+        id: 'g37-maze-ii', tab: 'dijkstra', num: 37, title: 'The Maze II', difficulty: 'Medium',
+        time: 'O(m·n log(m·n))', space: 'O(m · n)',
+        intuition: 'Each roll in one of 4 directions travels until hitting a wall, creating a weighted edge of length steps. Run Dijkstra over stopping positions.',
+        trick: 'Count steps inside the while loop before pushing (d + steps, nr, nc).',
+        code: `import heapq
+
+def shortestDistance(maze: list[list[int]], start: list[int], destination: list[int]) -> int:
+    rows, cols = len(maze), len(maze[0])
+    dist = [[float('inf')] * cols for _ in range(rows)]
+    dist[start[0]][start[1]] = 0
+    pq = [(0, start[0], start[1])]
+
+    while pq:
+        d, r, c = heapq.heappop(pq)
+        if [r, c] == destination:
+            return d
+        if d > dist[r][c]:
+            continue
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc, steps = r, c, 0
+            while 0 <= nr + dr < rows and 0 <= nc + dc < cols and maze[nr + dr][nc + dc] == 0:
+                nr += dr
+                nc += dc
+                steps += 1
+            if d + steps < dist[nr][nc]:
+                dist[nr][nc] = d + steps
+                heapq.heappush(pq, (d + steps, nr, nc))
+    return -1`
+      },
+      {
+        id: 'g38-max-prob', tab: 'dijkstra', num: 38, title: 'Path with Maximum Probability', difficulty: 'Medium',
+        time: 'O(E log V)', space: 'O(V + E)',
+        intuition: 'Max-Heap Dijkstra: negate probabilities (-prob) in Python\'s min-heap heapq and multiply along edges. Because 0 <= p <= 1, multiplying never increases probability.',
+        trick: 'Return 0.0 if end_node is unreachable.',
+        code: `import heapq
+from collections import defaultdict
+
+def maxProbability(n: int, edges: list[list[int]], succProb: list[float], start: int, end: int) -> float:
+    adj = defaultdict(list)
+    for (u, v), p in zip(edges, succProb):
+        adj[u].append((v, p))
+        adj[v].append((u, p))
+
+    best = [0.0] * n
+    best[start] = 1.0
+    pq = [(-1.0, start)]
+
+    while pq:
+        neg_p, u = heapq.heappop(pq)
+        p = -neg_p
+        if u == end:
+            return p
+        if p < best[u]:
+            continue
+        for v, w in adj[u]:
+            if p * w > best[v]:
+                best[v] = p * w
+                heapq.heappush(pq, (-best[v], v))
+    return 0.0`
+      },
+      {
+        id: 'g39-min-cost-valid-path', tab: 'dijkstra', num: 39, title: 'Minimum Cost to Make at Least One Valid Path in a Grid (0-1 BFS)', difficulty: 'Hard',
+        time: 'O(m · n)', space: 'O(m · n)',
+        intuition: 'Moving in the cell\'s arrow direction costs 0; changing the arrow to any other direction costs 1. Use 0-1 BFS with collections.deque: appendleft for cost 0, append for cost 1!',
+        trick: '0-1 BFS eliminates the log(mn) heap factor of Dijkstra for strict O(m · n) time.',
+        code: `from collections import deque
+
+def minCost(grid: list[list[int]]) -> int:
+    rows, cols = len(grid), len(grid[0])
+    # 1: right, 2: left, 3: down, 4: up
+    dirs = [(1, 0, 1), (2, 0, -1), (3, 1, 0), (4, -1, 0)]
+    dist = [[float('inf')] * cols for _ in range(rows)]
+    dist[0][0] = 0
+    dq = deque([(0, 0)])
+
+    while dq:
+        r, c = dq.popleft()
+        for code, dr, dc in dirs:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols:
+                w = 0 if grid[r][c] == code else 1
+                if dist[r][c] + w < dist[nr][nc]:
+                    dist[nr][nc] = dist[r][c] + w
+                    if w == 0:
+                        dq.appendleft((nr, nc))
+                    else:
+                        dq.append((nr, nc))
+    return dist[rows - 1][cols - 1]`
+      },
+
+      // ---------------- TAB 7: BELLMAN-FORD (3) ----------------
+      {
+        id: 'g40-cheapest-flights-bf', syncId: 'cheapest-flights-k-stops', crossRef: 'Also in Dijkstra (Weighted)',
+        tab: 'bellman', num: 40, title: 'Cheapest Flights Within K Stops (Bellman-Ford)', difficulty: 'Medium',
+        time: 'O(K · E)', space: 'O(V)',
+        intuition: 'Run exactly K + 1 relaxation passes over all flights. Snapshot prev = dist[:] at the start of each pass so each pass uses at most 1 additional flight edge.',
+        trick: 'Without copying prev = dist[:], a single pass could chain multiple flights and violate the K-stops limit!',
+        code: `def findCheapestPrice(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:
+    dist = [float('inf')] * n
+    dist[src] = 0
+
+    for _ in range(k + 1):
+        nxt = dist[:]  # Snapshot prevents chaining > 1 edge per pass
+        for u, v, w in flights:
+            if dist[u] != float('inf') and dist[u] + w < nxt[v]:
+                nxt[v] = dist[u] + w
+        dist = nxt
+
+    return -1 if dist[dst] == float('inf') else dist[dst]`
+      },
+      {
+        id: 'g41-network-delay-bf', syncId: 'network-delay-time', crossRef: 'Also in Dijkstra (Weighted)',
+        tab: 'bellman', num: 41, title: 'Network Delay Time (Bellman-Ford variant)', difficulty: 'Medium',
+        time: 'O(V · E)', space: 'O(V)',
+        intuition: 'Relax all directed edges n - 1 times (synced with #33). Stop early if a full pass makes zero relaxations.',
+        trick: 'Early-exit changed flag often finishes in far fewer than n - 1 passes.',
+        code: `def networkDelayTime_bf(times: list[list[int]], n: int, k: int) -> int:
+    dist = [float('inf')] * (n + 1)
+    dist[k] = 0
+
+    for _ in range(n - 1):
+        changed = False
+        for u, v, w in times:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                changed = True
+        if not changed:
+            break
+
+    ans = max(dist[1:])
+    return -1 if ans == float('inf') else ans`
+      },
+      {
+        id: 'g42-neg-cycle-detect', tab: 'bellman', num: 42, title: 'Negative Weight Cycle Detection', difficulty: 'Medium',
+        time: 'O(V · E)', space: 'O(V)',
+        intuition: 'After V - 1 Bellman-Ford passes, every shortest simple path is finalized. Run one extra Vth pass: if ANY edge can still be relaxed, a negative-weight cycle exists!',
+        trick: 'Initialize dist = [0] * n (super-source) if you want to detect a negative cycle in ANY disconnected component.',
+        code: `def hasNegativeCycle(n: int, edges: list[tuple[int, int, int]]) -> bool:
+    # Seed all distances to 0 (virtual super-source) to cover disconnected components
+    dist = [0] * n
+
+    for step in range(n):
+        updated = False
+        for u, v, w in edges:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                updated = True
+                if step == n - 1:
+                    return True  # Still relaxing on Vth pass -> Negative Cycle!
+        if not updated:
+            break
+    return False`
+      },
+
+      // ---------------- TAB 8: FLOYD-WARSHALL (3) ----------------
+      {
+        id: 'g43-find-city-threshold', tab: 'floyd', num: 43, title: 'Find the City With the Smallest Number of Neighbors at a Threshold Distance', difficulty: 'Medium',
+        time: 'O(n³)', space: 'O(n²)',
+        intuition: 'Run Floyd-Warshall to get all-pairs shortest distances dist[i][j]. For each city i, count how many j != i have dist[i][j] <= distanceThreshold; break ties by choosing the larger city index.',
+        trick: 'Using <= when comparing count <= min_cnt naturally breaks ties in favor of the greatest city index.',
+        code: `def findTheCity(n: int, edges: list[list[int]], distanceThreshold: int) -> int:
+    dist = [[float('inf')] * n for _ in range(n)]
+    for i in range(n):
+        dist[i][i] = 0
+    for u, v, w in edges:
+        dist[u][v] = dist[v][u] = w
+
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if dist[i][k] + dist[k][j] < dist[i][j]:
+                    dist[i][j] = dist[i][k] + dist[k][j]
+
+    best_city, min_cnt = -1, n + 1
+    for i in range(n):
+        cnt = sum(1 for j in range(n) if i != j and dist[i][j] <= distanceThreshold)
+        if cnt <= min_cnt:
+            min_cnt = cnt
+            best_city = i
+    return best_city`
+      },
+      {
+        id: 'g44-course-sched-iv', tab: 'floyd', num: 44, title: 'Course Schedule IV', difficulty: 'Medium',
+        time: 'O(n³ + Q)', space: 'O(n²)',
+        intuition: 'Boolean Floyd-Warshall (transitive closure): reachable[i][j] |= reachable[i][k] and reachable[k][j]. Answer each query in O(1).',
+        trick: 'Great example of Floyd-Warshall with boolean OR/AND instead of min/+.',
+        code: `def checkIfPrerequisite(numCourses: int, prerequisites: list[list[int]], queries: list[list[int]]) -> list[bool]:
+    reach = [[False] * numCourses for _ in range(numCourses)]
+    for u, v in prerequisites:
+        reach[u][v] = True
+
+    for k in range(numCourses):
+        for i in range(numCourses):
+            if not reach[i][k]:
+                continue
+            for j in range(numCourses):
+                if reach[k][j]:
+                    reach[i][j] = True
+
+    return [reach[u][v] for u, v in queries]`
+      },
+      {
+        id: 'g45-evaluate-division', tab: 'floyd', num: 45, title: 'Evaluate Division', difficulty: 'Medium',
+        time: 'O(V³ + Q)', space: 'O(V²)',
+        intuition: 'Multiplicative Floyd-Warshall: store dist[a][b] = val and dist[b][a] = 1/val. For every intermediate k, if dist[i][k] and dist[k][j] exist, set dist[i][j] = dist[i][k] * dist[k][j].',
+        trick: 'Using nested defaultdict(dict) handles arbitrary variable names cleanly.',
+        code: `from collections import defaultdict
+
+def calcEquation(equations: list[list[str]], values: list[float], queries: list[list[str]]) -> list[float]:
+    dist = defaultdict(dict)
+    for (a, b), val in zip(equations, values):
+        dist[a][a] = dist[b][b] = 1.0
+        dist[a][b] = val
+        dist[b][a] = 1.0 / val
+
+    nodes = list(dist.keys())
+    for k in nodes:
+        for i in nodes:
+            if k not in dist[i]:
+                continue
+            for j in nodes:
+                if j in dist[k] and j not in dist[i]:
+                    dist[i][j] = dist[i][k] * dist[k][j]
+
+    return [dist[a].get(b, -1.0) for a, b in queries]`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INLINE SVG GRAPH RENDERER & 7 VISUALIZER STEP GENERATORS
+    // =========================================================================
+    function renderSvgGraph(nodes, edges, opts = {}) {
+      const width = opts.width || 440;
+      const height = opts.height || 200;
+      const directed = !!opts.directed;
+      const nodeMap = {};
+      nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      const defs = directed ? `
+        <defs>
+          <marker id="arr-def" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+          </marker>
+          <marker id="arr-cyan" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+          </marker>
+          <marker id="arr-em" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+          </marker>
+          <marker id="arr-rose" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+          </marker>
+        </defs>
+      ` : '';
+
+      const edgeSvg = edges.map(e => {
+        const a = nodeMap[e.u], b = nodeMap[e.v];
+        if (!a || !b) return '';
+        const key = `${e.u}-${e.v}`;
+        const isEm = opts.emEdges && opts.emEdges.includes(key);
+        const isCyan = opts.cyanEdges && opts.cyanEdges.includes(key);
+        const isRose = opts.roseEdges && opts.roseEdges.includes(key);
+
+        let stroke = '#334155', sw = 2, marker = directed ? 'url(#arr-def)' : '';
+        if (isRose)      { stroke = '#f43f5e'; sw = 3; marker = directed ? 'url(#arr-rose)' : ''; }
+        else if (isCyan) { stroke = '#22d3ee'; sw = 3; marker = directed ? 'url(#arr-cyan)' : ''; }
+        else if (isEm)   { stroke = '#34d399'; sw = 3; marker = directed ? 'url(#arr-em)' : ''; }
+
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 7;
+        const wLabel = e.w !== undefined
+          ? `<rect x="${mx - 12}" y="${my - 9}" width="24" height="14" rx="4" fill="#0b0f17" opacity="0.88" />
+             <text x="${mx}" y="${my + 2}" text-anchor="middle" fill="${isRose ? '#fda4af' : isEm ? '#6ee7b7' : '#fbbf24'}" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="600">${e.w}</text>`
+          : '';
+
+        return `
+          <g class="svg-el">
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${sw}" ${marker ? `marker-end="${marker}"` : ''} />
+            ${wLabel}
+          </g>
+        `;
+      }).join('');
+
+      const nodeSvg = nodes.map(n => {
+        const isActive = opts.active === n.id;
+        const isEm = opts.emerald && opts.emerald.includes(n.id);
+        const isAmb = opts.amber && opts.amber.includes(n.id);
+        const isRose = opts.rose && opts.rose.includes(n.id);
+        const isVis = opts.visited && opts.visited.includes(n.id);
+
+        let fill = '#111827', stroke = '#334155', textFill = '#e2e8f0';
+        if (isRose)        { fill = '#4c0519'; stroke = '#f43f5e'; textFill = '#fecdd3'; }
+        else if (isActive) { fill = '#083344'; stroke = '#22d3ee'; textFill = '#ecfeff'; }
+        else if (isAmb)    { fill = '#451a03'; stroke = '#fbbf24'; textFill = '#fef3c7'; }
+        else if (isEm)     { fill = '#064e3b'; stroke = '#34d399'; textFill = '#d1fae5'; }
+        else if (isVis)    { fill = '#1e1b4b'; stroke = '#818cf8'; textFill = '#e0e7ff'; }
+
+        const badge = opts.badges && opts.badges[n.id]
+          ? `<text x="${n.x}" y="${n.y - 23}" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">${escapeHtml(opts.badges[n.id])}</text>`
+          : '';
+
+        return `
+          <g class="svg-el">
+            <circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${isActive || isRose || isEm ? 2.5 : 1.8}" />
+            <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" fill="${textFill}" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(n.label)}</text>
+            ${badge}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full overflow-x-auto flex justify-center">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-[460px] h-auto select-none">
+            ${defs}${edgeSvg}${nodeSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildVisualizerData(tab) {
+      // 1. BFS (Unweighted): 6-node graph 0..5, shortest path 0 -> 5
+      if (tab === 'bfs') {
+        const nodes = [
+          { id: 0, label: '0', x: 60,  y: 100 },
+          { id: 1, label: '1', x: 165, y: 42  },
+          { id: 2, label: '2', x: 165, y: 158 },
+          { id: 3, label: '3', x: 285, y: 42  },
+          { id: 4, label: '4', x: 285, y: 158 },
+          { id: 5, label: '5', x: 385, y: 100 }
+        ];
+        const edges = [{u:0,v:1},{u:0,v:2},{u:1,v:3},{u:2,v:4},{u:3,v:5},{u:4,v:5},{u:1,v:2}];
+        const steps = [
+          { nodes, edges, active: 0, emerald: [0], badges: {0:'d=0'}, vars: { queue: '[0]', dist: '{0:0}' }, msg: 'Start BFS at node 0 (dist=0). Mark 0 visited ON ENQUEUE.' },
+          { nodes, edges, active: 0, visited: [0], emerald: [1,2], cyanEdges: ['0-1','0-2'], badges: {0:'d=0',1:'d=1',2:'d=1'}, vars: { popped: 0, queue: '[1, 2]', dist: '{0:0, 1:1, 2:1}' }, msg: 'Pop 0 (Level 0): enqueue neighbors 1 and 2 with dist = 1.' },
+          { nodes, edges, active: 1, visited: [0,1,2], emerald: [3], cyanEdges: ['1-3'], badges: {0:'d=0',1:'d=1',2:'d=1',3:'d=2'}, vars: { popped: 1, queue: '[2, 3]', dist: '{0:0, 1:1, 2:1, 3:2}' }, msg: 'Pop 1 (Level 1): 2 is already visited; enqueue 3 with dist = 2.' },
+          { nodes, edges, active: 2, visited: [0,1,2,3], emerald: [4], cyanEdges: ['2-4'], badges: {0:'d=0',1:'d=1',2:'d=1',3:'d=2',4:'d=2'}, vars: { popped: 2, queue: '[3, 4]', dist: '{..., 4:2}' }, msg: 'Pop 2 (Level 1): enqueue 4 with dist = 2.' },
+          { nodes, edges, active: 5, visited: [0,1,2,3,4], emerald: [0,1,3,5], emEdges: ['0-1','1-3','3-5'], badges: {0:'d=0',1:'d=1',3:'d=2',5:'d=3 ★'}, vars: { popped: 3, target_found: 'Node 5', shortest_dist: 3 }, msg: 'Pop 3 (Level 2): reaches target 5 with dist = 3! Shortest path 0 → 1 → 3 → 5.' }
+        ];
+        return { title: 'BFS Unweighted Shortest Path (0 → 5)', subtitle: 'Level-by-level expansion with collections.deque', steps };
+      }
+
+      // 2. DFS (Connectivity): 5-node directed graph, 3-Color Cycle Detection
+      if (tab === 'dfs') {
+        const nodes = [
+          { id: 0, label: '0', x: 70,  y: 100 },
+          { id: 1, label: '1', x: 180, y: 45  },
+          { id: 2, label: '2', x: 310, y: 45  },
+          { id: 3, label: '3', x: 310, y: 155 },
+          { id: 4, label: '4', x: 180, y: 155 }
+        ];
+        const edges = [{u:0,v:1},{u:1,v:2},{u:2,v:3},{u:3,v:1},{u:0,v:4}];
+        const steps = [
+          { nodes, edges, directed: true, active: 0, amber: [0], vars: { call_stack: '[0]', colors: '0:Visiting(1)' }, msg: 'Start DFS at 0: color[0] = 1 (Amber / Visiting). Recurse to neighbor 1.' },
+          { nodes, edges, directed: true, active: 1, amber: [0,1], cyanEdges: ['0-1'], vars: { call_stack: '[0, 1]', colors: '0,1:Visiting(1)' }, msg: 'Visit 1: color[1] = 1. Recurse to neighbor 2.' },
+          { nodes, edges, directed: true, active: 2, amber: [0,1,2], cyanEdges: ['0-1','1-2'], vars: { call_stack: '[0, 1, 2]', colors: '0,1,2:Visiting(1)' }, msg: 'Visit 2: color[2] = 1. Recurse to neighbor 3.' },
+          { nodes, edges, directed: true, active: 3, amber: [0,1,2,3], cyanEdges: ['0-1','1-2','2-3'], vars: { call_stack: '[0, 1, 2, 3]', colors: '0,1,2,3:Visiting(1)' }, msg: 'Visit 3: color[3] = 1. Inspect outgoing edge 3 → 1.' },
+          { nodes, edges, directed: true, rose: [1,2,3], amber: [0], roseEdges: ['1-2','2-3','3-1'], vars: { back_edge: '3 → 1', color_of_1: '1 (Visiting!)', result: 'CYCLE DETECTED!' }, msg: 'BACK-EDGE! Node 1 is already color=1 (on current recursion stack) → Cycle 1 → 2 → 3 → 1 detected!' }
+        ];
+        return { title: '3-Color DFS Cycle Detection (Directed Graph)', subtitle: '0=Unvisited • 1=Visiting (Amber) • 2=Done (Emerald) • Back-Edge=Cycle (Red)', steps };
+      }
+
+      // 3. Topological Sort: 5-node DAG, Kahn's Algorithm
+      if (tab === 'topo') {
+        const nodes = [
+          { id: 0, label: '0', x: 75,  y: 55  },
+          { id: 1, label: '1', x: 75,  y: 145 },
+          { id: 2, label: '2', x: 210, y: 100 },
+          { id: 3, label: '3', x: 345, y: 55  },
+          { id: 4, label: '4', x: 345, y: 145 }
+        ];
+        const edges = [{u:0,v:2},{u:1,v:2},{u:2,v:3},{u:2,v:4},{u:3,v:4}];
+        const steps = [
+          { nodes, edges, directed: true, badges: {0:'in:0',1:'in:0',2:'in:2',3:'in:1',4:'in:2'}, amber: [0,1], vars: { queue: '[0, 1]', topo_order: '[]' }, msg: 'Compute in_degree[]. Seed queue with 0-indegree nodes: [0, 1].' },
+          { nodes, edges, directed: true, active: 0, emerald: [0], badges: {1:'in:0',2:'in:1',3:'in:1',4:'in:2'}, cyanEdges: ['0-2'], vars: { popped: 0, queue: '[1]', topo_order: '[0]' }, msg: 'Pop 0 → append to topo_order. Decrement in_degree[2] from 2 to 1.' },
+          { nodes, edges, directed: true, active: 1, emerald: [0,1], amber: [2], badges: {2:'in:0!',3:'in:1',4:'in:2'}, cyanEdges: ['1-2'], vars: { popped: 1, queue: '[2]', topo_order: '[0, 1]' }, msg: 'Pop 1 → in_degree[2] drops to 0! Enqueue node 2.' },
+          { nodes, edges, directed: true, active: 2, emerald: [0,1,2], amber: [3], badges: {3:'in:0!',4:'in:1'}, cyanEdges: ['2-3','2-4'], vars: { popped: 2, queue: '[3]', topo_order: '[0, 1, 2]' }, msg: 'Pop 2 → decrement 3 (now 0 → enqueue!) and 4 (now 1).' },
+          { nodes, edges, directed: true, active: 3, emerald: [0,1,2,3], amber: [4], badges: {4:'in:0!'}, cyanEdges: ['3-4'], vars: { popped: 3, queue: '[4]', topo_order: '[0, 1, 2, 3]' }, msg: 'Pop 3 → in_degree[4] drops to 0! Enqueue node 4.' },
+          { nodes, edges, directed: true, emerald: [0,1,2,3,4], emEdges: ['0-2','1-2','2-3','2-4','3-4'], vars: { queue: '[]', topo_order: '[0, 1, 2, 3, 4]', valid: 'Yes (5/5)' }, msg: 'Pop 4 → Complete! Valid topological order: [0, 1, 2, 3, 4].' }
+        ];
+        return { title: 'Kahn\'s Algorithm (Topological Sort)', subtitle: '5-Node DAG • Live in_degree[], zero-indegree queue & topo_order[]', steps };
+      }
+
+      // 4. MST / Union-Find: Kruskal's MST on 5-node weighted graph
+      if (tab === 'dsu') {
+        const nodes = [
+          { id: 0, label: '0', x: 75,  y: 100 },
+          { id: 1, label: '1', x: 185, y: 40  },
+          { id: 2, label: '2', x: 185, y: 160 },
+          { id: 3, label: '3', x: 315, y: 40  },
+          { id: 4, label: '4', x: 315, y: 160 }
+        ];
+        const edges = [{u:0,v:1,w:1},{u:1,v:2,w:2},{u:0,v:2,w:3},{u:1,v:3,w:4},{u:2,v:4,w:5},{u:3,v:4,w:6}];
+        const steps = [
+          { nodes, edges, vars: { sorted_edges: '(0-1:1), (1-2:2), (0-2:3), (1-3:4), (2-4:5), (3-4:6)', parent: '[0,1,2,3,4]', mst_weight: 0 }, msg: 'Sort edges by weight. Each node starts in its own DSU set: parent = [0, 1, 2, 3, 4].' },
+          { nodes, edges, emEdges: ['0-1'], emerald: [0,1], vars: { edge: '0—1 (w=1)', action: 'ACCEPT', parent: '[0,0,2,3,4]', mst_weight: 1 }, msg: 'Edge (0-1, w=1): find(0)!=find(1) → ACCEPT & union! Total weight = 1.' },
+          { nodes, edges, emEdges: ['0-1','1-2'], emerald: [0,1,2], vars: { edge: '1—2 (w=2)', action: 'ACCEPT', parent: '[0,0,0,3,4]', mst_weight: 3 }, msg: 'Edge (1-2, w=2): find(1)!=find(2) → ACCEPT & union! Total weight = 3.' },
+          { nodes, edges, emEdges: ['0-1','1-2'], roseEdges: ['0-2'], emerald: [0,1,2], vars: { edge: '0—2 (w=3)', action: 'REJECT (Cycle!)', parent: '[0,0,0,3,4]', mst_weight: 3 }, msg: 'Edge (0-2, w=3): find(0) == find(2) == 0 → REJECT (would form a cycle)!' },
+          { nodes, edges, emEdges: ['0-1','1-2','1-3'], emerald: [0,1,2,3], vars: { edge: '1—3 (w=4)', action: 'ACCEPT', parent: '[0,0,0,0,4]', mst_weight: 7 }, msg: 'Edge (1-3, w=4): ACCEPT & union! Total weight = 7.' },
+          { nodes, edges, emEdges: ['0-1','1-2','1-3','2-4'], emerald: [0,1,2,3,4], vars: { edge: '2—4 (w=5)', action: 'ACCEPT (4/4 edges!)', parent: '[0,0,0,0,0]', mst_weight: 12 }, msg: 'Edge (2-4, w=5): ACCEPT! Reached V - 1 = 4 edges → MST complete with total weight 12!' }
+        ];
+        return { title: 'Kruskal\'s MST + Union-Find', subtitle: 'Greedy sorted edges • Emerald = Accepted • Rose = Rejected Cycle', steps };
+      }
+
+      // 5. Dijkstra (Weighted): Network Delay Time from node 1
+      if (tab === 'dijkstra') {
+        const nodes = [
+          { id: 1, label: '1', x: 65,  y: 100 },
+          { id: 2, label: '2', x: 185, y: 42  },
+          { id: 3, label: '3', x: 185, y: 158 },
+          { id: 4, label: '4', x: 325, y: 42  },
+          { id: 5, label: '5', x: 325, y: 158 }
+        ];
+        const edges = [{u:1,v:2,w:2},{u:1,v:3,w:5},{u:2,v:3,w:1},{u:2,v:4,w:6},{u:3,v:5,w:2},{u:5,v:4,w:1}];
+        const steps = [
+          { nodes, edges, directed: true, active: 1, badges: {1:'0',2:'∞',3:'∞',4:'∞',5:'∞'}, vars: { pq: '[(0, 1)]', dist: '[0, ∞, ∞, ∞, ∞]' }, msg: 'Start Dijkstra at node 1: dist[1] = 0, push (0, 1) to min-heap.' },
+          { nodes, edges, directed: true, active: 1, emerald: [1], cyanEdges: ['1-2','1-3'], badges: {1:'0',2:'2',3:'5',4:'∞',5:'∞'}, vars: { popped: '(0, 1)', pq: '[(2,2), (5,3)]', dist: '[0, 2, 5, ∞, ∞]' }, msg: 'Pop (0, 1): relax 1→2 (dist=2) and 1→3 (dist=5).' },
+          { nodes, edges, directed: true, active: 2, emerald: [1,2], cyanEdges: ['2-3','2-4'], badges: {1:'0',2:'2',3:'3!',4:'8',5:'∞'}, vars: { popped: '(2, 2)', pq: '[(3,3), (5,3), (8,4)]', dist: '[0, 2, 3, 8, ∞]' }, msg: 'Pop (2, 2): relax 2→3 (2+1=3 < 5!) and 2→4 (2+6=8). Notice (5,3) is now stale!' },
+          { nodes, edges, directed: true, active: 3, emerald: [1,2,3], cyanEdges: ['3-5'], badges: {1:'0',2:'2',3:'3',4:'8',5:'5'}, vars: { popped: '(3, 3)', pq: '[(5,3), (5,5), (8,4)]', dist: '[0, 2, 3, 8, 5]' }, msg: 'Pop (3, 3): relax 3→5 (3+2=5).' },
+          { nodes, edges, directed: true, active: 3, emerald: [1,2,3], badges: {1:'0',2:'2',3:'3',4:'8',5:'5'}, vars: { popped: '(5, 3) STALE!', action: '5 > dist[3](3) -> SKIP', pq: '[(5,5), (8,4)]' }, msg: 'Lazy deletion: Pop (5, 3), but 5 > dist[3]=3 → immediately skip!' },
+          { nodes, edges, directed: true, active: 5, emerald: [1,2,3,5], cyanEdges: ['5-4'], badges: {1:'0',2:'2',3:'3',4:'6!',5:'5'}, vars: { popped: '(5, 5)', pq: '[(6,4), (8,4)]', dist: '[0, 2, 3, 6, 5]' }, msg: 'Pop (5, 5): relax 5→4 (5+1=6 < 8!).' },
+          { nodes, edges, directed: true, emerald: [1,2,3,4,5], emEdges: ['1-2','2-3','3-5','5-4'], badges: {1:'0',2:'2',3:'3',4:'6',5:'5'}, vars: { final_dist: '[0, 2, 3, 6, 5]', max_delay: '6' }, msg: 'Pop (6, 4), skip stale (8, 4). All nodes reached! Network Delay Time = max = 6.' }
+        ];
+        return { title: 'Dijkstra\'s Algorithm (Network Delay Time)', subtitle: 'Min-heap [(dist, node)] with lazy deletion of stale entries', steps };
+      }
+
+      // 6. Bellman-Ford: 4-node directed graph with negative edge
+      if (tab === 'bellman') {
+        const nodes = [
+          { id: 0, label: '0', x: 75,  y: 100 },
+          { id: 1, label: '1', x: 210, y: 40  },
+          { id: 2, label: '2', x: 210, y: 160 },
+          { id: 3, label: '3', x: 355, y: 100 }
+        ];
+        const edges = [{u:0,v:1,w:4},{u:0,v:2,w:5},{u:2,v:1,w:-3},{u:1,v:3,w:2}];
+        const steps = [
+          { nodes, edges, directed: true, active: 0, badges: {0:'0',1:'∞',2:'∞',3:'∞'}, vars: { pass: 'Init', dist: '[0, ∞, ∞, ∞]' }, msg: 'Initialize dist = [0, ∞, ∞, ∞]. Graph has 4 nodes → run V - 1 = 3 relaxation passes.' },
+          { nodes, edges, directed: true, cyanEdges: ['0-1','0-2'], badges: {0:'0',1:'4',2:'5',3:'∞'}, vars: { pass: 'Pass 1 / 3', relaxed: '0→1 (4), 0→2 (5)', dist: '[0, 4, 5, ∞]' }, msg: 'Pass 1: Relax 0→1 (dist[1]=4) and 0→2 (dist[2]=5). Negative edge 2→1 will improve node 1!' },
+          { nodes, edges, directed: true, cyanEdges: ['2-1','1-3'], badges: {0:'0',1:'2!',2:'5',3:'4!'}, vars: { pass: 'Pass 2 / 3', relaxed: '2→1 (5-3=2), 1→3 (2+2=4)', dist: '[0, 2, 5, 4]' }, msg: 'Pass 2: Negative edge 2→1 relaxes dist[1] from 4 down to 2! Then 1→3 relaxes dist[3] to 4.' },
+          { nodes, edges, directed: true, emerald: [0,1,2,3], emEdges: ['0-2','2-1','1-3'], badges: {0:'0',1:'2',2:'5',3:'4'}, vars: { pass: 'Pass 3 / 3', relaxed: 'None (Converged!)', dist: '[0, 2, 5, 4]' }, msg: 'Pass 3: Zero edges relaxed → distances have converged! Early exit.' },
+          { nodes, edges, directed: true, emerald: [0,1,2,3], emEdges: ['0-2','2-1','1-3'], badges: {0:'0',1:'2',2:'5',3:'4'}, vars: { pass: 'Vth Check', neg_cycle: 'False (Safe)', final_dist: '[0, 2, 5, 4]' }, msg: 'Vth Pass Check: No edge can be relaxed further → No negative weight cycle exists!' }
+        ];
+        return { title: 'Bellman-Ford (V - 1 Passes + Negative Edge)', subtitle: 'Handles negative edge 2 → 1 (weight -3) & verifies no negative cycle', steps };
+      }
+
+      // 7. Floyd-Warshall: 4-node graph + 4x4 dist matrix
+      const nodes = [
+        { id: 0, label: '0', x: 100, y: 45  },
+        { id: 1, label: '1', x: 310, y: 45  },
+        { id: 2, label: '2', x: 310, y: 155 },
+        { id: 3, label: '3', x: 100, y: 155 }
+      ];
+      const edges = [{u:0,v:1,w:3},{u:1,v:2,w:2},{u:0,v:2,w:8},{u:2,v:3,w:1},{u:3,v:0,w:4}];
+      const INF = '∞';
+      const steps = [
+        {
+          type: 'floyd', nodes, edges, directed: true, k: -1,
+          mat: [[0,3,8,INF],[INF,0,2,INF],[INF,INF,0,1],[4,INF,INF,0]],
+          relaxed: [],
+          vars: { k: 'Init', formula: 'dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])' },
+          msg: 'Initial 4×4 adjacency matrix. Direct edge 0→2 costs 8, while 0→1→2 will cost 3+2=5.'
+        },
+        {
+          type: 'floyd', nodes, edges, directed: true, k: 0, active: 0,
+          mat: [[0,3,8,INF],[INF,0,2,INF],[INF,INF,0,1],[4,7,12,0]],
+          relaxed: ['3-1','3-2'],
+          vars: { k: 0, updated: 'dist[3][1]=7, dist[3][2]=12' },
+          msg: 'Intermediate k = 0: Using 0 as bridge relaxes 3→0→1 (4+3=7) and 3→0→2 (4+8=12).'
+        },
+        {
+          type: 'floyd', nodes, edges, directed: true, k: 1, active: 1,
+          mat: [[0,3,5,INF],[INF,0,2,INF],[INF,INF,0,1],[4,7,9,0]],
+          relaxed: ['0-2','3-2'],
+          vars: { k: 1, updated: 'dist[0][2]: 8→5, dist[3][2]: 12→9' },
+          msg: 'Intermediate k = 1: Using 1 as bridge relaxes 0→1→2 (3+2=5 < 8) and 3→1→2 (7+2=9 < 12)!'
+        },
+        {
+          type: 'floyd', nodes, edges, directed: true, k: 2, active: 2,
+          mat: [[0,3,5,6],[INF,0,2,3],[INF,INF,0,1],[4,7,9,0]],
+          relaxed: ['0-3','1-3'],
+          vars: { k: 2, updated: 'dist[0][3]=6, dist[1][3]=3' },
+          msg: 'Intermediate k = 2: Using 2 as bridge relaxes 0→2→3 (5+1=6) and 1→2→3 (2+1=3).'
+        },
+        {
+          type: 'floyd', nodes, edges, directed: true, k: 3, active: 3, emerald: [0,1,2,3],
+          mat: [[0,3,5,6],[7,0,2,3],[5,8,0,1],[4,7,9,0]],
+          relaxed: ['1-0','2-0','2-1'],
+          vars: { k: 3, updated: 'dist[1][0]=7, dist[2][0]=5, dist[2][1]=8', status: 'All-Pairs Complete!' },
+          msg: 'Intermediate k = 3: Relaxes 1→3→0 (7), 2→3→0 (5), and 2→3→1 (8). All-pairs shortest paths complete!'
+        }
+      ];
+      return { title: 'Floyd-Warshall (All-Pairs Shortest Paths)', subtitle: '4-Node Graph + Live 4×4 dist[i][j] Matrix (k outermost loop)', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'abs', 'float', 'int', 'str',
+        'list', 'dict', 'set', 'tuple', 'bool', 'enumerate', 'zip', 'divmod',
+        'sorted', 'any', 'all', 'ord', 'deque', 'defaultdict', 'heapq', 'Node', 'DSU'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'graph_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.syncId || p.id)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['g1-islands-bfs', 'g9-course-sched-dfs', 'g19-course-sched-topo', 'g27-redundant-dsu', 'g33-network-delay-dijk', 'g40-cheapest-flights-bf', 'g43-find-city-threshold']),
+      viz: {
+        bfs:      { step: 0, speed: 1200, timer: null, data: null },
+        dfs:      { step: 0, speed: 1200, timer: null, data: null },
+        topo:     { step: 0, speed: 1200, timer: null, data: null },
+        dsu:      { step: 0, speed: 1200, timer: null, data: null },
+        dijkstra: { step: 0, speed: 1300, timer: null, data: null },
+        bellman:  { step: 0, speed: 1300, timer: null, data: null },
+        floyd:    { step: 0, speed: 1400, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.syncId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-surface border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.trick)}</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      const svgHtml = renderSvgGraph(step.nodes, step.edges, {
+        directed: step.directed,
+        active: step.active,
+        visited: step.visited,
+        emerald: step.emerald,
+        amber: step.amber,
+        rose: step.rose,
+        emEdges: step.emEdges,
+        cyanEdges: step.cyanEdges,
+        roseEdges: step.roseEdges,
+        badges: step.badges
+      });
+
+      if (step.type === 'floyd') {
+        const matHtml = `
+          <div class="rounded-xl bg-obsidian border border-borderc p-4 overflow-x-auto">
+            <div class="text-[11px] font-mono text-amber-400 mb-2 text-center">dist[i][j] Matrix (k = ${step.k === -1 ? 'Init' : step.k})</div>
+            <table class="mx-auto border-collapse font-mono text-xs">
+              <thead>
+                <tr>
+                  <th class="w-9 h-8 text-slate-500">i\\j</th>
+                  ${[0,1,2,3].map(j => `<th class="w-10 h-8 ${j === step.k ? 'text-cyan-300 font-bold' : 'text-slate-400'}">${j}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${step.mat.map((row, i) => `
+                  <tr>
+                    <td class="text-center font-bold ${i === step.k ? 'text-cyan-300' : 'text-slate-400'}">${i}</td>
+                    ${row.map((val, j) => {
+                      const isRel = step.relaxed.includes(`${i}-${j}`);
+                      const isKRowCol = i === step.k || j === step.k;
+                      const cls = isRel
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold'
+                        : isKRowCol
+                          ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200'
+                          : 'bg-card border-borderc text-slate-300';
+                      return `<td class="w-10 h-8 text-center border ${cls}">${val}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        stage.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">${svgHtml}${matHtml}</div>`;
+      } else {
+        stage.innerHTML = svgHtml;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.trick.toLowerCase().includes(q);
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 7 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Graph Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Pillars</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              6 Reusable Python 3 Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive SVG Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Graph Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked List Mastery (Python) — Interactive DSA Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            card: '#111827',
+            cardAlt: '#0f172a',
+            elevated: '#182234',
+            borderc: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Python 3 Syntax Highlighting */
+    .py-kw  { color: #c084fc; font-weight: 500; }
+    .py-bi  { color: #38bdf8; }
+    .py-fn  { color: #60a5fa; font-weight: 500; }
+    .py-str { color: #34d399; }
+    .py-num { color: #fbbf24; }
+    .py-cmt { color: #64748b; font-style: italic; }
+
+    .viz-node {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderc">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+      <!-- Brand + Progress Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="inline-flex shrink-0 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap text-cyan-300 shadow-sm">
+            Node → Next
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Linked List Mastery (Python)</h1>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400 whitespace-nowrap">Python 3 Only</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">5 Patterns • 28 Unique Problems (29 Entries) • Interactive Visualizers &amp; Optimal Solutions</p>
+          </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div class="bg-card border border-borderc rounded-xl px-4 py-2 min-w-[250px]">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-400 font-medium">Progress</span>
+            <div class="flex items-center gap-2.5">
+              <span id="progressText" class="font-mono text-emerald-400 font-semibold">0 / 28 Completed</span>
+              <button id="resetProgressBtn" class="text-[11px] text-slate-500 hover:text-rose-400 transition underline underline-offset-2">Reset Progress</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Difficulty Pills + Expand/Collapse -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search all 28 Linked List problems..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-card border border-borderc rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/60 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1" id="difficultyFilters">
+            <span class="text-xs text-slate-500 mr-1 hidden sm:inline">Difficulty:</span>
+            <button data-diff="All" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-elevated text-white border border-slate-700 transition">All</button>
+            <button data-diff="Easy" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-elevated/60 border border-transparent transition">Easy</button>
+            <button data-diff="Medium" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-amber-400 hover:bg-elevated/60 border border-transparent transition">Medium</button>
+            <button data-diff="Hard" class="diff-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-400 hover:text-rose-400 hover:bg-elevated/60 border border-transparent transition">Hard</button>
+          </div>
+          <div class="flex items-center gap-1.5 border-l border-borderc pl-2">
+            <button id="globalExpandBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-cyan-300 border border-borderc transition">Expand All</button>
+            <button id="globalCollapseBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-elevated text-slate-400 hover:text-white border border-borderc transition">Collapse All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1" id="navTabs">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Overview &amp; Templates</button>
+        <button data-tab="basic" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Basic Operations (6)</button>
+        <button data-tab="fastslow" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Fast &amp; Slow Pointers (4)</button>
+        <button data-tab="reversal" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Reversal Pattern (7)</button>
+        <button data-tab="mergesort" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Merge / Sort (7)</button>
+        <button data-tab="stackmap" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition">Stack / HashMap (5)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-card border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-card border border-borderc rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Reset all progress?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">This will uncheck all 28 completed Linked List problems stored in your browser.</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button id="cancelResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-elevated text-slate-300 hover:bg-slate-700 transition">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OVERVIEW ESSENTIALS & 5 REUSABLE PYTHON 3 TEMPLATES
+    // =========================================================================
+    const ESSENTIALS = [
+      {
+        title: '1. ListNode & Reference Semantics',
+        accent: 'text-cyan-400',
+        detail: 'Python variables hold object references, not copies. Assigning curr = head points both to the same node; mutating curr.next mutates the shared node in memory.'
+      },
+      {
+        title: '2. Dummy (Sentinel) Node Pattern',
+        accent: 'text-emerald-400',
+        detail: 'Creating dummy = ListNode(0, head) gives every real node (including head) a predecessor, eliminating special-case branches when deleting or inserting at the front.'
+      },
+      {
+        title: '3. Fast & Slow Pointers',
+        accent: 'text-amber-400',
+        detail: 'Floyd\'s Tortoise & Hare uses while fast and fast.next: to avoid AttributeError on None. Starting fast = head gives the upper middle; fast = head.next gives the lower middle.'
+      },
+      {
+        title: '4. In-Place 3-Pointer Reversal',
+        accent: 'text-violet-400',
+        detail: 'Maintain prev, curr = None, head. Inside the loop, always save nxt = curr.next BEFORE flipping curr.next = prev, then advance prev, curr = curr, nxt.'
+      },
+      {
+        title: '5. Safe List Splitting',
+        accent: 'text-rose-400',
+        detail: 'When splitting a list in half for Merge Sort, Palindrome, or Reorder List, always sever the first half with slow.next = None to prevent accidental cycles or infinite loops.'
+      },
+      {
+        title: '6. heapq Tie-Breaker in Python 3',
+        accent: 'text-cyan-400',
+        detail: 'ListNode does not implement __lt__, so pushing (node.val, node) raises TypeError on ties. Always push (node.val, idx, node) in Merge k Sorted Lists.'
+      }
+    ];
+
+    const TEMPLATES = [
+      {
+        title: '1. Dummy Node Template',
+        dot: 'bg-cyan-400',
+        code: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def dummy_pattern(head: ListNode) -> ListNode:
+    dummy = ListNode(0, head)
+    prev = dummy
+    while prev.next:
+        if should_delete(prev.next):
+            prev.next = prev.next.next
+        else:
+            prev = prev.next
+    return dummy.next`
+      },
+      {
+        title: '2. Fast & Slow Pointers (Middle & Cycle Entry)',
+        dot: 'bg-emerald-400',
+        code: `def find_cycle_entry(head: ListNode) -> ListNode | None:
+    slow = fast = head
+    # Phase 1: Detect meeting point
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            # Phase 2: Reset slow to head; move both +1
+            slow = head
+            while slow is not fast:
+                slow = slow.next
+                fast = fast.next
+            return slow
+    return None`
+      },
+      {
+        title: '3. Iterative In-Place Reversal',
+        dot: 'bg-violet-400',
+        code: `def reverse_list(head: ListNode) -> ListNode:
+    prev, curr = None, head
+    while curr:
+        nxt = curr.next     # 1. Save next node
+        curr.next = prev    # 2. Reverse pointer
+        prev = curr         # 3. Advance prev
+        curr = nxt          # 4. Advance curr
+    return prev`
+      },
+      {
+        title: '4. Merge Two Sorted Lists',
+        dot: 'bg-amber-400',
+        code: `def merge_two_lists(l1: ListNode, l2: ListNode) -> ListNode:
+    dummy = tail = ListNode(0)
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next, l1 = l1, l1.next
+        else:
+            tail.next, l2 = l2, l2.next
+        tail = tail.next
+    tail.next = l1 or l2
+    return dummy.next`
+      },
+      {
+        title: '5. Doubly Linked List + HashMap (LRU Skeleton)',
+        dot: 'bg-rose-400',
+        code: `class DNode:
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None
+
+class LRUSkeleton:
+    def __init__(self, cap: int):
+        self.cap, self.cache = cap, {}
+        self.head, self.tail = DNode(), DNode()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _remove(self, node: DNode) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _insert_front(self, node: DNode) -> None:
+        nxt = self.head.next
+        self.head.next = nxt.prev = node
+        node.prev, node.next = self.head, nxt`
+      }
+    ];
+
+    const PATTERN_META = {
+      basic:     { name: 'Basic Operations', badge: 'Pattern 1 • 6 Problems', desc: 'Directly manipulate node pointers with dummy sentinels, two-pointer gaps, and in-place overwrites.' },
+      fastslow:  { name: 'Fast & Slow Pointers', badge: 'Pattern 2 • 4 Problems', desc: 'Use two pointers moving at 1x and 2x speed to detect cycles, locate cycle entry points, or find list midpoints in O(1) space.' },
+      reversal:  { name: 'Reversal Pattern', badge: 'Pattern 3 • 7 Problems', desc: 'Reverse the entire list, a sublist [left..right], or k-sized groups in-place by carefully rewiring next pointers.' },
+      mergesort: { name: 'Merge / Sort', badge: 'Pattern 4 • 7 Problems', desc: 'Merge sorted lists, run O(n log n) Merge Sort on linked lists, partition by value, or interleave halves.' },
+      stackmap:  { name: 'LinkedList with Stack / HashMap', badge: 'Pattern 5 • 5 Problems', desc: 'Pair linked lists with stacks for backward traversal/monotonic lookups, or HashMaps for O(1) random cloning and LRU caching.' }
+    };
+
+    // =========================================================================
+    // 2. ALL 29 ROADMAP ENTRIES (28 UNIQUE PROBLEMS, PYTHON 3 ONLY)
+    // =========================================================================
+    const PROBLEMS = [
+      // ---------------- TAB 2: BASIC OPERATIONS (6) ----------------
+      {
+        id: 'p1-design-ll', tab: 'basic', num: 1,
+        title: 'Design Linked List', difficulty: 'Medium', time: 'O(n) get/addAtIndex, O(1) head/tail', space: 'O(n)',
+        intuition: 'Use a Doubly Linked List with sentinel head and tail dummy nodes plus a size counter. Every insertion or deletion simply rewires prev and next without null-pointer edge cases.',
+        tricks: [
+          'Always track self.size so out-of-bounds checks (index < 0 or index >= self.size) are O(1).',
+          'In addAtIndex(index, val), index == self.size is valid (append at tail), whereas in get/deleteAtIndex it is out of bounds.'
+        ],
+        code: `class Node:
+    def __init__(self, val=0):
+        self.val = val
+        self.prev = self.next = None
+
+class MyLinkedList:
+    def __init__(self):
+        self.head, self.tail = Node(), Node()
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.size = 0
+
+    def _get_node(self, index: int) -> Node:
+        curr = self.head.next
+        for _ in range(index):
+            curr = curr.next
+        return curr
+
+    def get(self, index: int) -> int:
+        if index < 0 or index >= self.size:
+            return -1
+        return self._get_node(index).val
+
+    def addAtHead(self, val: int) -> None:
+        self.addAtIndex(0, val)
+
+    def addAtTail(self, val: int) -> None:
+        self.addAtIndex(self.size, val)
+
+    def addAtIndex(self, index: int, val: int) -> None:
+        if index < 0 or index > self.size:
+            return
+        succ = self.tail if index == self.size else self._get_node(index)
+        pred = succ.prev
+        node = Node(val)
+        pred.next = succ.prev = node
+        node.prev, node.next = pred, succ
+        self.size += 1
+
+    def deleteAtIndex(self, index: int) -> None:
+        if index < 0 or index >= self.size:
+            return
+        node = self._get_node(index)
+        node.prev.next, node.next.prev = node.next, node.prev
+        self.size -= 1`
+      },
+      {
+        id: 'p2-delete-node', tab: 'basic', num: 2,
+        title: 'Delete Node in a Linked List', difficulty: 'Medium', time: 'O(1)', space: 'O(1)',
+        intuition: 'Since you are not given head (only the node to delete, guaranteed not to be the tail), copy node.next.val into node.val and bypass node.next.',
+        tricks: [
+          'You are effectively deleting node.next after stealing its value.',
+          'This works in O(1) time and O(1) space only because the problem guarantees node is not the tail.'
+        ],
+        code: `def deleteNode(node) -> None:
+    node.val = node.next.val
+    node.next = node.next.next`
+      },
+      {
+        id: 'p3-middle-ll', tab: 'basic', num: 3,
+        title: 'Middle of the Linked List', difficulty: 'Easy', time: 'O(n)', space: 'O(1)',
+        intuition: 'Move slow by 1 step and fast by 2 steps. When fast reaches the end (None or last node), slow sits at the middle node (the second middle for even lengths).',
+        tricks: [
+          'Always check while fast and fast.next: so fast.next.next never raises AttributeError.',
+          'For [1, 2, 3, 4], starting both at head returns node 3 (second middle), matching the problem spec.'
+        ],
+        code: `def middleNode(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow`
+      },
+      {
+        id: 'p4-remove-nth', tab: 'basic', num: 4,
+        title: 'Remove Nth Node From End of List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Create a dummy node before head. Advance fast n + 1 steps so there is a gap of n nodes between slow and fast. Move both until fast is None; slow now points right before the target node.',
+        tricks: [
+          'Using dummy = ListNode(0, head) handles removing the head node (n == length) seamlessly.',
+          'Advancing fast n + 1 steps (instead of n) lands slow on the predecessor of the node to delete.'
+        ],
+        code: `def removeNthFromEnd(head, n: int):
+    dummy = ListNode(0, head)
+    slow = fast = dummy
+
+    for _ in range(n + 1):
+        fast = fast.next
+
+    while fast:
+        slow = slow.next
+        fast = fast.next
+
+    slow.next = slow.next.next
+    return dummy.next`
+      },
+      {
+        id: 'p5-binary-to-int', tab: 'basic', num: 5,
+        title: 'Convert Binary Number in a Linked List to Integer', difficulty: 'Easy', time: 'O(n)', space: 'O(1)',
+        intuition: 'Traverse from head (most significant bit) to tail. At each node, left-shift the accumulated integer by 1 bit and OR in head.val.',
+        tricks: [
+          'Bitwise (ans << 1) | head.val is equivalent to ans = ans * 2 + head.val and requires O(1) space.',
+          'No need to know the length of the linked list beforehand.'
+        ],
+        code: `def getDecimalValue(head) -> int:
+    ans = 0
+    while head:
+        ans = (ans << 1) | head.val
+        head = head.next
+    return ans`
+      },
+      {
+        id: 'p6-ll-cycle', tab: 'basic', num: 6,
+        title: 'Linked List Cycle', difficulty: 'Easy', time: 'O(n)', space: 'O(1)',
+        intuition: 'Floyd\'s Tortoise & Hare: if a cycle exists, the fast pointer (+2) will eventually lap and meet the slow pointer (+1) inside the cycle.',
+        tricks: [
+          'Use identity comparison (slow is fast) rather than value equality.',
+          'If fast or fast.next becomes None, there is no cycle.'
+        ],
+        code: `def hasCycle(head) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False`
+      },
+
+      // ---------------- TAB 3: FAST & SLOW POINTERS (4) ----------------
+      {
+        id: 'p7-ll-cycle-ii', tab: 'fastslow', num: 7,
+        title: 'Linked List Cycle II', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Phase 1: Find where slow (+1) and fast (+2) meet. Phase 2: Reset slow to head and advance both by +1; mathematically, they are guaranteed to meet at the exact cycle entry node.',
+        tricks: [
+          'Proof: Distance from head to entry (a) equals remaining distance from meeting point to entry (c) modulo cycle length.',
+          'Return None if the Phase 1 loop exits without a meeting.'
+        ],
+        code: `def detectCycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            slow = head
+            while slow is not fast:
+                slow = slow.next
+                fast = fast.next
+            return slow
+    return None`
+      },
+      {
+        id: 'p8-happy-number', tab: 'fastslow', num: 8,
+        title: 'Happy Number', difficulty: 'Easy', time: 'O(log n)', space: 'O(1)',
+        intuition: 'Repeatedly summing the squares of digits forms an implicit linked list that either reaches 1 or enters a cycle. Apply Floyd\'s Fast & Slow pointers to detect the cycle in O(1) space.',
+        tricks: [
+          'Use divmod(x, 10) in the helper function to extract digits cleanly without string conversion.',
+          'Loop while fast != 1 and slow != fast; return fast == 1.'
+        ],
+        code: `def isHappy(n: int) -> bool:
+    def next_num(x: int) -> int:
+        total = 0
+        while x:
+            x, d = divmod(x, 10)
+            total += d * d
+        return total
+
+    slow = n
+    fast = next_num(n)
+    while fast != 1 and slow != fast:
+        slow = next_num(slow)
+        fast = next_num(next_num(fast))
+    return fast == 1`
+      },
+      {
+        id: 'p9-find-duplicate', tab: 'fastslow', num: 9,
+        title: 'Find the Duplicate Number', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Treat the array as a linked list where index i points to nums[i]. Because values are in [1..n], the duplicate value is pointed to by two indices—making it the entry point of a cycle!',
+        tricks: [
+          'Start at index 0 (never part of the cycle since values are >= 1).',
+          'Exact same 2-phase Floyd\'s algorithm as Linked List Cycle II, with O(1) space and without modifying nums.'
+        ],
+        code: `def findDuplicate(nums: list[int]) -> int:
+    slow = fast = nums[0]
+    while True:
+        slow = nums[slow]
+        fast = nums[nums[fast]]
+        if slow == fast:
+            break
+
+    slow = nums[0]
+    while slow != fast:
+        slow = nums[slow]
+        fast = nums[fast]
+    return slow`
+      },
+      {
+        id: 'p10-palindrome-ll', tab: 'fastslow', num: 10,
+        title: 'Palindrome Linked List', difficulty: 'Easy', time: 'O(n)', space: 'O(1)',
+        intuition: 'Find the middle with fast/slow pointers, reverse the second half in-place, and compare both halves node by node.',
+        tricks: [
+          'Loop while right: during comparison—for odd-length lists, the single middle node is naturally ignored.',
+          'Achieves O(1) auxiliary space (no array copy).'
+        ],
+        code: `def isPalindrome(head) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    # Reverse second half starting at slow
+    prev = None
+    while slow:
+        nxt = slow.next
+        slow.next = prev
+        prev = slow
+        slow = nxt
+
+    # Compare left and reversed right halves
+    left, right = head, prev
+    while right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.next
+    return True`
+      },
+
+      // ---------------- TAB 4: REVERSAL PATTERN (7) ----------------
+      {
+        id: 'p11-reverse-ll', tab: 'reversal', num: 11,
+        title: 'Reverse Linked List', difficulty: 'Easy', time: 'O(n)', space: 'O(1)',
+        intuition: 'Iterate through the list with prev and curr, saving nxt = curr.next before flipping curr.next = prev. When curr hits None, prev is the new head.',
+        tricks: [
+          'Iterative 3-pointer reversal uses O(1) space, avoiding Python\'s recursion limit on long lists.',
+          'Handles empty list (None) and single-node list cleanly.'
+        ],
+        code: `def reverseList(head):
+    prev, curr = None, head
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+    return prev`
+      },
+      {
+        id: 'p12-reverse-ll-ii', tab: 'reversal', num: 12,
+        title: 'Reverse Linked List II', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Walk prev to node left - 1 using a dummy node. Then repeatedly pluck curr.next and insert it right after prev (head-insertion) for right - left steps.',
+        tricks: [
+          'The head-insertion trick reverses [left..right] in a single pass without needing to reconnect the tail afterward.',
+          'Dummy node handles left == 1 with zero special cases.'
+        ],
+        code: `def reverseBetween(head, left: int, right: int):
+    if not head or left == right:
+        return head
+    dummy = ListNode(0, head)
+    prev = dummy
+    for _ in range(left - 1):
+        prev = prev.next
+
+    curr = prev.next
+    for _ in range(right - left):
+        nxt = curr.next
+        curr.next = nxt.next
+        nxt.next = prev.next
+        prev.next = nxt
+
+    return dummy.next`
+      },
+      {
+        id: 'p13-reverse-k-group', tab: 'reversal', num: 13,
+        title: 'Reverse Nodes in k-Group', difficulty: 'Hard', time: 'O(n)', space: 'O(1)',
+        intuition: 'For each group, first verify k nodes exist by walking kth = group_prev k steps. Reverse the group [group_prev.next .. kth], connect group_prev to kth, and advance group_prev to the old group head (now tail).',
+        tricks: [
+          'Initialize prev = group_next (kth.next) before reversing the group so the first node automatically points to the next group!',
+          'If fewer than k nodes remain, break immediately to leave them untouched.'
+        ],
+        code: `def reverseKGroup(head, k: int):
+    dummy = ListNode(0, head)
+    group_prev = dummy
+
+    while True:
+        kth = group_prev
+        for _ in range(k):
+            kth = kth.next
+            if not kth:
+                return dummy.next
+
+        group_next = kth.next
+        prev, curr = group_next, group_prev.next
+        while curr is not group_next:
+            nxt = curr.next
+            curr.next = prev
+            prev = curr
+            curr = nxt
+
+        new_tail = group_prev.next
+        group_prev.next = kth
+        group_prev = new_tail`
+      },
+      {
+        id: 'p14-swap-pairs', tab: 'reversal', num: 14,
+        title: 'Swap Nodes in Pairs', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Use a dummy node and pointer prev. While prev.next and prev.next.next exist, rewire prev -> second -> first -> next_pair, then advance prev = first.',
+        tricks: [
+          'Iterative swapping uses O(1) space and cleanly handles odd-length lists.',
+          'Always rewire in order: prev.next = second, first.next = second.next, second.next = first.'
+        ],
+        code: `def swapPairs(head):
+    dummy = ListNode(0, head)
+    prev = dummy
+
+    while prev.next and prev.next.next:
+        first = prev.next
+        second = first.next
+
+        prev.next = second
+        first.next = second.next
+        second.next = first
+
+        prev = first
+    return dummy.next`
+      },
+      {
+        id: 'p15-rotate-list', tab: 'reversal', num: 15,
+        title: 'Rotate List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Compute list length n and connect tail.next = head to form a ring. Reduce k = k % n, walk n - k steps from tail to find the new tail, and break the ring.',
+        tricks: [
+          'Always compute k %= n first—k can be much larger than n (up to 2 × 10⁹).',
+          'If k == 0 or not head or not head.next, return head immediately.'
+        ],
+        code: `def rotateRight(head, k: int):
+    if not head or not head.next or k == 0:
+        return head
+
+    n = 1
+    tail = head
+    while tail.next:
+        tail = tail.next
+        n += 1
+
+    k %= n
+    if k == 0:
+        return head
+
+    tail.next = head  # Form circular ring
+    steps = n - k
+    new_tail = tail
+    for _ in range(steps):
+        new_tail = new_tail.next
+
+    new_head = new_tail.next
+    new_tail.next = None
+    return new_head`
+      },
+      {
+        id: 'p16-odd-even-ll', tab: 'reversal', num: 16,
+        title: 'Odd Even Linked List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Maintain two chains: odd starting at head and even starting at head.next (saving even_head). Alternate rewiring odd.next = even.next and even.next = odd.next, then link odd.next = even_head.',
+        tricks: [
+          'Loop condition while even and even.next: guarantees both odd.next and even.next are safe.',
+          'Groups by 1-based node POSITION (odd/even index), not by node value!'
+        ],
+        code: `def oddEvenList(head):
+    if not head or not head.next:
+        return head
+
+    odd = head
+    even = even_head = head.next
+
+    while even and even.next:
+        odd.next = even.next
+        odd = odd.next
+        even.next = odd.next
+        even = even.next
+
+    odd.next = even_head
+    return head`
+      },
+      {
+        id: 'p17-reorder-rev', canonicalId: 'reorder-list', crossRef: 'Also in Merge / Sort',
+        tab: 'reversal', num: 17,
+        title: 'Reorder List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Three-step combo: (1) Find the middle with fast/slow, (2) split and reverse the second half in-place, (3) interleave the first half and reversed second half.',
+        tricks: [
+          'Always sever the first half (slow.next = None) before reversing the second half to avoid creating a cycle.',
+          'Synced with #24 in Merge / Sort—checking off either marks both complete.'
+        ],
+        code: `def reorderList(head) -> None:
+    if not head or not head.next:
+        return
+
+    # 1. Find middle
+    slow = fast = head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    # 2. Split & reverse second half
+    second = slow.next
+    slow.next = None
+    prev = None
+    while second:
+        nxt = second.next
+        second.next = prev
+        prev = second
+        second = nxt
+
+    # 3. Interleave both halves
+    first, second = head, prev
+    while second:
+        tmp1, tmp2 = first.next, second.next
+        first.next = second
+        second.next = tmp1
+        first, second = tmp1, tmp2`
+      },
+
+      // ---------------- TAB 5: MERGE / SORT (7) ----------------
+      {
+        id: 'p18-merge-two', tab: 'mergesort', num: 18,
+        title: 'Merge Two Sorted Lists', difficulty: 'Easy', time: 'O(n + m)', space: 'O(1)',
+        intuition: 'Use a dummy head and a tail pointer. Repeatedly attach the smaller of l1 and l2 to tail.next, then attach whichever list still has remaining nodes.',
+        tricks: [
+          'tail.next = l1 or l2 attaches the entire remaining sorted suffix in O(1).',
+          'Reuses existing nodes in-place without allocating new ListNodes.'
+        ],
+        code: `def mergeTwoLists(l1, l2):
+    dummy = tail = ListNode(0)
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next, l1 = l1, l1.next
+        else:
+            tail.next, l2 = l2, l2.next
+        tail = tail.next
+    tail.next = l1 or l2
+    return dummy.next`
+      },
+      {
+        id: 'p19-merge-k', tab: 'mergesort', num: 19,
+        title: 'Merge k Sorted Lists', difficulty: 'Hard', time: 'O(N log k)', space: 'O(k)',
+        intuition: 'Push the head of every non-empty list into a min-heap of size k. Repeatedly pop the smallest node, append it to tail, and push its .next if non-null.',
+        tricks: [
+          'CRITICAL Python 3 gotcha: ListNode has no __lt__, so push (node.val, i, node) where i is a unique tie-breaker index!',
+          'Filter out empty lists (if node:) before pushing to the heap.'
+        ],
+        code: `import heapq
+
+def mergeKLists(lists):
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+
+    dummy = tail = ListNode(0)
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = tail.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next`
+      },
+      {
+        id: 'p20-sort-list', tab: 'mergesort', num: 20,
+        title: 'Sort List', difficulty: 'Medium', time: 'O(n log n)', space: 'O(log n) stack',
+        intuition: 'Classic Top-Down Merge Sort on a linked list: split at the lower middle (fast = head.next), sever slow.next = None, recursively sort both halves, and merge.',
+        tricks: [
+          'Starting fast = head.next (instead of head) guarantees the list splits strictly into two smaller halves even for length 2, preventing infinite recursion!',
+          'Merge Sort is ideal for linked lists because merging takes O(1) extra space (no auxiliary array).'
+        ],
+        code: `def sortList(head):
+    if not head or not head.next:
+        return head
+
+    # Split at lower middle
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    mid = slow.next
+    slow.next = None
+
+    left = sortList(head)
+    right = sortList(mid)
+
+    dummy = tail = ListNode(0)
+    while left and right:
+        if left.val <= right.val:
+            tail.next, left = left, left.next
+        else:
+            tail.next, right = right, right.next
+        tail = tail.next
+    tail.next = left or right
+    return dummy.next`
+      },
+      {
+        id: 'p21-sort-012', tab: 'mergesort', num: 21,
+        title: 'Sort a Linked List of 0s, 1s and 2s', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Create 3 dummy heads (zero, one, two). Route each node to its corresponding chain in one pass, then stitch zero -> one -> two together.',
+        tricks: [
+          'Always set two_tail.next = None at the end to prevent cycles from leftover pointers.',
+          'Connecting zero_tail.next = one_dummy.next or two_dummy.next handles the case where there are no 1s!'
+        ],
+        code: `def sort012List(head):
+    if not head or not head.next:
+        return head
+
+    z_head = z_tail = ListNode(0)
+    o_head = o_tail = ListNode(0)
+    t_head = t_tail = ListNode(0)
+
+    curr = head
+    while curr:
+        if curr.val == 0:
+            z_tail.next = curr
+            z_tail = z_tail.next
+        elif curr.val == 1:
+            o_tail.next = curr
+            o_tail = o_tail.next
+        else:
+            t_tail.next = curr
+            t_tail = t_tail.next
+        curr = curr.next
+
+    z_tail.next = o_head.next or t_head.next
+    o_tail.next = t_head.next
+    t_tail.next = None
+    return z_head.next`
+      },
+      {
+        id: 'p22-insertion-sort', tab: 'mergesort', num: 22,
+        title: 'Insertion Sort List', difficulty: 'Medium', time: 'O(n²)', space: 'O(1)',
+        intuition: 'Maintain a sorted prefix starting at dummy. For each node curr, if curr.val >= last_sorted.val just advance; otherwise scan from dummy to insert curr in its sorted slot.',
+        tricks: [
+          'Checking curr.val >= last_sorted.val gives O(n) best-case time on already-sorted lists.',
+          'Always detach and reconnect last_sorted.next = curr.next before inserting curr.'
+        ],
+        code: `def insertionSortList(head):
+    if not head or not head.next:
+        return head
+
+    dummy = ListNode(0, head)
+    last_sorted = head
+    curr = head.next
+
+    while curr:
+        if curr.val >= last_sorted.val:
+            last_sorted = curr
+        else:
+            prev = dummy
+            while prev.next.val < curr.val:
+                prev = prev.next
+            last_sorted.next = curr.next
+            curr.next = prev.next
+            prev.next = curr
+        curr = last_sorted.next
+
+    return dummy.next`
+      },
+      {
+        id: 'p23-partition-list', tab: 'mergesort', num: 23,
+        title: 'Partition List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Maintain two dummy lists: small (< x) and large (>= x). Traverse once routing each node while preserving relative order, then connect small_tail.next = large_head.next.',
+        tricks: [
+          'Crucial: Set large_tail.next = None to avoid forming a cycle if the original last node was < x.',
+          'Preserves original relative order in both partitions (stable).'
+        ],
+        code: `def partition(head, x: int):
+    small_head = small = ListNode(0)
+    large_head = large = ListNode(0)
+
+    while head:
+        if head.val < x:
+            small.next = head
+            small = small.next
+        else:
+            large.next = head
+            large = large.next
+        head = head.next
+
+    large.next = None
+    small.next = large_head.next
+    return small_head.next`
+      },
+      {
+        id: 'p24-reorder-merge', canonicalId: 'reorder-list', crossRef: 'Also in Reversal Pattern',
+        tab: 'mergesort', num: 24,
+        title: 'Reorder List', difficulty: 'Medium', time: 'O(n)', space: 'O(1)',
+        intuition: 'Viewed through the Merge / Sort lens (synced with #17): split at the midpoint, reverse the right half, and perform an alternating merge of left and right halves.',
+        tricks: [
+          'Splitting with slow.next = None ensures the alternating merge terminates cleanly.',
+          'Completion state is synced with #17 in Reversal Pattern.'
+        ],
+        code: `def reorderList(head) -> None:
+    if not head or not head.next:
+        return
+
+    slow = fast = head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+
+    second = slow.next
+    slow.next = None
+    prev = None
+    while second:
+        nxt = second.next
+        second.next = prev
+        prev = second
+        second = nxt
+
+    first, second = head, prev
+    while second:
+        tmp1, tmp2 = first.next, second.next
+        first.next = second
+        second.next = tmp1
+        first, second = tmp1, tmp2`
+      },
+
+      // ---------------- TAB 6: STACK / HASHMAP (5) ----------------
+      {
+        id: 'p25-next-greater-node', tab: 'stackmap', num: 25,
+        title: 'Next Greater Node In Linked List', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Stream values from the linked list while maintaining a monotonic decreasing stack of (index, val) pairs. Whenever curr.val > stack[-1][1], pop and record curr.val in ans[idx].',
+        tricks: [
+          'Appending 0 to ans as you traverse avoids a separate pass to measure the linked list length.',
+          'Single-pass O(n) solution.'
+        ],
+        code: `def nextLargerNodes(head) -> list[int]:
+    ans = []
+    stack = []  # (index, val)
+    idx = 0
+
+    while head:
+        ans.append(0)
+        while stack and stack[-1][1] < head.val:
+            prev_idx, _ = stack.pop()
+            ans[prev_idx] = head.val
+        stack.append((idx, head.val))
+        head = head.next
+        idx += 1
+
+    return ans`
+      },
+      {
+        id: 'p26-add-two-nums', tab: 'stackmap', num: 26,
+        title: 'Add Two Numbers', difficulty: 'Medium', time: 'O(max(m, n))', space: 'O(max(m, n))',
+        intuition: 'Digits are stored in reverse order (least significant first). Walk both lists together with a carry variable, creating a new node for total % 10 and updating carry = total // 10.',
+        tricks: [
+          'Include or carry in the while condition (while l1 or l2 or carry:) so a final carry (e.g. 99 + 1 = 100) is never dropped!',
+          'divmod(total, 10) computes (carry, digit) in one clean step.'
+        ],
+        code: `def addTwoNumbers(l1, l2):
+    dummy = tail = ListNode(0)
+    carry = 0
+
+    while l1 or l2 or carry:
+        v1 = l1.val if l1 else 0
+        v2 = l2.val if l2 else 0
+        carry, digit = divmod(v1 + v2 + carry, 10)
+        tail.next = ListNode(digit)
+        tail = tail.next
+        l1 = l1.next if l1 else None
+        l2 = l2.next if l2 else None
+
+    return dummy.next`
+      },
+      {
+        id: 'p27-add-two-nums-ii', tab: 'stackmap', num: 27,
+        title: 'Add Two Numbers II', difficulty: 'Medium', time: 'O(m + n)', space: 'O(m + n)',
+        intuition: 'Digits are in forward order (most significant first). Push all digits of l1 and l2 onto two stacks so popping gives least-significant digits first, and prepend each new node to head.',
+        tricks: [
+          'Prepending (node = ListNode(digit, head); head = node) builds the answer in forward order without reversing at the end!',
+          'Avoids mutating the input linked lists.'
+        ],
+        code: `def addTwoNumbers(l1, l2):
+    s1, s2 = [], []
+    while l1:
+        s1.append(l1.val)
+        l1 = l1.next
+    while l2:
+        s2.append(l2.val)
+        l2 = l2.next
+
+    head = None
+    carry = 0
+    while s1 or s2 or carry:
+        v1 = s1.pop() if s1 else 0
+        v2 = s2.pop() if s2 else 0
+        carry, digit = divmod(v1 + v2 + carry, 10)
+        head = ListNode(digit, head)  # Prepend to front
+
+    return head`
+      },
+      {
+        id: 'p28-copy-random', tab: 'stackmap', num: 28,
+        title: 'Copy List with Random Pointer', difficulty: 'Medium', time: 'O(n)', space: 'O(n)',
+        intuition: 'Two-pass HashMap: Pass 1 maps every original node to a fresh clone Node(curr.val). Pass 2 wires clone.next = old_to_new[curr.next] and clone.random = old_to_new[curr.random].',
+        tricks: [
+          'Seeding old_to_new = {None: None} eliminates all null checks when wiring .next and .random!',
+          'Node objects in Python are hashable by identity by default.'
+        ],
+        code: `def copyRandomList(head):
+    old_to_new = {None: None}
+
+    curr = head
+    while curr:
+        old_to_new[curr] = Node(curr.val)
+        curr = curr.next
+
+    curr = head
+    while curr:
+        copy = old_to_new[curr]
+        copy.next = old_to_new[curr.next]
+        copy.random = old_to_new[curr.random]
+        curr = curr.next
+
+    return old_to_new[head]`
+      },
+      {
+        id: 'p29-lru-cache', tab: 'stackmap', num: 29,
+        title: 'LRU Cache', difficulty: 'Medium', time: 'O(1) get & put', space: 'O(capacity)',
+        intuition: 'Combine a HashMap (key -> DNode) for O(1) lookup with a Doubly Linked List (HEAD ⇄ MRU ... LRU ⇄ TAIL) for O(1) promotion and eviction.',
+        tricks: [
+          'Store both key AND val on each DNode so when evicting self.tail.prev you know which key to delete from self.cache!',
+          'Dummy HEAD and TAIL sentinels remove all null-pointer checks from _remove and _insert_front.'
+        ],
+        code: `class DNode:
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = {}
+        self.head, self.tail = DNode(), DNode()
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _remove(self, node: DNode) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _insert_front(self, node: DNode) -> None:
+        nxt = self.head.next
+        self.head.next = nxt.prev = node
+        node.prev, node.next = self.head, nxt
+
+    def get(self, key: int) -> int:
+        if key not in self.cache:
+            return -1
+        node = self.cache[key]
+        self._remove(node)
+        self._insert_front(node)
+        return node.val
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            self._remove(self.cache[key])
+        node = DNode(key, value)
+        self.cache[key] = node
+        self._insert_front(node)
+        if len(self.cache) > self.cap:
+            lru = self.tail.prev
+            self._remove(lru)
+            del self.cache[lru.key]`
+      }
+    ];
+
+    // =========================================================================
+    // 3. INTERACTIVE VISUALIZER STEP GENERATORS (5 PATTERNS)
+    // =========================================================================
+    function buildVisualizerData(tab) {
+      // 1. Basic Operations: Remove Nth Node From End of List ([1,2,3,4,5], n=2)
+      if (tab === 'basic') {
+        const nodes = ['dummy(0)', '1', '2', '3', '4', '5'];
+        const steps = [
+          { type: 'remove-nth', nodes, slow: 0, fast: 0, removed: -1, vars: { n: 2, slow: 'dummy', fast: 'dummy', phase: 'Init' }, msg: 'Create dummy(0) → 1 → 2 → 3 → 4 → 5 → None. Start slow and fast at dummy.' },
+          { type: 'remove-nth', nodes, slow: 0, fast: 1, removed: -1, vars: { step: '1 / 3', slow: 'dummy', fast: '1' }, msg: 'Advance fast n + 1 = 3 steps: step 1 → fast moves to node 1.' },
+          { type: 'remove-nth', nodes, slow: 0, fast: 2, removed: -1, vars: { step: '2 / 3', slow: 'dummy', fast: '2' }, msg: 'Advance fast: step 2 → fast moves to node 2.' },
+          { type: 'remove-nth', nodes, slow: 0, fast: 3, removed: -1, vars: { step: '3 / 3', slow: 'dummy', fast: '3', gap: '2 nodes' }, msg: 'Advance fast: step 3 → fast is at node 3. Gap of n=2 nodes established!' },
+          { type: 'remove-nth', nodes, slow: 1, fast: 4, removed: -1, vars: { slow: '1', fast: '4', phase: 'Move Both' }, msg: 'Advance both +1: slow → 1, fast → 4.' },
+          { type: 'remove-nth', nodes, slow: 2, fast: 5, removed: -1, vars: { slow: '2', fast: '5', phase: 'Move Both' }, msg: 'Advance both +1: slow → 2, fast → 5.' },
+          { type: 'remove-nth', nodes, slow: 3, fast: 6, removed: -1, vars: { slow: '3', fast: 'None', phase: 'Ready to Delete' }, msg: 'Advance both +1: fast hits None! slow sits at node 3 (right before target node 4).' },
+          { type: 'remove-nth', nodes, slow: 3, fast: 6, removed: 4, vars: { action: 'slow.next = slow.next.next', result: '[1, 2, 3, 5]' }, msg: 'Rewire 3.next → 5 (bypassing node 4). Return dummy.next → [1, 2, 3, 5]!' }
+        ];
+        return { title: 'Remove Nth Node From End of List', subtitle: 'head = [1, 2, 3, 4, 5], n = 2  =>  [1, 2, 3, 5]', steps };
+      }
+
+      // 2. Fast & Slow Pointers: Linked List Cycle II (3 -> 2 -> 0 -> -4 -> cycles to 2)
+      if (tab === 'fastslow') {
+        const nodes = [3, 2, 0, -4];
+        const steps = [
+          { type: 'cycle', nodes, slow: 0, fast: 0, phase: 'Phase 1 (Detect)', vars: { slow: '3 (idx 0)', fast: '3 (idx 0)' }, msg: 'Start both slow and fast at head (node 3). Tail -4 cycles back to node 2.' },
+          { type: 'cycle', nodes, slow: 1, fast: 2, phase: 'Phase 1 (Detect)', vars: { slow: '2 (idx 1)', fast: '0 (idx 2)' }, msg: 'Move slow +1 (→ 2) and fast +2 (→ 0). Not equal yet.' },
+          { type: 'cycle', nodes, slow: 2, fast: 1, phase: 'Phase 1 (Detect)', vars: { slow: '0 (idx 2)', fast: '2 (idx 1)' }, msg: 'Move slow +1 (→ 0) and fast +2 (-4 → 2). Fast looped around the cycle!' },
+          { type: 'cycle', nodes, slow: 3, fast: 3, phase: 'Phase 1 (Detect)', met: true, vars: { slow: '-4 (idx 3)', fast: '-4 (idx 3)', status: 'MEETING POINT!' }, msg: 'Move slow +1 (→ -4) and fast +2 (0 → -4). slow is fast at -4! Cycle confirmed.' },
+          { type: 'cycle', nodes, slow: 0, fast: 3, phase: 'Phase 2 (Find Entry)', vars: { slow: '3 (reset to head)', fast: '-4 (stays)' }, msg: 'Phase 2: Reset slow = head (node 3). Now move BOTH pointers +1 step at a time.' },
+          { type: 'cycle', nodes, slow: 1, fast: 1, phase: 'Phase 2 (Find Entry)', found: 1, vars: { slow: '2 (idx 1)', fast: '2 (idx 1)', cycle_entry: 'Node 2' }, msg: 'Move both +1: slow (3 → 2) and fast (-4 → 2) meet at node 2! Return cycle entry 2.' }
+        ];
+        return { title: 'Linked List Cycle II (Floyd\'s 2-Phase)', subtitle: '3 → 2 → 0 → -4 → (cycles back to 2)', steps };
+      }
+
+      // 3. Reversal Pattern: Reverse Linked List (1 -> 2 -> 3 -> 4 -> None)
+      if (tab === 'reversal') {
+        const nodes = [1, 2, 3, 4];
+        const steps = [
+          { type: 'reverse', nodes, prev: -1, curr: 0, nxt: -1, flipped: [], vars: { prev: 'None', curr: '1', nxt: '-' }, msg: 'Initialize prev = None, curr = 1. Arrows currently point right (→).' },
+          { type: 'reverse', nodes, prev: -1, curr: 0, nxt: 1, flipped: [0], vars: { prev: 'None', curr: '1', nxt: '2', action: '1.next = None' }, msg: 'Save nxt = 2, flip 1.next = None (prev). Advance prev=1, curr=2.' },
+          { type: 'reverse', nodes, prev: 0, curr: 1, nxt: 2, flipped: [0, 1], vars: { prev: '1', curr: '2', nxt: '3', action: '2.next = 1' }, msg: 'Save nxt = 3, flip 2.next = 1 (arrow 1 ← 2). Advance prev=2, curr=3.' },
+          { type: 'reverse', nodes, prev: 1, curr: 2, nxt: 3, flipped: [0, 1, 2], vars: { prev: '2', curr: '3', nxt: '4', action: '3.next = 2' }, msg: 'Save nxt = 4, flip 3.next = 2 (arrow 2 ← 3). Advance prev=3, curr=4.' },
+          { type: 'reverse', nodes, prev: 2, curr: 3, nxt: 4, flipped: [0, 1, 2, 3], vars: { prev: '3', curr: '4', nxt: 'None', action: '4.next = 3' }, msg: 'Save nxt = None, flip 4.next = 3 (arrow 3 ← 4). Advance prev=4, curr=None.' },
+          { type: 'reverse', nodes, prev: 3, curr: 4, nxt: 4, flipped: [0, 1, 2, 3], done: true, vars: { curr: 'None', new_head: '4', result: '4 → 3 → 2 → 1 → None' }, msg: 'Loop terminates (curr is None). Return prev = node 4: 4 → 3 → 2 → 1 → None!' }
+        ];
+        return { title: 'Reverse Linked List (Iterative 3-Pointer)', subtitle: '1 → 2 → 3 → 4 → None  =>  4 → 3 → 2 → 1 → None', steps };
+      }
+
+      // 4. Merge / Sort: Merge Two Sorted Lists (L1=[1,3,5], L2=[2,4,6])
+      if (tab === 'mergesort') {
+        const l1 = [1, 3, 5];
+        const l2 = [2, 4, 6];
+        const steps = [
+          { type: 'merge', l1, l2, p1: 0, p2: 0, merged: [], vars: { p1: '1', p2: '2', tail: 'dummy' }, msg: 'Start with dummy tail, p1 at L1[0]=1, p2 at L2[0]=2.' },
+          { type: 'merge', l1, l2, p1: 1, p2: 0, merged: [1], picked: 'L1', vars: { compare: '1 <= 2', attached: '1 (L1)', tail: '1' }, msg: '1 <= 2: attach 1 from L1 to tail. Advance p1 → 3.' },
+          { type: 'merge', l1, l2, p1: 1, p2: 1, merged: [1, 2], picked: 'L2', vars: { compare: '3 > 2', attached: '2 (L2)', tail: '2' }, msg: '2 < 3: attach 2 from L2 to tail. Advance p2 → 4.' },
+          { type: 'merge', l1, l2, p1: 2, p2: 1, merged: [1, 2, 3], picked: 'L1', vars: { compare: '3 <= 4', attached: '3 (L1)', tail: '3' }, msg: '3 <= 4: attach 3 from L1 to tail. Advance p1 → 5.' },
+          { type: 'merge', l1, l2, p1: 2, p2: 2, merged: [1, 2, 3, 4], picked: 'L2', vars: { compare: '5 > 4', attached: '4 (L2)', tail: '4' }, msg: '4 < 5: attach 4 from L2 to tail. Advance p2 → 6.' },
+          { type: 'merge', l1, l2, p1: 3, p2: 2, merged: [1, 2, 3, 4, 5], picked: 'L1', vars: { compare: '5 <= 6', attached: '5 (L1)', tail: '5' }, msg: '5 <= 6: attach 5 from L1 to tail. p1 reaches None!' },
+          { type: 'merge', l1, l2, p1: 3, p2: 3, merged: [1, 2, 3, 4, 5, 6], done: true, vars: { action: 'tail.next = l2 (6)', result: '[1, 2, 3, 4, 5, 6]' }, msg: 'L1 is exhausted: attach remaining L2 (node 6) in O(1). Return dummy.next!' }
+        ];
+        return { title: 'Merge Two Sorted Lists', subtitle: 'L1 = [1, 3, 5], L2 = [2, 4, 6]', steps };
+      }
+
+      // 5. Stack / HashMap: LRU Cache (capacity = 2)
+      const steps = [
+        { type: 'lru', op: 'LRUCache(2)', map: {}, dll: [], flash: '', vars: { capacity: 2, size: 0 }, msg: 'Initialize empty cache HashMap and sentinel Doubly Linked List HEAD ⇄ TAIL.' },
+        { type: 'lru', op: 'put(1, 1)', map: { 1: 1 }, dll: [[1, 1]], flash: 'insert', flashKey: 1, vars: { op: 'put(1, 1)', size: '1 / 2' }, msg: 'Insert (1:1) at MRU front (right after HEAD) and store key 1 in HashMap.' },
+        { type: 'lru', op: 'put(2, 2)', map: { 1: 1, 2: 2 }, dll: [[2, 2], [1, 1]], flash: 'insert', flashKey: 2, vars: { op: 'put(2, 2)', size: '2 / 2' }, msg: 'Insert (2:2) at MRU front. Cache is now full: MRU=(2:2), LRU=(1:1).' },
+        { type: 'lru', op: 'get(1) → 1', map: { 1: 1, 2: 2 }, dll: [[1, 1], [2, 2]], flash: 'hit', flashKey: 1, vars: { op: 'get(1)', return: '1 (HIT!)', MRU: '1', LRU: '2' }, msg: 'CACHE HIT! Lookup key 1 in O(1), promote (1:1) to MRU front. Key 2 is now LRU.' },
+        { type: 'lru', op: 'put(3, 3) [Evicts 2]', map: { 1: 1, 3: 3 }, dll: [[3, 3], [1, 1]], flash: 'evict', flashKey: 3, evicted: 2, vars: { op: 'put(3, 3)', evicted_key: '2 (LRU)', size: '2 / 2' }, msg: 'Insert (3:3) at MRU front. Size exceeds capacity 2 → evict LRU node (2:2) from tail & HashMap!' },
+        { type: 'lru', op: 'get(2) → -1', map: { 1: 1, 3: 3 }, dll: [[3, 3], [1, 1]], flash: 'miss', vars: { op: 'get(2)', return: '-1 (MISS)' }, msg: 'Key 2 was evicted and is no longer in HashMap → return -1.' }
+      ];
+      return { title: 'LRU Cache (HashMap + Doubly Linked List)', subtitle: 'capacity = 2 • put(1,1) → put(2,2) → get(1) → put(3,3) → get(2)', steps };
+    }
+
+    // =========================================================================
+    // 4. SAFE SINGLE-PASS PYTHON 3 SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightPython(code) {
+      const keywords = new Set([
+        'def', 'class', 'return', 'for', 'while', 'if', 'elif', 'else', 'in',
+        'not', 'and', 'or', 'is', 'True', 'False', 'None', 'import', 'from',
+        'as', 'break', 'continue', 'pass', 'del', 'self'
+      ]);
+      const builtins = new Set([
+        'len', 'range', 'max', 'min', 'sum', 'int', 'str', 'list', 'dict',
+        'set', 'tuple', 'bool', 'enumerate', 'divmod', 'heapq', 'ListNode', 'Node', 'DNode'
+      ]);
+
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:def|class)\s+)([A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+
+      return escaped.replace(tokenRegex, (match, cmt, str, defKw, fnName, num, word) => {
+        if (cmt) return `<span class="py-cmt">${cmt}</span>`;
+        if (str) return `<span class="py-str">${str}</span>`;
+        if (defKw && fnName) return `<span class="py-kw">${defKw}</span><span class="py-fn">${fnName}</span>`;
+        if (num) return `<span class="py-num">${num}</span>`;
+        if (word) {
+          if (keywords.has(word)) return `<span class="py-kw">${word}</span>`;
+          if (builtins.has(word)) return `<span class="py-bi">${word}</span>`;
+        }
+        return match;
+      });
+    }
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'linked_list_mastery_py_v1';
+    const UNIQUE_COUNT = new Set(PROBLEMS.map(p => p.canonicalId || p.id)).size;
+
+    const state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      difficultyFilter: 'All',
+      solved: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      expanded: new Set(['p4-remove-nth', 'p7-ll-cycle-ii', 'p11-reverse-ll', 'p18-merge-two', 'p29-lru-cache']),
+      viz: {
+        basic:     { step: 0, speed: 1200, timer: null, data: null },
+        fastslow:  { step: 0, speed: 1200, timer: null, data: null },
+        reversal:  { step: 0, speed: 1200, timer: null, data: null },
+        mergesort: { step: 0, speed: 1200, timer: null, data: null },
+        stackmap:  { step: 0, speed: 1300, timer: null, data: null }
+      }
+    };
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solved]));
+    }
+
+    function stopAllTimers() {
+      Object.values(state.viz).forEach(v => {
+        if (v.timer) { clearInterval(v.timer); v.timer = null; }
+      });
+    }
+
+    // =========================================================================
+    // 6. UTILITIES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2000);
+    }
+
+    function copyText(text, label = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function diffBadge(diff) {
+      if (diff === 'Easy') return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+      if (diff === 'Medium') return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+      return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+    }
+
+    function updateHeaderUI() {
+      const count = state.solved.size;
+      const pct = Math.round((count / UNIQUE_COUNT) * 100);
+      document.getElementById('progressText').textContent = `${count} / ${UNIQUE_COUNT} Completed`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab && !state.searchQuery.trim();
+        btn.className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40'
+            : 'text-slate-400 hover:text-white hover:bg-card border border-transparent'
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER PROBLEM CARD
+    // =========================================================================
+    function renderProblemCard(prob, showPatternBadge = false) {
+      const completionKey = prob.canonicalId || prob.id;
+      const isSolved = state.solved.has(completionKey);
+      const isExpanded = state.expanded.has(prob.id);
+      const meta = PATTERN_META[prob.tab];
+
+      return `
+        <article class="rounded-2xl bg-card border ${isExpanded ? 'border-slate-700' : 'border-borderc'} overflow-hidden transition">
+          <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button data-toggle-solved="${completionKey}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isSolved ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400' : 'border-slate-600 hover:border-slate-400'
+              }" aria-label="Mark completed">
+                ${isSolved ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </button>
+
+              <button data-toggle-expand="${prob.id}" class="flex-1 text-left min-w-0 group">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">#${prob.num}</span>
+                  <h3 class="text-sm sm:text-base font-semibold ${isSolved ? 'line-through text-slate-400' : 'text-white group-hover:text-cyan-300'} transition">
+                    ${escapeHtml(prob.title)}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${diffBadge(prob.difficulty)}">${prob.difficulty}</span>
+                  ${prob.crossRef ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">${escapeHtml(prob.crossRef)}</span>` : ''}
+                  ${showPatternBadge ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/30">${meta.name}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 mt-1 text-[11px] font-mono text-slate-400">
+                  <span>Time: ${prob.time}</span>
+                  <span>•</span>
+                  <span>Space: ${prob.space}</span>
+                </div>
+              </button>
+            </div>
+
+            <button data-toggle-expand="${prob.id}" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-elevated transition shrink-0" aria-label="Expand">
+              <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          ${isExpanded ? `
+            <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-borderc/80 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">Pattern Intuition</h4>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(prob.intuition)}</p>
+                </div>
+                <div class="rounded-xl bg-cardAlt border border-borderc p-4">
+                  <h4 class="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1.5">Python 3 Tricks &amp; Edge Cases</h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4">
+                    ${prob.tricks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-obsidian border border-borderc overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-borderc flex items-center justify-between bg-card/60">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                    <span class="ml-1.5 text-xs font-mono text-slate-400">solution_${prob.num}.py — Python 3</span>
+                  </div>
+                  <button data-copy-prob="${prob.id}" class="px-3 py-1 rounded-lg text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition">
+                    Copy Python
+                  </button>
+                </div>
+                <pre class="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code>${highlightPython(prob.code)}</code></pre>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER VISUALIZER FRAME
+    // =========================================================================
+    function updateVisualizerFrame(tab) {
+      const v = state.viz[tab];
+      const data = v.data;
+      if (!data) return;
+      const step = data.steps[v.step];
+      const stage = document.getElementById('vizStage');
+      if (!stage) return;
+
+      document.getElementById('vizTitle').textContent = data.title;
+      document.getElementById('vizSubtitle').textContent = data.subtitle;
+      document.getElementById('vizCounter').textContent = `Step ${v.step + 1} / ${data.steps.length}`;
+      document.getElementById('vizMsg').textContent = step.msg;
+
+      document.getElementById('vizVars').innerHTML = Object.entries(step.vars).map(([k, val]) => `
+        <div class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderc text-xs font-mono">
+          <span class="text-slate-500">${escapeHtml(k)}:</span> <span class="text-cyan-300 font-semibold">${escapeHtml(val)}</span>
+        </div>
+      `).join('');
+
+      if (step.type === 'remove-nth') {
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-1.5 py-2">
+            ${step.nodes.map((lbl, idx) => {
+              const isRem = idx === step.removed;
+              const ptrs = [];
+              if (idx === step.slow) ptrs.push('<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">slow</span>');
+              if (idx === step.fast) ptrs.push('<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">fast</span>');
+              return `
+                <div class="flex items-center gap-1.5">
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="h-4 flex items-center gap-1 text-[10px] font-mono font-bold">${ptrs.join('')}</div>
+                    <div class="viz-node px-3 h-11 rounded-xl border flex items-center justify-center font-mono text-xs sm:text-sm font-semibold ${
+                      isRem ? 'bg-rose-500/15 border-rose-500/50 text-rose-300 line-through opacity-45'
+                      : idx === 0 ? 'bg-violet-500/10 border-violet-500/40 text-violet-300'
+                      : idx === step.slow || idx === step.fast ? 'bg-cyan-500/15 border-cyan-400 text-white scale-105'
+                      : 'bg-obsidian border-borderc text-slate-200'
+                    }">${lbl}</div>
+                  </div>
+                  <span class="font-mono text-slate-500 mt-4">→</span>
+                </div>
+              `;
+            }).join('')}
+            <div class="flex flex-col items-center gap-1">
+              <div class="h-4 flex items-center text-[10px] font-mono font-bold">
+                ${step.fast === 6 ? '<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">fast</span>' : ''}
+              </div>
+              <div class="px-2.5 h-11 rounded-xl border border-dashed border-slate-700 flex items-center font-mono text-xs text-slate-500">None</div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'cycle') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-3 py-2">
+            <span class="px-3 py-1 rounded-full text-xs font-mono ${step.phase.includes('1') ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' : 'bg-violet-500/15 text-violet-300 border border-violet-500/30'}">${step.phase}</span>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${step.nodes.map((val, idx) => {
+                const ptrs = [];
+                if (idx === step.slow) ptrs.push('<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">slow</span>');
+                if (idx === step.fast) ptrs.push('<span class="px-1.5 rounded bg-amber-500/20 text-amber-300">fast</span>');
+                const isFound = idx === step.found;
+                const isMet = step.met && idx === step.slow;
+                return `
+                  <div class="flex items-center gap-2">
+                    <div class="flex flex-col items-center gap-1">
+                      <div class="h-4 flex items-center gap-1 text-[10px] font-mono font-bold">${ptrs.join('')}</div>
+                      <div class="viz-node w-12 h-12 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                        isFound ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100 scale-105'
+                        : isMet ? 'bg-amber-500/25 border-amber-400 text-amber-100 scale-105'
+                        : idx === step.slow || idx === step.fast ? 'bg-cyan-500/15 border-cyan-400 text-white'
+                        : 'bg-obsidian border-borderc text-slate-200'
+                      }">${val}</div>
+                    </div>
+                    ${idx < step.nodes.length - 1 ? '<span class="font-mono text-slate-500 mt-4">→</span>' : '<span class="font-mono text-xs text-violet-400 mt-4 px-2 py-0.5 rounded bg-violet-500/10 border border-violet-500/30">↩ cycles to 2</span>'}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'reverse') {
+        stage.innerHTML = `
+          <div class="flex flex-wrap items-center justify-center gap-2 py-2">
+            <div class="flex flex-col items-center gap-1">
+              <div class="h-4 flex items-center text-[10px] font-mono font-bold">
+                ${step.prev === -1 ? '<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">prev</span>' : ''}
+              </div>
+              <div class="px-2.5 h-11 rounded-xl border border-dashed border-slate-700 flex items-center font-mono text-xs text-slate-500">None</div>
+            </div>
+            ${step.nodes.map((val, idx) => {
+              const ptrs = [];
+              if (idx === step.prev) ptrs.push('<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300">prev</span>');
+              if (idx === step.curr) ptrs.push('<span class="px-1.5 rounded bg-cyan-500/20 text-cyan-300">curr</span>');
+              if (idx === step.nxt) ptrs.push('<span class="px-1.5 rounded bg-amber-500/20 text-amber-300">nxt</span>');
+              const isFlipped = step.flipped.includes(idx);
+              const leftArrow = isFlipped ? '<span class="font-mono text-emerald-400 font-bold mt-4">←</span>' : (idx === 0 ? '<span class="mt-4 w-3"></span>' : '<span class="font-mono text-slate-500 mt-4">→</span>');
+              return `
+                ${leftArrow}
+                <div class="flex flex-col items-center gap-1">
+                  <div class="h-4 flex items-center gap-1 text-[10px] font-mono font-bold">${ptrs.join('')}</div>
+                  <div class="viz-node w-12 h-11 rounded-xl border flex items-center justify-center font-mono text-sm font-bold ${
+                    step.done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100'
+                    : idx === step.curr ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105'
+                    : isFlipped ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                    : 'bg-obsidian border-borderc text-slate-200'
+                  }">${val}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step.type === 'merge') {
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5">
+                <div class="text-[11px] font-mono text-cyan-400 mb-2">L1 (p1)</div>
+                <div class="flex items-center gap-1.5">
+                  ${step.l1.map((v, idx) => `
+                    <div class="viz-node w-10 h-10 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${
+                      idx === step.p1 ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 scale-105'
+                      : idx < step.p1 ? 'bg-card/40 border-borderc/40 text-slate-600 opacity-40'
+                      : 'bg-card border-borderc text-slate-200'
+                    }">${v}</div>
+                    ${idx < step.l1.length - 1 ? '<span class="text-slate-600 font-mono">→</span>' : ''}
+                  `).join('')}
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-3.5">
+                <div class="text-[11px] font-mono text-violet-400 mb-2">L2 (p2)</div>
+                <div class="flex items-center gap-1.5">
+                  ${step.l2.map((v, idx) => `
+                    <div class="viz-node w-10 h-10 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${
+                      idx === step.p2 ? 'bg-violet-500/25 border-violet-400 text-violet-100 scale-105'
+                      : idx < step.p2 ? 'bg-card/40 border-borderc/40 text-slate-600 opacity-40'
+                      : 'bg-card border-borderc text-slate-200'
+                    }">${v}</div>
+                    ${idx < step.l2.length - 1 ? '<span class="text-slate-600 font-mono">→</span>' : ''}
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-borderc p-3.5">
+              <div class="text-[11px] font-mono text-emerald-400 mb-2">Merged List (dummy → ... ← tail)</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1.5 rounded-lg bg-card border border-borderc text-xs font-mono text-slate-400">dummy</span>
+                ${step.merged.map((v, idx) => `
+                  <span class="text-emerald-500 font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-lg border font-mono text-sm font-bold ${
+                    idx === step.merged.length - 1 ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                  }">${v}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'lru') {
+        const mapEntries = Object.entries(step.map);
+        stage.innerHTML = `
+          <div class="space-y-4 py-1">
+            <div class="flex justify-center">
+              <span class="px-3 py-1 rounded-lg font-mono text-xs font-bold border ${
+                step.flash === 'hit' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                : step.flash === 'evict' || step.flash === 'miss' ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                : 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+              }">${step.op}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="rounded-xl bg-obsidian border border-borderc p-4">
+                <div class="text-[11px] font-mono text-violet-400 mb-2.5">HashMap {key: Node}</div>
+                <div class="flex flex-wrap gap-2">
+                  ${mapEntries.length === 0
+                    ? '<span class="text-xs font-mono text-slate-500">{ }</span>'
+                    : mapEntries.map(([k, val]) => `
+                      <span class="px-3 py-1.5 rounded-lg border font-mono text-xs ${
+                        String(step.flashKey) === k
+                          ? (step.flash === 'hit' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold' : 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold')
+                          : 'bg-card border-borderc text-slate-300'
+                      }">${k} → Node(${k}:${val})</span>
+                    `).join('')
+                  }
+                </div>
+              </div>
+              <div class="rounded-xl bg-obsidian border border-borderc p-4">
+                <div class="text-[11px] font-mono text-cyan-400 mb-2.5">Doubly Linked List (MRU → LRU)</div>
+                <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                  <span class="px-2 py-1 rounded bg-card border border-borderc text-slate-400">HEAD</span>
+                  ${step.dll.map(([k, val]) => `
+                    <span class="text-slate-500">⇄</span>
+                    <span class="px-2.5 py-1 rounded-lg border font-bold ${
+                      step.flashKey === k
+                        ? (step.flash === 'hit' ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100' : 'bg-cyan-500/25 border-cyan-400 text-cyan-100')
+                        : 'bg-card border-borderc text-white'
+                    }">${k}:${val}</span>
+                  `).join('')}
+                  <span class="text-slate-500">⇄</span>
+                  <span class="px-2 py-1 rounded bg-card border border-borderc text-slate-400">TAIL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function renderUnifiedSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const d = state.difficultyFilter;
+      const matches = PROBLEMS.filter(p => {
+        const mQ = p.title.toLowerCase().includes(q) || p.intuition.toLowerCase().includes(q) || p.tricks.some(t => t.toLowerCase().includes(q));
+        const mD = d === 'All' || p.difficulty === d;
+        return mQ && mD;
+      });
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-card border border-borderc rounded-xl px-4 py-3">
+            <span class="text-xs sm:text-sm text-slate-300">
+              Showing <strong class="text-cyan-400 font-mono">${matches.length}</strong> matching entries across all 5 patterns for "<span class="text-white">${escapeHtml(state.searchQuery)}</span>"
+            </span>
+            <button id="clearSearchBannerBtn" class="text-xs text-cyan-400 hover:underline">Clear search</button>
+          </div>
+          <div class="space-y-3">
+            ${matches.length > 0
+              ? matches.map(p => renderProblemCard(p, true)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-10 text-center text-sm text-slate-400">No problems match your search and difficulty filter.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverview() {
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-8">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Python 3 Linked List Essentials
+              </h2>
+              <span class="text-xs font-mono text-slate-500">6 Core Concepts</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${ESSENTIALS.map(item => `
+                <div class="rounded-2xl bg-card border border-borderc p-4 hover:border-slate-700 transition">
+                  <h3 class="text-xs sm:text-sm font-mono font-semibold ${item.accent} mb-1.5">${escapeHtml(item.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              5 Reusable Python 3 Pattern Templates
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${TEMPLATES.map((tpl, idx) => `
+                <div class="rounded-2xl bg-card border border-borderc overflow-hidden flex flex-col">
+                  <div class="px-4 py-2.5 border-b border-borderc bg-obsidian/60 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full ${tpl.dot} shrink-0"></span>
+                      <span class="text-xs font-semibold text-white truncate">${tpl.title}</span>
+                    </div>
+                    <button data-copy-tpl="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 border border-borderc transition shrink-0">Copy</button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 flex-1"><code>${highlightPython(tpl.code)}</code></pre>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(PATTERN_META).map(([key, meta]) => `
+              <button data-tab="${key}" class="text-left rounded-2xl bg-card border border-borderc hover:border-cyan-500/40 p-5 transition group">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-mono text-cyan-400">${meta.badge}</span>
+                  <span class="text-xs text-slate-400 group-hover:text-white transition">Open →</span>
+                </div>
+                <h3 class="text-base font-bold text-white">${meta.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${meta.desc}</p>
+              </button>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderPatternTab(tab) {
+      const meta = PATTERN_META[tab];
+      const v = state.viz[tab];
+      v.data = buildVisualizerData(tab);
+
+      const d = state.difficultyFilter;
+      const list = PROBLEMS.filter(p => p.tab === tab && (d === 'All' || p.difficulty === d));
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="space-y-6">
+          <section class="rounded-2xl bg-card border border-borderc p-5 sm:p-6">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-2.5">
+              ${meta.badge}
+            </span>
+            <h2 class="text-2xl font-bold text-white tracking-tight">${meta.name}</h2>
+            <p class="text-sm text-slate-300 mt-1">${meta.desc}</p>
+          </section>
+
+          <!-- Interactive Visualizer -->
+          <section class="rounded-2xl bg-card border border-borderc overflow-hidden">
+            <div class="px-5 py-4 border-b border-borderc bg-obsidian/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Visualizer</span>
+                  <span id="vizCounter" class="text-[11px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-300 border border-borderc">Step 1 / 1</span>
+                </div>
+                <h3 id="vizTitle" class="text-sm font-semibold text-white mt-1"></h3>
+                <p id="vizSubtitle" class="text-xs font-mono text-slate-400"></p>
+              </div>
+              <div class="flex items-center gap-1 text-xs font-mono text-slate-400">
+                <span>Speed:</span>
+                <button data-viz-speed="${tab}:1200" class="px-2 py-1 rounded ${v.speed === 1200 ? 'bg-elevated text-white' : 'hover:text-white'}">1x</button>
+                <button data-viz-speed="${tab}:750" class="px-2 py-1 rounded ${v.speed === 750 ? 'bg-elevated text-white' : 'hover:text-white'}">1.5x</button>
+                <button data-viz-speed="${tab}:450" class="px-2 py-1 rounded ${v.speed === 450 ? 'bg-elevated text-white' : 'hover:text-white'}">2x</button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+              <div id="vizStage"></div>
+              <div id="vizVars" class="flex flex-wrap items-center justify-center gap-2"></div>
+              <div id="vizMsg" class="rounded-xl bg-obsidian border border-borderc px-4 py-3 text-sm text-slate-200 text-center font-medium"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button data-viz-ctrl="${tab}:reset" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Reset</button>
+                <button data-viz-ctrl="${tab}:prev" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">← Back</button>
+                <button id="vizPlayBtn" data-viz-ctrl="${tab}:play" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">▶ Play</button>
+                <button data-viz-ctrl="${tab}:next" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated text-slate-300 hover:bg-slate-700 border border-borderc transition">Next →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Problems -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold text-white">Problems (${list.length})</h3>
+            ${list.length > 0
+              ? list.map(p => renderProblemCard(p, false)).join('')
+              : `<div class="rounded-2xl bg-card border border-borderc p-8 text-center text-sm text-slate-400">No problems match the selected difficulty filter.</div>`
+            }
+          </section>
+        </div>
+      `;
+
+      updateVisualizerFrame(tab);
+    }
+
+    function renderApp() {
+      stopAllTimers();
+      updateHeaderUI();
+      if (state.searchQuery.trim()) {
+        renderUnifiedSearch();
+      } else if (state.activeTab === 'overview') {
+        renderOverview();
+      } else {
+        renderPatternTab(state.activeTab);
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (e.target.id === 'clearSearchBannerBtn' || e.target.id === 'clearSearchBtn') {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalExpandBtn') {
+        PROBLEMS.forEach(p => state.expanded.add(p.id));
+        renderApp();
+        return;
+      }
+
+      if (e.target.id === 'globalCollapseBtn') {
+        state.expanded.clear();
+        renderApp();
+        return;
+      }
+
+      const expBtn = e.target.closest('[data-toggle-expand]');
+      if (expBtn) {
+        const id = expBtn.dataset.toggleExpand;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderApp();
+        return;
+      }
+
+      const solBtn = e.target.closest('[data-toggle-solved]');
+      if (solBtn) {
+        const id = solBtn.dataset.toggleSolved;
+        if (state.solved.has(id)) state.solved.delete(id);
+        else state.solved.add(id);
+        saveSolved();
+        renderApp();
+        return;
+      }
+
+      const copyProb = e.target.closest('[data-copy-prob]');
+      if (copyProb) {
+        const prob = PROBLEMS.find(p => p.id === copyProb.dataset.copyProb);
+        if (prob) copyText(prob.code, 'Copied!');
+        return;
+      }
+
+      const copyTpl = e.target.closest('[data-copy-tpl]');
+      if (copyTpl) {
+        const tpl = TEMPLATES[Number(copyTpl.dataset.copyTpl)];
+        if (tpl) copyText(tpl.code, 'Copied!');
+        return;
+      }
+
+      const spdBtn = e.target.closest('[data-viz-speed]');
+      if (spdBtn) {
+        const [tab, ms] = spdBtn.dataset.vizSpeed.split(':');
+        stopAllTimers();
+        state.viz[tab].speed = Number(ms);
+        renderPatternTab(tab);
+        return;
+      }
+
+      const ctrlBtn = e.target.closest('[data-viz-ctrl]');
+      if (ctrlBtn) {
+        const [tab, action] = ctrlBtn.dataset.vizCtrl.split(':');
+        const v = state.viz[tab];
+        const total = v.data.steps.length;
+
+        const stopThis = () => {
+          if (v.timer) { clearInterval(v.timer); v.timer = null; }
+          const pb = document.getElementById('vizPlayBtn');
+          if (pb) pb.textContent = '▶ Play';
+        };
+
+        if (action === 'reset') {
+          stopThis(); v.step = 0; updateVisualizerFrame(tab);
+        } else if (action === 'prev') {
+          stopThis(); if (v.step > 0) { v.step--; updateVisualizerFrame(tab); }
+        } else if (action === 'next') {
+          stopThis(); if (v.step < total - 1) { v.step++; updateVisualizerFrame(tab); }
+        } else if (action === 'play') {
+          if (v.timer) {
+            stopThis();
+          } else {
+            if (v.step >= total - 1) { v.step = 0; updateVisualizerFrame(tab); }
+            const pb = document.getElementById('vizPlayBtn');
+            if (pb) pb.textContent = '⏸ Pause';
+            v.timer = setInterval(() => {
+              if (v.step < total - 1) {
+                v.step++;
+                updateVisualizerFrame(tab);
+              } else {
+                stopThis();
+              }
+            }, v.speed);
+          }
+        }
+        return;
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderApp();
+    });
+
+    document.getElementById('difficultyFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.diff-btn');
+      if (!btn) return;
+      state.difficultyFilter = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-elevated', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-slate-700', active);
+        b.classList.toggle('text-slate-400', !active);
+        b.classList.toggle('border-transparent', !active);
+      });
+      renderApp();
+    });
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state.solved.clear();
+      saveSolved();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+      showToast('Progress reset!');
+    });
+
+    // Initial Render
+    renderApp();
+  </script>
+</body>
+</html>
